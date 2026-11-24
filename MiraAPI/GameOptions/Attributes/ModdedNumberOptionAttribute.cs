@@ -91,6 +91,7 @@ public class ModdedNumberOptionAttribute(
             zeroBehavior,
             negativeBehavior,
             suffixType,
+            property.PropertyType,
             formatString,
             halfIncrements);
         Title = opt.Title;

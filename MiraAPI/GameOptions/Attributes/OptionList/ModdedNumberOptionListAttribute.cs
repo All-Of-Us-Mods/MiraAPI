@@ -94,6 +94,7 @@ public class ModdedNumberOptionListAttribute(
                 zeroBehavior,
                 negativeBehavior,
                 suffixType,
+                property.PropertyType,
                 formatString,
                 halfIncrements);
         });

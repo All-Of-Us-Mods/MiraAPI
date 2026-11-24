@@ -76,10 +76,11 @@ public class ModdedNumberOption : ModdedOption<float>
     /// <param name="zeroBehavior">Determines what is shown for zero.</param>
     /// <param name="negativeBehavior">Determines what is shown for negative 1.</param>
     /// <param name="suffixType">The suffix type.</param>
+    /// <param name="valueType">The type of the value. Must be either int or float.</param>
     /// <param name="formatString">Optional format string for the option screen.</param>
     /// <param name="halfIncrements">Whether increments can be split in half.</param>
     /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
-    public ModdedNumberOption(
+    internal ModdedNumberOption(
         string groupPrefix,
         string title,
         float defaultValue,
@@ -89,6 +90,7 @@ public class ModdedNumberOption : ModdedOption<float>
         string zeroBehavior,
         string negativeBehavior,
         MiraNumberSuffixes suffixType,
+        Type valueType,
         string? formatString = null,
         bool halfIncrements = false,
         bool includeInPreset = true)
@@ -101,7 +103,8 @@ public class ModdedNumberOption : ModdedOption<float>
         ZeroWordValue = zeroBehavior;
         ShiftIncrement = halfIncrements;
         NegativeWordValue = negativeBehavior;
-        IsInt = DefaultValue.IsInteger() &&
+        IsInt = valueType == typeof(int) &&
+                DefaultValue.IsInteger() &&
                 Increment.IsInteger() &&
                 Min.IsInteger() &&
                 Max.IsInteger();
@@ -135,6 +138,24 @@ public class ModdedNumberOption : ModdedOption<float>
 
             Data = data;
         }
+    }
+
+    /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, string, string, MiraNumberSuffixes, Type, string, bool, bool)"/>
+    public ModdedNumberOption(
+        string groupPrefix,
+        string title,
+        float defaultValue,
+        float min,
+        float max,
+        float increment,
+        string zeroBehavior,
+        string negativeBehavior,
+        MiraNumberSuffixes suffixType,
+        string? formatString = null,
+        bool halfIncrements = false,
+        bool includeInPreset = true)
+        : this(groupPrefix, title, defaultValue, min, max, increment, zeroBehavior, negativeBehavior, suffixType, typeof(float), formatString, halfIncrements, includeInPreset)
+    {
     }
 
     /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, string, string, MiraNumberSuffixes, string, bool, bool)"/>
