@@ -73,8 +73,8 @@ public class ModdedNumberOption : ModdedOption<float>
     /// <param name="min">The minimum value.</param>
     /// <param name="max">The maximum value.</param>
     /// <param name="increment">The increment.</param>
-    /// <param name="zeroBehavior">Determines what is shown for zero.</param>
-    /// <param name="negativeBehavior">Determines what is shown for negative 1.</param>
+    /// <param name="zeroBehavior">Determines what is shown for 0.</param>
+    /// <param name="negativeBehavior">Determines what is shown for -1.</param>
     /// <param name="suffixType">The suffix type.</param>
     /// <param name="valueType">The type of the value. Must be either int or float.</param>
     /// <param name="formatString">Optional format string for the option screen.</param>

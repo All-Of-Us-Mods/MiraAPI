@@ -575,9 +575,11 @@ public static class Helpers
         return suffix switch
         {
             MiraNumberSuffixes.Percent => "%",
+            MiraNumberSuffixes.Degrees => "°",
             MiraNumberSuffixes.Multiplier => "x",
             MiraNumberSuffixes.Distance => MiraLocaleManager.Get("MiraApi.AbbreviatedDistance"),
             MiraNumberSuffixes.Seconds => TranslationController.Instance.GetString(StringNames.AbbreviatedSecond, string.Empty),
+            MiraNumberSuffixes.Minutes => TranslationController.Instance.GetString(StringNames.AbbreviatedMinute, string.Empty),
             _ => string.Empty,
         };
     }
