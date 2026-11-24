@@ -7,6 +7,7 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.LocalSettings;
 using MiraAPI.Translation;
+using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Attributes;
 using Reactor.Utilities.Extensions;
@@ -165,7 +166,7 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
 
     private void UpdatePage()
     {
-        var totalPages = Mathf.CeilToInt((float)_modifiers.Count / ItemsPerPage);
+        var totalPages = MathUtilities.CeilToInt((float)_modifiers.Count / ItemsPerPage);
         _currentPage = Math.Clamp(_currentPage, 0, Math.Max(0, totalPages - 1));
 
         if (_modifiers.Count <= ItemsPerPage)

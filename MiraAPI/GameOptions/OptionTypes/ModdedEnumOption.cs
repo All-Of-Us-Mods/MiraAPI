@@ -54,14 +54,10 @@ public class ModdedEnumOption : ModdedBaseEnumOption<int>
         UnderlyingValues = [.. underlyingValues.Distinct()];
 
         if (values != null && values.Length != UnderlyingValues.Length)
-        {
             throw new ArgumentException($"The number of custom values ({values.Length}) must exactly match the number of enum values ({UnderlyingValues.Length}) in {enumType.Name}.", nameof(values));
-        }
 
         if (Array.IndexOf(UnderlyingValues, defaultValue) == -1)
-        {
             throw new ArgumentException($"The defaultValue '{defaultValue}' is not present in the allowed enum values.", nameof(defaultValue));
-        }
 
         idPrefix = idPrefix.Replace("%type%", enumType.Name);
 
@@ -132,14 +128,10 @@ public class ModdedEnumOption<T> : ModdedBaseEnumOption<T>
         UnderlyingValues = [.. (allowedValues ?? Enum.GetValues<T>()).Distinct()];
 
         if (values != null && values.Length != UnderlyingValues.Length)
-        {
             throw new ArgumentException($"The number of custom values ({values.Length}) must exactly match the number of enum values ({UnderlyingValues.Length}) in {typeof(T).Name}.", nameof(values));
-        }
 
         if (Array.IndexOf(UnderlyingValues, defaultValue) == -1)
-        {
             throw new ArgumentException($"The defaultValue '{defaultValue}' is not present in the allowed enum values.", nameof(defaultValue));
-        }
 
         idPrefix = idPrefix.Replace("%type%", typeof(T).Name);
 
@@ -168,57 +160,29 @@ public class ModdedEnumOption<T> : ModdedBaseEnumOption<T>
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
     [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string idPrefix, string[] values, bool includeInPreset)
+    public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string idPrefix, string[] values, bool includeInPreset = true)
         : this(groupPrefix, title, defaultValue, idPrefix, null, values, includeInPreset)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
     [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string idPrefix, string[] values)
-        : this(groupPrefix, title, defaultValue, idPrefix, null, values, true)
-    {
-    }
-
-    /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string[] values, bool includeInPreset)
+    public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string[] values, bool includeInPreset = true)
         : this(groupPrefix, title, defaultValue, string.Empty, null, values, includeInPreset)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
     [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string[] values)
-        : this(groupPrefix, title, defaultValue, string.Empty, null, values, true)
-    {
-    }
-
-    /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string title, T defaultValue, string[] values, bool includeInPreset)
+    public ModdedEnumOption(string title, T defaultValue, string[] values, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, string.Empty, null, values, includeInPreset)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
     [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string title, T defaultValue, string[] values)
-        : this(string.Empty, title, defaultValue, string.Empty, null, values, true)
-    {
-    }
-
-    /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string title, T defaultValue, string idPrefix, string[] values, bool includeInPreset)
+    public ModdedEnumOption(string title, T defaultValue, string idPrefix, string[] values, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, idPrefix, null, values, includeInPreset)
-    {
-    }
-
-    /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOption(string title, T defaultValue, string idPrefix, string[] values)
-        : this(string.Empty, title, defaultValue, idPrefix, null, values, true)
     {
     }
 

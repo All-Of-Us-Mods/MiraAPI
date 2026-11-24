@@ -120,7 +120,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
 
     private static int GetTotalPages(int itemCount)
     {
-        return Math.Max(1, Mathf.CeilToInt(itemCount / (float)ItemsPerPage));
+        return Math.Max(1, MathUtilities.CeilToInt(itemCount / (float)ItemsPerPage));
     }
 
     private void RefreshControllerOverlay(CppCollections.List<UiElement> list)

@@ -215,7 +215,7 @@ public abstract class LocalSettingsTab(ConfigFile config)
         const float extraPadding = 0.25f;
         var itemRange = (Settings.Count + Buttons.Count) * 0.5f - visibleHeight;
         var offsetRange = contentOffset - visibleHeight + extraPadding;
-        maxScroll = Mathf.Max(0f, itemRange, offsetRange);
+        maxScroll = MathUtilities.Max(0f, itemRange, offsetRange);
         return tab;
     }
 

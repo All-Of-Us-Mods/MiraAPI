@@ -964,7 +964,7 @@ public static class Helpers
         var groupRows = new Dictionary<AbstractOptionGroup, int>();
         if (groupsAsColumns)
         {
-            var bandCount = Mathf.CeilToInt(groupedSettings.Count / (float)columns);
+            var bandCount = MathUtilities.CeilToInt(groupedSettings.Count / (float)columns);
             var bandHeights = new float[bandCount];
             for (var i = 0; i < groupedSettings.Count; i++)
             {
@@ -1260,5 +1260,67 @@ public static class Helpers
         openGeneric.MakeGenericType(typeParam)
             .GetField("_instance", StaticInstanceFlags)! // Suppression message refers to this
             .SetValue(null, value);
+    }
+
+    /// <summary>
+    /// Converts a signed integer value to an enum value.
+    /// </summary>
+    /// <typeparam name="T">The type of the enum.</typeparam>
+    /// <param name="value">The value to convert.</param>
+    /// <returns>The converted enum value.</returns>
+    public static T ToEnum<T>(int value)
+        where T : struct, Enum
+    {
+        return (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned integer value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(uint value)
+        where T : struct, Enum
+    {
+        return (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed short value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(short value)
+        where T : struct, Enum
+    {
+        return (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned short value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(ushort value)
+        where T : struct, Enum
+    {
+        return (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned byte value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(byte value)
+        where T : struct, Enum
+    {
+        return (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed byte value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(sbyte value)
+        where T : struct, Enum
+    {
+        return (T)Enum.ToObject(typeof(T), value);
     }
 }

@@ -69,7 +69,7 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
         if (final == -1 && !allowNone)
             throw new ArgumentException("Cannot assign -1 or null to a ModdedPlayerOption that does not allow none as an option.");
 
-        opt?.SetValue(final);
+        opt.SetValue(final);
     }
 
     /// <inheritdoc/>

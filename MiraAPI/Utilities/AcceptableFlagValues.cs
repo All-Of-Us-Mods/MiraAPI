@@ -48,11 +48,11 @@ public sealed class AcceptableFlagValues<T> : AcceptableValueBase
             return value;
 
         if (value is not T)
-            return Enum.ToObject(typeof(T), 0);
+            return AcceptableValues[0];
 
         var intVal = Convert.ToInt32(value, NumberFormatInfo.InvariantInfo);
         var clampedVal = intVal & allMask;
-        return Enum.ToObject(typeof(T), clampedVal);
+        return Helpers.ToEnum<T>(clampedVal);
     }
 
     /// <inheritdoc/>

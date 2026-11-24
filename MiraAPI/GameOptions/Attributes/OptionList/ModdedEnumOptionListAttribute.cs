@@ -101,15 +101,8 @@ public class ModdedEnumOptionListAttribute<T>(string? title, string idPrefix, T[
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
     [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOptionListAttribute(string[] values, string idPrefix)
+    public ModdedEnumOptionListAttribute(string[] values, string idPrefix = "")
         : this(null, idPrefix, null, values)
-    {
-    }
-
-    /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOptionListAttribute(string[] values)
-        : this(null, string.Empty, null, values)
     {
     }
 

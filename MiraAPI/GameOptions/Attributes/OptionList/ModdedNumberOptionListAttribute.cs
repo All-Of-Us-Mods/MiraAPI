@@ -135,7 +135,7 @@ public class ModdedNumberOptionListAttribute(
         var value = opt.Value;
 
         if (ValueType == typeof(int))
-            return (int)MathF.Round(value, MidpointRounding.AwayFromZero);
+            return MathUtilities.RoundToInt(value);
 
         return value;
     }
@@ -151,6 +151,6 @@ public class ModdedNumberOptionListAttribute(
     /// <inheritdoc/>
     int ITypedOptionList<int>.GetValueUnboxed(int idx)
     {
-        return (int)MathF.Round(GetValueUnboxed(idx), MidpointRounding.AwayFromZero);
+        return MathUtilities.RoundToInt(GetValueUnboxed(idx));
     }
 }

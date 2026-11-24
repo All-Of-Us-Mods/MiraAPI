@@ -398,7 +398,7 @@ public static class LobbyViewPanePatches
                     viewSettingsInfoPanel.SetInfoCheckbox(
                         data.Title,
                         61,
-                        Mathf.Approximately(option.GetFloatData(), 1));
+                        MathUtilities.Approximately(option.GetFloatData(), 1));
                 }
                 else
                 {

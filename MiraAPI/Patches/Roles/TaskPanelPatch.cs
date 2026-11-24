@@ -1,5 +1,6 @@
 ﻿using System;
 using HarmonyLib;
+using MiraAPI.Utilities;
 using UnityEngine;
 
 namespace MiraAPI.Patches.Roles;
@@ -57,8 +58,8 @@ internal static class TaskPanelPatch
             : Math.Max(0f, __instance.timer - Time.deltaTime / __instance.animationTimeSeconds);
 
         var relativePos = new Vector3(
-            Mathf.SmoothStep(__instance.closedPosition.x, __instance.openPosition.x, __instance.timer),
-            Mathf.SmoothStep(__instance.closedPosition.y, __instance.openPosition.y, __instance.timer),
+            MathUtilities.SmoothStep(__instance.closedPosition.x, __instance.openPosition.x, __instance.timer),
+            MathUtilities.SmoothStep(__instance.closedPosition.y, __instance.openPosition.y, __instance.timer),
             __instance.openPosition.z);
         __instance.transform.localPosition = AspectPosition.ComputePosition(
             AspectPosition.EdgeAlignments.LeftTop,

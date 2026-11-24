@@ -252,7 +252,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <inheritdoc/>
     public override T GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
-        return (T)Enum.ToObject(typeof(T), optionBehaviour.GetInt());
+        return Helpers.ToEnum<T>(optionBehaviour.GetInt());
     }
 
     /// <inheritdoc/>
@@ -274,7 +274,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     protected override T ModifyValue(T newValue, T oldValue)
     {
         value = Convert.ToInt32(newValue, NumberFormatInfo.InvariantInfo) & All;
-        return (T)Enum.ToObject(typeof(T), value);
+        return Helpers.ToEnum<T>(value);
     }
 
     /// <summary>
