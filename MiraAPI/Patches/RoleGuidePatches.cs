@@ -2255,7 +2255,7 @@ public static class RoleGuidePatches
         }
 
         var counter = $"({_settingsPage + 1}/{_settingsPages.Count + 1})";
-        var pageTitle = _settingsPages[_settingsPage - 1].Title;
+        var pageTitle = _settingsPages[_settingsPage - 1].Title.Translate();
         var titleAlreadyDescribesSettings = pageTitle.EndsWith("settings", StringComparison.OrdinalIgnoreCase) ||
                                             pageTitle.EndsWith("options", StringComparison.OrdinalIgnoreCase);
         return titleAlreadyDescribesSettings
