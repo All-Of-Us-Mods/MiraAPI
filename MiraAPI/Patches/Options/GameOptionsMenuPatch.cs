@@ -37,28 +37,17 @@ internal static class GameOptionsMenuPatch
     [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
     internal static FlagsOption FlagOptionOrigin = null!;
 
-    private static FlagsOption CreateOption(StringOption stringOption)
+    private static void CreateOption(StringOption stringOption)
     {
         var baseOption = UObject.Instantiate(stringOption).DontUnload().DontDestroy();
-
         var optionGO = baseOption.gameObject;
-        var titleText = baseOption.TitleText;
-        var valueText = baseOption.ValueText;
-        var button = baseOption.PlusBtn;
+        optionGO.SetActive(false);
 
-        baseOption.MinusBtn.gameObject.Destroy();
-        baseOption.Destroy();
+        baseOption.MinusBtn.gameObject.DestroyImmediate();
+        baseOption.DestroyImmediate();
 
-        var flagsOption = optionGO.AddComponent<FlagsOption>();
-        flagsOption.TitleText = titleText;
-        flagsOption.ValueText = valueText;
-        flagsOption.Button = button;
-        flagsOption.buttons = new PassiveButton[] { button };
-
-        button.OnClick.RemoveAllListeners();
-        button.OnClick = new();
-
-        return flagsOption;
+        FlagOptionOrigin = optionGO.AddComponent<FlagsOption>();
+        FlagOptionOrigin.name = "GameOption_Flag";
     }
 
     [HarmonyPrefix]
@@ -562,7 +551,7 @@ internal static class GameOptionsMenuPatch
         categoryHeaderMasked.transform.localPosition += Vector3.down;
 
         if (!FlagOptionOrigin)
-            FlagOptionOrigin = CreateOption(menu.stringOptionOrigin);
+            CreateOption(menu.stringOptionOrigin);
 
         var options = group.Options.Select(opt => opt.CreateOption(
             menu.checkboxOrigin,
@@ -784,7 +773,7 @@ internal static class GameOptionsMenuPatch
         }
 
         if (!FlagOptionOrigin)
-            FlagOptionOrigin = CreateOption(menu.stringOptionOrigin);
+            CreateOption(menu.stringOptionOrigin);
 
         var options = group.Options.Where(opt => opt.OptionBehaviour == null || !opt.OptionBehaviour)
             .Select(opt => opt.CreateOption(

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MiraAPI.GameOptions.OptionTypes;
+using MiraAPI.Patches.Stubs;
 using MiraAPI.Translation;
 using Reactor.Utilities.Attributes;
 using TMPro;
@@ -36,6 +37,17 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
 
     private uint oldValue;
 
+    private void Awake()
+    {
+        TitleText = transform.Find("Title Text").GetComponent<TextMeshPro>();
+        ValueText = transform.Find("Value_TMP (1)").GetComponent<TextMeshPro>();
+        Button = transform.Find("PlusButton").GetComponent<GameOptionButton>();
+        buttons = new PassiveButton[] { Button };
+
+        Button.OnClick.RemoveAllListeners();
+        Button.OnClick = new();
+    }
+
     private void Start()
     {
         Initialize();
@@ -48,8 +60,8 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
 
     public override void SetUpFromData(BaseGameSetting data, int maskLayer)
     {
-        base.SetUpFromData(data, maskLayer);
-        var flagsGameSetting = data as FlagsGameSetting;
+        OptionBehaviourStubs.SetUpFromData(this, data, maskLayer);
+        var flagsGameSetting = data.TryCast<FlagsGameSetting>();
 
         if (flagsGameSetting == null)
         {
@@ -73,6 +85,7 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
     private void UpdateList()
     {
         Expanded = !Expanded;
+        AdjustButtonState();
     }
 
     private void AdjustButtonState()

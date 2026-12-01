@@ -148,12 +148,17 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
         Values = [.. (values ?? AllowedValues.Cast<object>()).Select(x => idPrefix + x)];
         StringNameValues = [.. Values.Select(MiraLocaleManager.GetOrCreateLocaleString)];
 
+        var value = Value;
+
         var data = ScriptableObject.CreateInstance<FlagsGameSetting>();
         data.Type = global::OptionTypes.MultipleChoice; // How nice of Innersloth to provide us with a pre-defined enum value
-        data.Value = defaultBits;
+        data.Value = AsUInt32(ref value);
         data.All = All;
         data.Flags = Flags;
         data.Values = StringNameValues;
+        data.NoneName = NoneName;
+        data.AllName = AllName;
+        data.Title = StringName;
 
         Data = data;
     }
@@ -181,10 +186,12 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     {
         var multiSelectOption = UObject.Instantiate(GameOptionsMenuPatch.FlagOptionOrigin, container);
         multiSelectOption.name = $"{ParentMod!.OptionsTitleText}.FlagsOption.{Title}";
+        multiSelectOption.gameObject.SetActive(true);
+
+        multiSelectOption.Option = this;
 
         multiSelectOption.SetUpFromData(Data, 20);
 
-        multiSelectOption.Option = this;
         multiSelectOption.OnValueChanged = (Action<OptionBehaviour>)ValueChanged;
 
         OptionBehaviour = multiSelectOption;
