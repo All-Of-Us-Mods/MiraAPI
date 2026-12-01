@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using BepInEx.Configuration;
@@ -20,7 +19,7 @@ public interface IFlagsOption
     /// <summary>
     /// Gets the combined bits value of the option's selected flags.
     /// </summary>
-    int Value { get; }
+    uint Value { get; }
 
     /// <inheritdoc cref="IModdedOption.GetDisplayValue"/>
     string GetDisplayValue();
@@ -33,10 +32,20 @@ public interface IFlagsOption
 public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     where T : struct, Enum
 {
+    private static readonly bool IsSignedUnderlyingType;
+
+    static ModdedFlagsOption()
+    {
+        var underlyingType = Enum.GetUnderlyingType(typeof(T));
+        IsSignedUnderlyingType = underlyingType == typeof(sbyte) ||
+                                 underlyingType == typeof(short) ||
+                                 underlyingType == typeof(int);
+    }
+
     /// <summary>
-    /// Gets an array of int values where only a bit is turned on to denote each flag contained within <typeparamref name="T"/>.
+    /// Gets an array of uint values where only a bit is turned on to denote each flag contained within <typeparamref name="T"/>. This is equivalent to <see cref="AllowedValues"/>.
     /// </summary>
-    public int[] Flags { get; }
+    public uint[] Flags { get; }
 
     /// <summary>
     /// Gets the string values of the option.
@@ -61,7 +70,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <summary>
     /// Gets the "maximum" value of the flag option, which is where all defined flags are turned on.
     /// </summary>
-    public int All { get; }
+    public uint All { get; }
 
     /// <summary>
     /// Gets a (possibly) filtered array of strongly typed values that are allowed to be used by the option.
@@ -69,19 +78,17 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     public T[] AllowedValues { get; }
 
     /// <inheritdoc/>
-    int IFlagsOption.Value => value;
+    uint IFlagsOption.Value => AsUInt32(ref _value);
 
     private readonly string allTranslationId;
     private readonly string noneTranslationId;
-
-    private int value;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ModdedFlagsOption{T}"/> class.
     /// </summary>
     /// <param name="groupPrefix">The translation ID prefix of the group containing this option.</param>
     /// <param name="title">The title of the option.</param>
-    /// <param name="defaultValue">The default value as an <see langword="int"/>.</param>
+    /// <param name="defaultValue">The default value.</param>
     /// <param name="idPrefix">The common translation ID prefix of all enum values.</param>
     /// <param name="allowedValues">An option array of enum values to filter down what values can actually be used.</param>
     /// <param name="values">An optional array of string values to use in place of the <see langword="enum"/> name.</param>
@@ -96,11 +103,16 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
         if (!enumType.IsDefined<FlagsAttribute>(false))
             throw new ArgumentException($"{enumType.Name} does not have [Flags], and therefore cannot be used for multi-select options.");
 
+        var underlyingType = Enum.GetUnderlyingType(enumType);
+
+        if (underlyingType == typeof(long) || underlyingType == typeof(ulong))
+            throw new ArgumentException($"{enumType.Name} cannot be backed by a 64-bit integer. Only enums up to 32 bits are supported.");
+
         allowedValues ??= Enum.GetValues<T>();
         allowedValues = [.. allowedValues.Distinct()];
 
         var tuples = allowedValues
-            .Select(x => (Val: x, Bit: Convert.ToInt32(x, NumberFormatInfo.InvariantInfo)))
+            .Select(x => (Val: x, Bit: AsUInt32(ref x)))
             .Where(val => val.Bit > 0 && (val.Bit & (val.Bit - 1)) == 0)
             .ToArray();
 
@@ -109,14 +121,14 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
             throw new ArgumentException($"The number of custom values ({values.Length}) must exactly match the number of allowed single-bit flags ({tuples.Length}).", nameof(values));
         }
 
-        var all = 0;
+        var all = 0u;
 
         foreach (var (_, bit) in tuples)
         {
             all |= bit;
         }
 
-        var defaultBits = Convert.ToInt32(defaultValue, NumberFormatInfo.InvariantInfo);
+        var defaultBits = AsUInt32(ref defaultValue);
 
         if ((defaultBits & ~all) != 0)
         {
@@ -125,7 +137,6 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
 
         idPrefix = idPrefix.Replace("%type%", enumType.Name);
 
-        value = defaultBits;
         allTranslationId = idPrefix + (allId ?? "All");
         noneTranslationId = idPrefix + (noneId ?? "None");
 
@@ -168,7 +179,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <inheritdoc/>
     public override OptionBehaviour CreateOption(ToggleOption toggleOpt, NumberOption numberOpt, StringOption stringOpt, PlayerOption playerOpt, Transform container)
     {
-        var multiSelectOption = GameOptionsMenuPatch.CreateOption(stringOpt, container);
+        var multiSelectOption = UObject.Instantiate(GameOptionsMenuPatch.FlagOptionOrigin, container);
         multiSelectOption.name = $"{ParentMod!.OptionsTitleText}.FlagsOption.{Title}";
 
         multiSelectOption.SetUpFromData(Data, 20);
@@ -184,7 +195,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <inheritdoc/>
     public override float GetFloatData()
     {
-        return value;
+        return AsUInt32(ref _value);
     }
 
     /// <inheritdoc/>
@@ -204,6 +215,8 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <inheritdoc/>
     public override string GetDisplayValue()
     {
+        var value = AsUInt32(ref _value);
+
         if (value == 0)
         {
             return noneTranslationId.Translate();
@@ -222,7 +235,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
         {
             var flag = Flags[i];
 
-            if (flag == 0 || (value & flag) != flag)
+            if ((value & flag) != flag)
                 continue;
 
             if (!foundFirst)
@@ -252,7 +265,9 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <inheritdoc/>
     public override T GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
-        return Helpers.ToEnum<T>(optionBehaviour.GetInt());
+        var number = optionBehaviour.GetInt();
+        var casted = Unsafe.As<int, uint>(ref number);
+        return AsEnum(ref casted);
     }
 
     /// <inheritdoc/>
@@ -260,7 +275,7 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     {
         if (OptionBehaviour && OptionBehaviour is FlagsOption opt)
         {
-            opt.Value = value;
+            opt.Value = AsUInt32(ref newValue);
         }
     }
 
@@ -273,17 +288,95 @@ public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
     /// <inheritdoc/>
     protected override T ModifyValue(T newValue, T oldValue)
     {
-        value = Convert.ToInt32(newValue, NumberFormatInfo.InvariantInfo) & All;
-        return Helpers.ToEnum<T>(value);
+        var intNewValue = AsUInt32(ref newValue);
+        var result = intNewValue & All;
+        return AsEnum(ref result);
     }
 
     /// <summary>
-    /// Implicitly converts the option to an <see langword="int"/>.
+    /// Checks to see if a certain flag is enabled.
+    /// </summary>
+    /// <param name="flag">The flag to check.</param>
+    /// <returns>true if the flag is enabled; otherwise false.</returns>
+    public bool HasFlag(T flag)
+    {
+        var numValue = AsUInt32(ref _value);
+        var numFlag = AsUInt32(ref flag);
+        return (numValue & numFlag) == numFlag;
+    }
+
+    /// <summary>
+    /// Implicitly converts the option to a <see langword="uint"/>.
     /// </summary>
     /// <param name="option">The option.</param>
     /// <returns>Integer value.</returns>
-    public static implicit operator int(ModdedFlagsOption<T> option)
+    public static implicit operator uint(ModdedFlagsOption<T> option)
     {
-        return option.value;
+        var value = option.Value;
+        return AsUInt32(ref value);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint AsUInt32(ref T value)
+    {
+        if (Unsafe.SizeOf<T>() == 1)
+        {
+            return IsSignedUnderlyingType
+                ? unchecked((uint)Unsafe.As<T, sbyte>(ref value))
+                : Unsafe.As<T, byte>(ref value);
+        }
+
+        if (Unsafe.SizeOf<T>() == 2)
+        {
+            return IsSignedUnderlyingType
+                ? unchecked((uint)Unsafe.As<T, short>(ref value))
+                : Unsafe.As<T, ushort>(ref value);
+        }
+
+        return IsSignedUnderlyingType
+            ? unchecked((uint)Unsafe.As<T, int>(ref value))
+            : Unsafe.As<T, uint>(ref value);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T AsEnum(ref uint value)
+    {
+        if (Unsafe.SizeOf<T>() == 1)
+        {
+            if (IsSignedUnderlyingType)
+            {
+                var castedValue = (sbyte)value;
+                return Unsafe.As<sbyte, T>(ref castedValue);
+            }
+            else
+            {
+                var castedValue = (byte)value;
+                return Unsafe.As<byte, T>(ref castedValue);
+            }
+        }
+
+        if (Unsafe.SizeOf<T>() == 2)
+        {
+            if (IsSignedUnderlyingType)
+            {
+                var castedValue = (short)value;
+                return Unsafe.As<short, T>(ref castedValue);
+            }
+            else
+            {
+                var castedValue = (ushort)value;
+                return Unsafe.As<ushort, T>(ref castedValue);
+            }
+        }
+
+        if (IsSignedUnderlyingType)
+        {
+            var castedValue = (int)value;
+            return Unsafe.As<int, T>(ref castedValue);
+        }
+        else
+        {
+            return Unsafe.As<uint, T>(ref value);
+        }
     }
 }

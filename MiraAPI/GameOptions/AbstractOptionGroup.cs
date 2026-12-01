@@ -136,12 +136,11 @@ public abstract class AbstractOptionGroup<T> : AbstractOptionGroup
     {
         get
         {
-            var type = typeof(T);
-            if (typeof(BaseModifier).IsAssignableFrom(type))
+            if (typeof(BaseModifier).IsAssignableFrom(OptionableType))
             {
                 return MenuCategory.Modifiers;
             }
-            else if (typeof(RoleBehaviour).IsAssignableFrom(type))
+            else if (typeof(RoleBehaviour).IsAssignableFrom(OptionableType))
             {
                 return MenuCategory.Roles;
             }

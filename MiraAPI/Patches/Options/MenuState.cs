@@ -431,7 +431,7 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
                 CurrentMod.InternalOptionGroups.Exists(g =>
                     g.OptionableType == null && g.ParentMenu == MenuCategory.Game);
             var customRoles = CurrentMod.InternalRoles.Values.OfType<ICustomRole>();
-            var hasRoles = customRoles.Any(x => x.VisibleInSettings.Invoke());
+            var hasRoles = customRoles.Any(x => x.VisibleInSettings());
             var hasModifiers = CurrentMod.InternalOptionGroups.Exists(g =>
                 g.OptionableType?.IsAssignableTo(typeof(BaseModifier)) == true
                 || g.ParentMenu == MenuCategory.Modifiers);

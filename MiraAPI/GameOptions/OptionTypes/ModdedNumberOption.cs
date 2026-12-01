@@ -289,7 +289,7 @@ public class ModdedNumberOption : ModdedOption<float>
     {
         if (OptionBehaviour && OptionBehaviour is NumberOption opt)
         {
-            opt.Value = Value;
+            opt.Value = newValue;
         }
     }
 

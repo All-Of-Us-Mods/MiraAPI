@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Translation;
@@ -28,12 +29,12 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
     public GameOptionButton Button;
     public bool Expanded;
 
-    public int Value;
-    public Il2CppStructArray<int> Flags;
+    public uint Value;
+    public Il2CppStructArray<uint> Flags;
     public Il2CppStructArray<StringNames> Values;
     public IFlagsOption Option;
 
-    private int oldValue;
+    private uint oldValue;
 
     private void Start()
     {
@@ -42,13 +43,13 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
 
     public override int GetInt()
     {
-        return Value;
+        return Unsafe.As<uint, int>(ref Value);
     }
 
     public override void SetUpFromData(BaseGameSetting data, int maskLayer)
     {
         base.SetUpFromData(data, maskLayer);
-        var flagsGameSetting = data.TryCast<FlagsGameSetting>();
+        var flagsGameSetting = data as FlagsGameSetting;
 
         if (flagsGameSetting == null)
         {
@@ -59,12 +60,11 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
         Value = flagsGameSetting.Value;
         Flags = flagsGameSetting.Flags;
         Values = flagsGameSetting.Values;
+        ValueText.text = Option.GetDisplayValue();
     }
 
     public override void Initialize()
     {
-        Value = Option.Value;
-        ValueText.text = Option.GetDisplayValue();
         TitleText.text = TranslationController.Instance.GetString(Title);
         Button.AddOnClickListeners((Action)UpdateList);
         AdjustButtonState();
@@ -72,7 +72,7 @@ public class FlagsOption(nint cppPtr) : OptionBehaviour(cppPtr)
 
     private void UpdateList()
     {
-
+        Expanded = !Expanded;
     }
 
     private void AdjustButtonState()

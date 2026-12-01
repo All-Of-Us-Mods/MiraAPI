@@ -128,3 +128,6 @@ dotnet_diagnostic.S2386.severity = none
 
 # S3887: Mutable, non-private fields should not be "readonly"
 dotnet_diagnostic.S3887.severity = none
+
+# S3963: "static" fields should be initialized inline
+dotnet_diagnostic.S3963.severity = none

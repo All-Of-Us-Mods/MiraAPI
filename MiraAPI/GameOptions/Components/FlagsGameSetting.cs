@@ -14,17 +14,17 @@ public class FlagsGameSetting(nint cppPtr) : BaseGameSetting(cppPtr)
     /// <summary>
     /// Gets or sets the value currently held by the setting.
     /// </summary>
-    public int Value { get; set; }
+    public uint Value { get; set; }
 
     /// <summary>
     /// Gets or sets the integer value used to denote that all flags have been selected.
     /// </summary>
-    public int All { get; set; }
+    public uint All { get; set; }
 
     /// <summary>
     /// Gets or sets every defined flag within the enum.
     /// </summary>
-    public Il2CppStructArray<int> Flags { get; set; }
+    public Il2CppStructArray<uint> Flags { get; set; }
 
     /// <summary>
     /// Gets or sets the string names associated with every flag.
@@ -44,15 +44,15 @@ public class FlagsGameSetting(nint cppPtr) : BaseGameSetting(cppPtr)
     /// <inheritdoc/>
     public override string GetValueString(float value)
     {
-        return GetValueString((int)value);
+        return GetValueString((uint)value);
     }
 
     /// <summary>
     /// Gets a value display string.
     /// </summary>
-    /// <param name="value">The enum value as an int.</param>
+    /// <param name="value">The enum value as a uint.</param>
     /// <returns>A value string.</returns>
-    public string GetValueString(int value)
+    public string GetValueString(uint value)
     {
         if (value == 0)
         {
@@ -72,7 +72,7 @@ public class FlagsGameSetting(nint cppPtr) : BaseGameSetting(cppPtr)
         {
             var flag = Flags[i];
 
-            if (flag == 0 || (value & flag) != flag)
+            if ((value & flag) != flag)
                 continue;
 
             if (!foundFirst)
@@ -96,6 +96,6 @@ public class FlagsGameSetting(nint cppPtr) : BaseGameSetting(cppPtr)
             return firstNameString;
         }
 
-        return MiraLocaleManager.GetParsed("MiraApi.Compound", string.Empty, firstNameString, activeCount - 1);
+        return "MiraApi.Compound".Translate(firstNameString, activeCount - 1);
     }
 }
