@@ -70,6 +70,6 @@ public sealed class SafeAcceptableValueRange<T> : AcceptableValueBase
     /// <inheritdoc/>
     public override string ToDescriptionString()
     {
-        return $"# Acceptable value range: From {Min} to {Max}";
+        return $"# Acceptable Value Range: {Min} to {Max}";
     }
 }

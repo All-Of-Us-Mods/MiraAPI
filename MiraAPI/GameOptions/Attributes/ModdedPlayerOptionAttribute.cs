@@ -13,10 +13,7 @@ namespace MiraAPI.GameOptions.Attributes;
 public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
     : ModdedOptionAttribute(title), ITypedOption<int>, ITypedOption<NetworkedPlayerInfo?>
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedPlayerOptionAttribute"/> class.
-    /// </summary>
-    /// <param name="allowNone">Whether the option includes a none option. If None is selected, value will return -1.</param>
+    /// <inheritdoc cref="ModdedPlayerOptionAttribute(string, bool)"/>
     public ModdedPlayerOptionAttribute(bool allowNone = true)
         : this(null, allowNone)
     {
@@ -29,7 +26,7 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
         return opt;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override object GetValue()
     {
         if (HolderOption is not ModdedPlayerOption opt)
@@ -41,7 +38,7 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
         return opt.GetPlayerValue()!;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public NetworkedPlayerInfo? GetValueUnboxed()
     {
         return HolderOption is ModdedPlayerOption opt
@@ -49,7 +46,7 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
             : throw new InvalidOperationException($"Holder option for {Title} is not a ModdedPlayerOption.");
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     int ITypedOption<int>.GetValueUnboxed()
     {
         return HolderOption is ModdedPlayerOption opt
@@ -57,7 +54,7 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
             : throw new InvalidOperationException($"Holder option for {Title} is not a ModdedPlayerOption.");
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void SetValue(object value)
     {
         if (HolderOption is not ModdedPlayerOption opt)
@@ -72,10 +69,10 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
         if (final == -1 && !allowNone)
             throw new ArgumentException("Cannot assign -1 or null to a ModdedPlayerOption that does not allow none as an option.");
 
-        opt?.SetValue(final);
+        opt.SetValue(final);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void SetValueUnboxed(NetworkedPlayerInfo? value)
     {
         if (!value && !allowNone)
@@ -85,7 +82,7 @@ public class ModdedPlayerOptionAttribute(string? title, bool allowNone = true)
             opt.SetValue(value ? opt.Values.IndexOf(value!) : -1);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     void ITypedOption<int>.SetValueUnboxed(int value)
     {
         if (value == -1 && !allowNone)

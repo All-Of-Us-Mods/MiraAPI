@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using MiraAPI.Translation;
 using UnityEngine;
 
 namespace MiraAPI.GameOptions.OptionTypes;
@@ -40,6 +42,8 @@ public abstract class ModdedBaseStringOption<T>(string groupPrefix, string title
     /// <param name="defaultIndex">The default index to assign.</param>
     protected void InitializeData(int defaultIndex)
     {
+        StringNameValues = [.. Values.Select(MiraLocaleManager.GetOrCreateLocaleString)];
+
         var data = ScriptableObject.CreateInstance<StringGameSetting>();
         data.Title = StringName;
         data.Type = global::OptionTypes.String;
@@ -64,7 +68,7 @@ public abstract class ModdedBaseStringOption<T>(string groupPrefix, string title
         return index;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override OptionBehaviour CreateOption(ToggleOption toggleOpt, NumberOption numberOpt, StringOption stringOpt, PlayerOption playerOpt, Transform container)
     {
         var stringOption = UObject.Instantiate(stringOpt, container);
@@ -87,7 +91,7 @@ public abstract class ModdedBaseStringOption<T>(string groupPrefix, string title
         return stringOption;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void OnValueChanged(T newValue)
     {
         if (OptionBehaviour && OptionBehaviour is StringOption opt)
@@ -96,22 +100,22 @@ public abstract class ModdedBaseStringOption<T>(string groupPrefix, string title
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override string GetDisplayValue()
     {
         var index = GetIndex(Value);
-        return (uint)index < (uint)StringNameValues.Length
-            ? TranslationController.Instance.GetString(StringNameValues[index])
+        return (uint)index < (uint)Values.Length
+            ? Values[index].Translate()
             : Value!.ToString()!;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override float GetFloatData()
     {
         return GetIndex(Value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override T GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
         var index = optionBehaviour.GetInt();

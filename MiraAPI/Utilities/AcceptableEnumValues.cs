@@ -29,9 +29,7 @@ public sealed class AcceptableEnumValues<T> : AcceptableValueBase
         ArgumentNullException.ThrowIfNull(acceptableValues);
 
         if (acceptableValues.Length == 0)
-        {
             throw new ArgumentException("At least one acceptable value is needed", nameof(acceptableValues));
-        }
 
         AcceptableValues = acceptableValues;
     }
@@ -40,9 +38,7 @@ public sealed class AcceptableEnumValues<T> : AcceptableValueBase
     public override object Clamp(object value)
     {
         if (IsValid(value))
-        {
             return value;
-        }
 
         return AcceptableValues[0];
     }
@@ -51,9 +47,7 @@ public sealed class AcceptableEnumValues<T> : AcceptableValueBase
     public override bool IsValid(object value)
     {
         if (value is not T v)
-        {
             return false;
-        }
 
         return AcceptableValues.Any(x => EqualityComparer<T>.Default.Equals(x, v));
     }
@@ -61,6 +55,6 @@ public sealed class AcceptableEnumValues<T> : AcceptableValueBase
     /// <inheritdoc/>
     public override string ToDescriptionString()
     {
-        return "# Acceptable values: " + string.Join(", ", AcceptableValues.Select(x => x.ToString()));
+        return "# Acceptable Values: " + string.Join(", ", AcceptableValues);
     }
 }

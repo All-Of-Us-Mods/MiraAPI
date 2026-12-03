@@ -13,10 +13,7 @@ namespace MiraAPI.GameOptions.Attributes;
 public class ModdedStringOptionAttribute(string? title, string[] values)
     : ModdedOptionAttribute(title), ITypedOption<string>
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedStringOptionAttribute"/> class.
-    /// </summary>
-    /// <param name="values">An option list of string value.</param>
+    /// <inheritdoc cref="ModdedStringOptionAttribute(string, string[])"/>
     public ModdedStringOptionAttribute(string[] values)
         : this(null, values)
     {
@@ -29,13 +26,13 @@ public class ModdedStringOptionAttribute(string? title, string[] values)
         return opt;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override object GetValue()
     {
         return GetValueUnboxed();
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public string GetValueUnboxed()
     {
         return HolderOption is ModdedStringOption opt
@@ -43,13 +40,13 @@ public class ModdedStringOptionAttribute(string? title, string[] values)
             : throw new InvalidOperationException($"Holder option for {Title} is not a ModdedStringOption.");
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void SetValue(object value)
     {
         SetValueUnboxed((string)value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void SetValueUnboxed(string value)
     {
         (HolderOption as ModdedStringOption)?.SetValue(value);

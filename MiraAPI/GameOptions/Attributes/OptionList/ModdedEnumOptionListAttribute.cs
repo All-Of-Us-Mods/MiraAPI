@@ -13,37 +13,23 @@ namespace MiraAPI.GameOptions.Attributes;
 /// <param name="idPrefix">The common translation ID prefix of all enum values.</param>
 /// <param name="values">An option list of string values to use in place of the <see langword="enum"/> name.</param>
 [AttributeUsage(AttributeTargets.Property)]
-[Obsolete("Use ModdedEnumOptionListAttribute<T> instead. This will be removed in a future version.")]
+[Obsolete("Use ModdedEnumOptionListAttribute<T> instead. This will be removed in a future version.", true)]
 public class ModdedEnumOptionListAttribute(string? title, Type enumType, string idPrefix, string[]? values = null)
     : ModdedOptionListAttribute(title)
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedEnumOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="enumType">The <see cref="Enum"/> type.</param>
-    /// <param name="values">An option list of string values to use in place of the <see langword="enum"/> name.</param>
+    /// <inheritdoc cref="ModdedEnumOptionListAttribute(string, Type, string, string[])"/>
     public ModdedEnumOptionListAttribute(string? title, Type enumType, string[]? values = null)
         : this(title, enumType, string.Empty, values)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedEnumOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="enumType">The <see cref="Enum"/> type.</param>
-    /// <param name="idPrefix">The common translation ID prefix of all enum values.</param>
-    /// <param name="values">An option list of string values to use in place of the <see langword="enum"/> name.</param>
+    /// <inheritdoc cref="ModdedEnumOptionListAttribute(string, Type, string, string[])"/>
     public ModdedEnumOptionListAttribute(Type enumType, string idPrefix, string[]? values = null)
         : this(null, enumType, idPrefix, values)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedEnumOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="enumType">The <see cref="Enum"/> type.</param>
-    /// <param name="values">An option list of string values to use in place of the <see langword="enum"/> name.</param>
+    /// <inheritdoc cref="ModdedEnumOptionListAttribute(string, Type, string, string[])"/>
     public ModdedEnumOptionListAttribute(Type enumType, string[]? values = null)
         : this(null, enumType, string.Empty, values)
     {
@@ -56,14 +42,14 @@ public class ModdedEnumOptionListAttribute(string? title, Type enumType, string 
         return optList;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void SetValue(int idx, object value)
     {
         var opt = HolderOptionList?.ElementAt(idx) as ModdedEnumOption;
         opt?.SetValue((int)value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override object GetValue(int idx)
     {
         return HolderOptionList?.ElementAt(idx) is ModdedEnumOption opt
@@ -100,34 +86,27 @@ public class ModdedEnumOptionListAttribute<T>(string? title, string idPrefix, T[
     }
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOptionListAttribute(string? title, string idPrefix, string[] values)
         : this(title, idPrefix, null, values)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOptionListAttribute(string? title, string[] values)
         : this(title, string.Empty, null, values)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOptionListAttribute(string[] values, string idPrefix)
+    [Obsolete(ObsoleteMsg, true)]
+    public ModdedEnumOptionListAttribute(string[] values, string idPrefix = "")
         : this(null, idPrefix, null, values)
     {
     }
 
-    /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
-    public ModdedEnumOptionListAttribute(string[] values)
-        : this(null, string.Empty, null, values)
-    {
-    }
-
-    /// <inheritdoc />
+    /// <inheritdoc/>
     internal override IBaseModdedOptionList CreateOptionList(IList list, PropertyInfo property, AbstractOptionGroup group)
     {
         var optList = new ModdedOptionList<ModdedEnumOption<T>>(
@@ -135,25 +114,25 @@ public class ModdedEnumOptionListAttribute<T>(string? title, string idPrefix, T[
         return optList;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void SetValue(int idx, object value)
     {
         SetValueUnboxed(idx, (T)value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void SetValueUnboxed(int idx, T value)
     {
         (HolderOptionList?.ElementAt(idx) as ModdedEnumOption<T>)?.SetValue(value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override object GetValue(int idx)
     {
         return GetValueUnboxed(idx);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public T GetValueUnboxed(int idx)
     {
         return HolderOptionList?.ElementAt(idx) is ModdedEnumOption<T> opt

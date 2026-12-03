@@ -13,8 +13,8 @@ namespace MiraAPI.GameOptions.Attributes;
 /// <param name="min">The minimum value.</param>
 /// <param name="max">The maximum value.</param>
 /// <param name="increment">The increment.</param>
-/// <param name="zeroBehavior">Determines what is shown for zero.</param>
-/// <param name="negativeBehavior">Determines what is shown for negative 1.</param>
+/// <param name="zeroBehavior">Determines what is shown for 0.</param>
+/// <param name="negativeBehavior">Determines what is shown for -1.</param>
 /// <param name="suffixType">The suffix type.</param>
 /// <param name="formatString">Optional format string for the option screen.</param>
 /// <param name="halfIncrements">Whether increments can be split in half (using Shift).</param>
@@ -31,17 +31,7 @@ public class ModdedNumberOptionListAttribute(
     bool halfIncrements = false)
     : ModdedOptionListAttribute(title), ITypedOptionList<int>, ITypedOptionList<float>
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedNumberOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <param name="increment">The increment.</param>
-    /// <param name="zeroBehavior">Determines what is shown for zero.</param>
-    /// <param name="negativeBehavior">Determines what is shown for negative 1.</param>
-    /// <param name="suffixType">The suffix type.</param>
-    /// <param name="formatString">Optional format string for the option screen.</param>
-    /// <param name="halfIncrements">Whether increments can be split in half (using Shift).</param>
+    /// <inheritdoc cref="ModdedNumberOptionListAttribute(string, float, float, float, string, string, MiraNumberSuffixes, string, bool)"/>
     public ModdedNumberOptionListAttribute(
         float min,
         float max,
@@ -55,17 +45,10 @@ public class ModdedNumberOptionListAttribute(
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedNumberOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <param name="increment">The increment.</param>
-    /// <param name="suffixType">The suffix type.</param>
+    /// <inheritdoc cref="ModdedNumberOptionListAttribute(string, float, float, float, string, string, MiraNumberSuffixes, string, bool)"/>
     /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
-    /// <param name="formatString">Optional format string for the option screen.</param>
     public ModdedNumberOptionListAttribute(
+#pragma warning disable CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do) (Justification: Inherited.)
         string? title,
         float min,
         float max,
@@ -73,19 +56,12 @@ public class ModdedNumberOptionListAttribute(
         MiraNumberSuffixes suffixType = MiraNumberSuffixes.None,
         string? formatString = null,
         bool zeroInfinity = false)
+#pragma warning restore CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do)
         : this(title, min, max, increment, zeroInfinity ? "∞" : "#", "#", suffixType, formatString, increment == 1f)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedNumberOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <param name="increment">The increment.</param>
-    /// <param name="suffixType">The suffix type.</param>
-    /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
-    /// <param name="formatString">Optional format string for the option screen.</param>
+    /// <inheritdoc cref="ModdedNumberOptionListAttribute(string, float, float, float, MiraNumberSuffixes, string, bool)"/>
     public ModdedNumberOptionListAttribute(
         float min,
         float max,
@@ -118,12 +94,13 @@ public class ModdedNumberOptionListAttribute(
                 zeroBehavior,
                 negativeBehavior,
                 suffixType,
+                property.PropertyType,
                 formatString,
                 halfIncrements);
         });
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void SetValue(int idx, object value)
     {
         if (HolderOptionList?.ElementAt(idx) is not ModdedNumberOption opt)
@@ -137,19 +114,19 @@ public class ModdedNumberOptionListAttribute(
         opt.SetValue(final);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void SetValueUnboxed(int idx, float value)
     {
         (HolderOptionList?.ElementAt(idx) as ModdedNumberOption)?.SetValue(value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     void ITypedOptionList<int>.SetValueUnboxed(int idx, int value)
     {
         (HolderOptionList?.ElementAt(idx) as ModdedNumberOption)?.SetValue(value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override object GetValue(int idx)
     {
         if (HolderOptionList?.ElementAt(idx) is not ModdedNumberOption opt)
@@ -158,12 +135,12 @@ public class ModdedNumberOptionListAttribute(
         var value = opt.Value;
 
         if (ValueType == typeof(int))
-            return (int)MathF.Round(value, MidpointRounding.AwayFromZero);
+            return MathUtilities.RoundToInt(value);
 
         return value;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public float GetValueUnboxed(int idx)
     {
         return HolderOptionList?.ElementAt(idx) is ModdedNumberOption opt
@@ -171,9 +148,9 @@ public class ModdedNumberOptionListAttribute(
             : throw new InvalidOperationException($"HolderOption for option \"{Titles[idx]}\" is not a ModdedNumberOption");
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     int ITypedOptionList<int>.GetValueUnboxed(int idx)
     {
-        return (int)MathF.Round(GetValueUnboxed(idx), MidpointRounding.AwayFromZero);
+        return MathUtilities.RoundToInt(GetValueUnboxed(idx));
     }
 }

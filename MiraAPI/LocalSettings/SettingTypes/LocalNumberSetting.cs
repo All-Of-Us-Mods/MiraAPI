@@ -53,7 +53,7 @@ public class LocalNumberSetting(
     private SpriteRenderer _highlight;
     private TextMeshPro _btnText;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override GameObject CreateOption(ToggleButtonBehaviour toggle, SlideBar slider, Transform parent, ref float offset, ref int order, bool last)
     {
         var button = UObject.Instantiate(toggle, parent).GetComponent<PassiveButton>();
