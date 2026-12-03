@@ -23,6 +23,8 @@ namespace MiraAPI.GameOptions;
 /// </summary>
 public static class ModdedOptionsManager
 {
+    private const BindingFlags OptionBindings = MiraPluginManager.DeclaredInstanceMembers | BindingFlags.Static;
+
     private static readonly Dictionary<(Type Holder, string Property), IBaseModdedOptionList> PropertyToOptionListMap = [];
     private static readonly Dictionary<(Type Holder, string Property), IModdedOption> PropertyToOptionMap = [];
     private static readonly Dictionary<RuntimeMethodHandle, PropertyOptionAttribute> GetterLookup = [];
@@ -111,7 +113,7 @@ public static class ModdedOptionsManager
 
         Helpers.SetInstance(typeof(OptionGroupSingleton<>), type, group);
 
-        foreach (var property in type.GetProperties(MiraPluginManager.DeclaredInstanceMembers))
+        foreach (var property in type.GetProperties(OptionBindings))
         {
             var propType = property.PropertyType;
 
@@ -148,7 +150,7 @@ public static class ModdedOptionsManager
         if (!pluginInfo.DebugMode)
             return true;
 
-        foreach (var field in type.GetFields(MiraPluginManager.DeclaredInstanceMembers)
+        foreach (var field in type.GetFields(OptionBindings)
             .Where(f => !f.IsAutoPropertyBackingField() && (f.FieldType.IsAssignableTo(OptionType) || f.FieldType.IsAssignableTo(OptionListType))))
         {
             Error($"{field.Name} is a field, not a property. Use properties for options.");
@@ -209,7 +211,7 @@ public static class ModdedOptionsManager
             return;
         }
 
-        var option = attribute.CreateOption(property.GetValue(group), property, group);
+        var option = attribute.CreateOption(property.GetValue(property.GetGetMethod(true)?.IsStatic == true ? null : group), property, group);
 
         if (option == null)
         {
