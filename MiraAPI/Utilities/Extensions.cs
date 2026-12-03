@@ -261,11 +261,9 @@ public static class Extensions
     // Left as is intentionally, did you guys mean to use it in DeepDestroy?
     [SuppressMessage("Style", "IDE0051:Remove unused private members", Justification = "Not known until intent it clear.")]
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Unclear, but please shut up.")]
-#pragma warning disable SA1515 // Single-line comment should be preceded by blank line (Justification: ReSharper suppressions.)
     // ReSharper disable once UnusedParameter.Local (Justification: Read above.)
     // ReSharper disable once UnusedMember.Local (Justification: Read above.)
     private static IEnumerator Nuke(GameObject? go, bool clearGc)
-#pragma warning restore SA1515 // Single-line comment should be preceded by blank line
     {
         if (go == null)
             yield break;
