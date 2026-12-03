@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
@@ -577,7 +578,7 @@ public static class Helpers
             MiraNumberSuffixes.Percent => "%",
             MiraNumberSuffixes.Degrees => "°",
             MiraNumberSuffixes.Multiplier => "x",
-            MiraNumberSuffixes.Distance => MiraLocaleManager.Get("MiraApi.AbbreviatedDistance"),
+            MiraNumberSuffixes.Distance => MiraLocaleManager.GetParsed("MiraApi.AbbreviatedDistance", string.Empty, string.Empty),
             MiraNumberSuffixes.Seconds => TranslationController.Instance.GetString(StringNames.AbbreviatedSecond, string.Empty),
             MiraNumberSuffixes.Minutes => TranslationController.Instance.GetString(StringNames.AbbreviatedMinute, string.Empty),
             _ => string.Empty,
@@ -1273,7 +1274,9 @@ public static class Helpers
     public static T ToEnum<T>(int value)
         where T : struct, Enum
     {
-        return (T)Enum.ToObject(typeof(T), value);
+        return Unsafe.SizeOf<T>() == 4
+            ? Unsafe.As<int, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
     }
 
     /// <summary>
@@ -1283,7 +1286,9 @@ public static class Helpers
     public static T ToEnum<T>(uint value)
         where T : struct, Enum
     {
-        return (T)Enum.ToObject(typeof(T), value);
+        return Unsafe.SizeOf<T>() == 4
+            ? Unsafe.As<uint, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
     }
 
     /// <summary>
@@ -1293,7 +1298,9 @@ public static class Helpers
     public static T ToEnum<T>(short value)
         where T : struct, Enum
     {
-        return (T)Enum.ToObject(typeof(T), value);
+        return Unsafe.SizeOf<T>() == 2
+            ? Unsafe.As<short, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
     }
 
     /// <summary>
@@ -1303,7 +1310,9 @@ public static class Helpers
     public static T ToEnum<T>(ushort value)
         where T : struct, Enum
     {
-        return (T)Enum.ToObject(typeof(T), value);
+        return Unsafe.SizeOf<T>() == 2
+            ? Unsafe.As<ushort, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
     }
 
     /// <summary>
@@ -1313,7 +1322,9 @@ public static class Helpers
     public static T ToEnum<T>(byte value)
         where T : struct, Enum
     {
-        return (T)Enum.ToObject(typeof(T), value);
+        return Unsafe.SizeOf<T>() == 1
+            ? Unsafe.As<byte, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
     }
 
     /// <summary>
@@ -1323,6 +1334,8 @@ public static class Helpers
     public static T ToEnum<T>(sbyte value)
         where T : struct, Enum
     {
-        return (T)Enum.ToObject(typeof(T), value);
+        return Unsafe.SizeOf<T>() == 1
+            ? Unsafe.As<sbyte, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
     }
 }

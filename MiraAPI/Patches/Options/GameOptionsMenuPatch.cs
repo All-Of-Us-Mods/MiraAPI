@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
+// using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
 using MiraAPI.GameModes;
 using MiraAPI.GameOptions;
-using MiraAPI.GameOptions.Components;
+// using MiraAPI.GameOptions.Components;
 using MiraAPI.Modifiers;
 using MiraAPI.Presets;
 using MiraAPI.Translation;
@@ -33,22 +33,22 @@ internal static class GameOptionsMenuPatch
     private static TextMeshPro _gamemodeDescription = null!;
     private static SpriteRenderer _modIcon = null!;
 
-    [SuppressMessage("Critical Code Smell", "S2223:Non-constant static fields should not be visible", Justification = "Internal code.")]
-    [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
-    internal static FlagsOption FlagOptionOrigin = null!;
+    // [SuppressMessage("Critical Code Smell", "S2223:Non-constant static fields should not be visible", Justification = "Internal code.")]
+    // [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
+    // internal static FlagsOption FlagOptionOrigin = null!;
 
-    private static void CreateOption(StringOption stringOption)
-    {
-        var baseOption = UObject.Instantiate(stringOption).DontUnload().DontDestroy();
-        var optionGO = baseOption.gameObject;
-        optionGO.SetActive(false);
+    // private static void CreateOption(StringOption stringOption)
+    // {
+    //     var baseOption = UObject.Instantiate(stringOption).DontUnload().DontDestroy();
+    //     var optionGO = baseOption.gameObject;
+    //     optionGO.SetActive(false);
 
-        baseOption.MinusBtn.gameObject.DestroyImmediate();
-        baseOption.DestroyImmediate();
+    //     baseOption.MinusBtn.gameObject.DestroyImmediate();
+    //     baseOption.DestroyImmediate();
 
-        FlagOptionOrigin = optionGO.AddComponent<FlagsOption>();
-        FlagOptionOrigin.name = "GameOption_Flag";
-    }
+    //     FlagOptionOrigin = optionGO.AddComponent<FlagsOption>();
+    //     FlagOptionOrigin.name = "GameOption_Flag";
+    // }
 
     [HarmonyPrefix]
     [HarmonyPatch(nameof(GameOptionsMenu.Initialize))]
@@ -242,7 +242,7 @@ internal static class GameOptionsMenuPatch
                 continue;
             }
 
-            var title = TranslationController.Instance.GetString(option.Data.Title);
+            var title = TranslationController.Instance.GetString(option.Data.Title).Translate();
 
             var value = option switch
             {
@@ -550,8 +550,8 @@ internal static class GameOptionsMenuPatch
         group.Header = categoryHeaderMasked;
         categoryHeaderMasked.transform.localPosition += Vector3.down;
 
-        if (!FlagOptionOrigin)
-            CreateOption(menu.stringOptionOrigin);
+        // if (!FlagOptionOrigin)
+        //     CreateOption(menu.stringOptionOrigin);
 
         var options = group.Options.Select(opt => opt.CreateOption(
             menu.checkboxOrigin,
@@ -772,8 +772,8 @@ internal static class GameOptionsMenuPatch
             group.Header = categoryHeaderMasked;
         }
 
-        if (!FlagOptionOrigin)
-            CreateOption(menu.stringOptionOrigin);
+        // if (!FlagOptionOrigin)
+        //     CreateOption(menu.stringOptionOrigin);
 
         var options = group.Options.Where(opt => opt.OptionBehaviour == null || !opt.OptionBehaviour)
             .Select(opt => opt.CreateOption(

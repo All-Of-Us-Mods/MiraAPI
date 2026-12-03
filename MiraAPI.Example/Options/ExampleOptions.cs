@@ -46,8 +46,8 @@ public class ExampleOptions : AbstractOptionGroup
     [ModdedPlayerOption("players")]
     public NetworkedPlayerInfo PlayerSelected { get; } // The setter is even optional! If you are not expecting to change the values at runtime by yourself, it's recommended you omit the setter
 
-    [ModdedFlagsOption<FlagValues>("flags")]
-    public FlagValues SomeFlags { get; } = FlagValues.Flag1 | FlagValues.Flag2;
+    // [ModdedFlagsOption<FlagValues>("flags")]
+    // public FlagValues SomeFlags { get; } = FlagValues.Flag1 | FlagValues.Flag2;
 
     public bool ToggleOpt1Visibility()
     {
@@ -90,12 +90,12 @@ public enum ValueState
     Tertiary,
 }
 
-[Flags]
-public enum FlagValues
-{
-    None = 1 << 0,
-    Flag1 = 1 << 1,
-    Flag2 = 1 << 2,
-    Flag3 = 1 << 3,
-    All = Flag1 | Flag2 | Flag3,
-}
+// [Flags]
+// public enum FlagValues
+// {
+//     None = 1 << 0,
+//     Flag1 = 1 << 1,
+//     Flag2 = 1 << 2,
+//     Flag3 = 1 << 3,
+//     All = Flag1 | Flag2 | Flag3,
+// }

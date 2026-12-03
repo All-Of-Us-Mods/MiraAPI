@@ -131,3 +131,9 @@ dotnet_diagnostic.S3887.severity = none
 
 # S3963: "static" fields should be initialized inline
 dotnet_diagnostic.S3963.severity = none
+
+# SA1005: Single line comments should begin with single space
+dotnet_diagnostic.SA1005.severity = none
+
+# SA1515: Single-line comment should be preceded by blank line
+dotnet_diagnostic.SA1515.severity = none

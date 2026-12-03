@@ -75,7 +75,7 @@
     <string name="Inactive">Inactive</string>
     <string name="Activated">Activated</string>
     <string name="Deactivated">Deactivated</string>
-    <string name="MiraApi.AbbreviatedDistance">unit(s)</string>
+    <string name="MiraApi.AbbreviatedDistance">{0} unit(s)</string>
     <string name="All">All</string>
     <string name="None">None</string>
     <string name="MiraApi.Compound">{0} + {1}</string>
