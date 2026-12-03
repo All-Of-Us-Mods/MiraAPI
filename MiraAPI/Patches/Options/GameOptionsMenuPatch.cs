@@ -494,8 +494,7 @@ internal static class GameOptionsMenuPatch
 
         num -= 0.58f;
 
-        categoryHeaderMasked.SetHeader(StringNames.Name, 20);
-        categoryHeaderMasked.Title.text = group.GroupName.Translate();
+        categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
         categoryHeaderMasked.Background.color = group.GroupColor;
         categoryHeaderMasked.Divider.color = group.GroupColor;
         categoryHeaderMasked.Title.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)
@@ -689,8 +688,7 @@ internal static class GameOptionsMenuPatch
         {
             var categoryHeaderMasked = UObject.Instantiate(menu.categoryHeaderOrigin, container);
 
-            categoryHeaderMasked.SetHeader(StringNames.Name, 20);
-            categoryHeaderMasked.Title.text = group.GroupName.Translate();
+            categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
             categoryHeaderMasked.Background.color = group.GroupColor;
             categoryHeaderMasked.Divider.color = group.GroupColor;
             categoryHeaderMasked.Title.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)

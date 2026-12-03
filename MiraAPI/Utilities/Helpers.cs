@@ -1068,13 +1068,11 @@ public static class Helpers
                     header.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
                     if (header.Title)
                     {
-                        var titleTranslator = header.Title.GetComponent<TextTranslatorTMP>();
-                        if (titleTranslator)
+                        if (header.Title.TryGetComponent<TextTranslatorTMP>(out var titleTranslator))
                         {
-                            UObject.Destroy(titleTranslator);
+                            titleTranslator.TargetText = MiraLocaleManager.GetOrCreateLocaleString(group.GroupName);
                         }
 
-                        header.Title.text = group.GroupName.Translate();
                         header.Title.color = Color.white;
                         header.Title.horizontalAlignment = HorizontalAlignmentOptions.Left;
                         var titleTransform = header.Title.rectTransform;

@@ -208,7 +208,7 @@ public static class RoleSettingMenuPatches
                     // sort the groups by priority
                     var sortedRoleGroups = roleGroups
                         .OrderBy(x => x.Key.Priority)
-                        .ThenBy(x => x.Key.Name.Translate());
+                        .ThenBy(x => x.Key.Name);
 
                     var quotaThing = roleMenu.categoryHeaderEditRoleOrigin.transform.FindChild("QuotaHeader");
                     var usingNewQuota = false;

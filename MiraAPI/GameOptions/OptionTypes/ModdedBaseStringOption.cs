@@ -104,8 +104,8 @@ public abstract class ModdedBaseStringOption<T>(string groupPrefix, string title
     public override string GetDisplayValue()
     {
         var index = GetIndex(Value);
-        return (uint)index < (uint)StringNameValues.Length
-            ? TranslationController.Instance.GetString(StringNameValues[index])
+        return (uint)index < (uint)Values.Length
+            ? Values[index].Translate()
             : Value!.ToString()!;
     }
 

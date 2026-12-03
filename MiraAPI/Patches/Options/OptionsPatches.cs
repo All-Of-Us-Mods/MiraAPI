@@ -1,7 +1,6 @@
 ﻿using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.Roles;
-using MiraAPI.Translation;
 using MiraAPI.Utilities;
 using UnityEngine;
 
@@ -197,8 +196,8 @@ public static class OptionsPatches
             return true;
         }
 
-        __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title).Translate();
-        __instance.ValueText.text = TranslationController.Instance.GetString(__instance.Values[__instance.Value]).Translate();
+        __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title);
+        __instance.ValueText.text = TranslationController.Instance.GetString(__instance.Values[__instance.Value]);
         return false;
     }
 
@@ -211,7 +210,7 @@ public static class OptionsPatches
             return true;
         }
 
-        __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title).Translate();
+        __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title);
         return false;
     }
 
@@ -224,7 +223,7 @@ public static class OptionsPatches
             return true;
         }
 
-        __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title).Translate();
+        __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title);
         __instance.ValueText.text = Helpers.FormatValue(__instance.Value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString);
         return false;
     }

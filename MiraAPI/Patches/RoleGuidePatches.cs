@@ -2097,7 +2097,7 @@ public static class RoleGuidePatches
                 continue;
             }
 
-            var title = TranslationController.Instance.GetString(option.Data.Title).Translate();
+            var title = TranslationController.Instance.GetString(option.Data.Title);
 
             var value = option switch
             {

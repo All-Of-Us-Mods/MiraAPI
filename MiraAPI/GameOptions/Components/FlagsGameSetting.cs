@@ -56,12 +56,12 @@
 //     {
 //         if (value == 0)
 //         {
-//             return TranslationController.Instance.GetString(NoneName).Translate();
+//             return TranslationController.Instance.GetString(NoneName);
 //         }
 
 //         if (value == All)
 //         {
-//             return TranslationController.Instance.GetString(AllName).Translate();
+//             return TranslationController.Instance.GetString(AllName);
 //         }
 
 //         var activeCount = 0;
@@ -86,10 +86,10 @@
 
 //         if (activeCount == 0)
 //         {
-//             return TranslationController.Instance.GetString(NoneName).Translate();
+//             return TranslationController.Instance.GetString(NoneName);
 //         }
 
-//         var firstNameString = TranslationController.Instance.GetString(firstActiveName).Translate();
+//         var firstNameString = TranslationController.Instance.GetString(firstActiveName);
 
 //         if (activeCount == 1)
 //         {
