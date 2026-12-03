@@ -1274,7 +1274,7 @@ public static class Helpers
     public static T ToEnum<T>(int value)
         where T : struct, Enum
     {
-        return Unsafe.SizeOf<T>() == 4
+        return Unsafe.SizeOf<T>() == 4 && EnumDetails<T>.IsSigned
             ? Unsafe.As<int, T>(ref value)
             : (T)Enum.ToObject(typeof(T), value);
     }
@@ -1286,7 +1286,7 @@ public static class Helpers
     public static T ToEnum<T>(uint value)
         where T : struct, Enum
     {
-        return Unsafe.SizeOf<T>() == 4
+        return Unsafe.SizeOf<T>() == 4 && !EnumDetails<T>.IsSigned
             ? Unsafe.As<uint, T>(ref value)
             : (T)Enum.ToObject(typeof(T), value);
     }
@@ -1298,7 +1298,7 @@ public static class Helpers
     public static T ToEnum<T>(short value)
         where T : struct, Enum
     {
-        return Unsafe.SizeOf<T>() == 2
+        return Unsafe.SizeOf<T>() == 2 && EnumDetails<T>.IsSigned
             ? Unsafe.As<short, T>(ref value)
             : (T)Enum.ToObject(typeof(T), value);
     }
@@ -1310,7 +1310,7 @@ public static class Helpers
     public static T ToEnum<T>(ushort value)
         where T : struct, Enum
     {
-        return Unsafe.SizeOf<T>() == 2
+        return Unsafe.SizeOf<T>() == 2 && !EnumDetails<T>.IsSigned
             ? Unsafe.As<ushort, T>(ref value)
             : (T)Enum.ToObject(typeof(T), value);
     }
@@ -1322,7 +1322,7 @@ public static class Helpers
     public static T ToEnum<T>(byte value)
         where T : struct, Enum
     {
-        return Unsafe.SizeOf<T>() == 1
+        return Unsafe.SizeOf<T>() == 1 && !EnumDetails<T>.IsSigned
             ? Unsafe.As<byte, T>(ref value)
             : (T)Enum.ToObject(typeof(T), value);
     }
@@ -1334,8 +1334,48 @@ public static class Helpers
     public static T ToEnum<T>(sbyte value)
         where T : struct, Enum
     {
-        return Unsafe.SizeOf<T>() == 1
+        return Unsafe.SizeOf<T>() == 1 && EnumDetails<T>.IsSigned
             ? Unsafe.As<sbyte, T>(ref value)
             : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned long value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(ulong value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 8 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<ulong, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed long value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(long value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 8 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<long, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    internal static class EnumDetails<T>
+        where T : struct, Enum
+    {
+        [SuppressMessage("Major Code Smell", "S2743:Static fields should not be used in generic types", Justification = "Internal code.")]
+        public static readonly bool IsSigned;
+
+        static EnumDetails()
+        {
+            var underlyingType = Enum.GetUnderlyingType(typeof(T));
+            IsSigned = underlyingType == typeof(sbyte) ||
+                       underlyingType == typeof(short) ||
+                       underlyingType == typeof(int) ||
+                       underlyingType == typeof(long);
+        }
     }
 }

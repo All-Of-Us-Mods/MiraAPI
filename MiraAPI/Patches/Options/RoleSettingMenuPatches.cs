@@ -149,8 +149,6 @@ public static class RoleSettingMenuPatches
 
                 var categoryHeaderEditRole = UObject.Instantiate(
                     roleMenu.categoryHeaderEditRoleOrigin,
-                    Vector3.zero,
-                    Quaternion.identity,
                     roleMenu.RoleChancesSettings.transform);
                 categoryHeaderEditRole.SetHeader(StringNames.CrewmateRolesHeader, 20);
                 categoryHeaderEditRole.transform.localPosition = new Vector3(4.986f, num, -2f);

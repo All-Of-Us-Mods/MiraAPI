@@ -223,42 +223,6 @@ internal static class GameOptionsMenuPatch
             CustomGameModeManager.ActiveMode.ShowNormalRoleSettings);
     }
 
-    internal static List<KeyValuePair<string, string>> GetActiveGameSettingsRows(Func<bool, string> formatBool)
-    {
-        var menu = GameSettingMenu.Instance ? GameSettingMenu.Instance.GameSettingsTab : null;
-        if (!menu || menu!.Children == null)
-        {
-            return [];
-        }
-
-        var rows = new List<KeyValuePair<string, string>>();
-        foreach (var option in menu.Children)
-        {
-            if (!option || !option.gameObject.activeInHierarchy ||
-                option == menu.MapPicker ||
-                option == GameModeOption.OptionBehaviour ||
-                !option.Data)
-            {
-                continue;
-            }
-
-            var title = TranslationController.Instance.GetString(option.Data.Title).Translate();
-
-            var value = option switch
-            {
-                ToggleOption toggle => formatBool(toggle.GetBool()),
-                NumberOption number => number.ValueText.text,
-                StringOption str => str.ValueText.text,
-                PlayerOption player => player.ValueText.text,
-                _ => option.Data.GetValueString(option.GetFloat()),
-            };
-
-            rows.Add(new KeyValuePair<string, string>(title, value));
-        }
-
-        return rows;
-    }
-
     private static void CreateSettings(GameOptionsMenu instance, Transform container)
     {
         VanillaHeaders.Clear();
@@ -530,7 +494,8 @@ internal static class GameOptionsMenuPatch
 
         num -= 0.58f;
 
-        categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
+        categoryHeaderMasked.SetHeader(StringNames.Name, 20);
+        categoryHeaderMasked.Title.text = group.GroupName.Translate();
         categoryHeaderMasked.Background.color = group.GroupColor;
         categoryHeaderMasked.Divider.color = group.GroupColor;
         categoryHeaderMasked.Title.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)
@@ -722,13 +687,10 @@ internal static class GameOptionsMenuPatch
         group.Ready = false;
         if (group.Header == null || !group.Header)
         {
-            var categoryHeaderMasked = UObject.Instantiate(
-                menu.categoryHeaderOrigin,
-                Vector3.zero,
-                Quaternion.identity,
-                container);
+            var categoryHeaderMasked = UObject.Instantiate(menu.categoryHeaderOrigin, container);
 
-            categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
+            categoryHeaderMasked.SetHeader(StringNames.Name, 20);
+            categoryHeaderMasked.Title.text = group.GroupName.Translate();
             categoryHeaderMasked.Background.color = group.GroupColor;
             categoryHeaderMasked.Divider.color = group.GroupColor;
             categoryHeaderMasked.Title.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)

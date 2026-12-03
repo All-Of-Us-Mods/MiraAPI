@@ -313,6 +313,15 @@ public static class MiraLocaleManager
     }
 
     /// <summary>
+    /// Attempts to get a <see cref="StringNames"/> value associated with the provided translation id.
+    /// </summary>
+    /// <param name="name">The id to fetch the name for.</param>
+    /// <param name="stringName">If the method returns true, contains the fetched string names value.</param>
+    /// <returns>true if the translation id had an associated string name; otherwise false.</returns>
+    public static bool TryGetStringName(string name, out StringNames stringName)
+        => RegisteredStringNames.TryGetValue(name, out stringName) || VanillaKeyMap.TryGetValue(name, out stringName);
+
+    /// <summary>
     /// Loads external locale XML files by checking predefined directories, including the plugin path, BepInEx root, game root, and registered mod directories.
     /// </summary>
     public static void LoadExternalLocale()

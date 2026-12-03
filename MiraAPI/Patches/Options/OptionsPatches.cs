@@ -198,7 +198,7 @@ public static class OptionsPatches
         }
 
         __instance.TitleText.text = TranslationController.Instance.GetString(__instance.Title).Translate();
-        __instance.ValueText.text = TranslationController.Instance.GetString(__instance.Values[__instance.Value]);
+        __instance.ValueText.text = TranslationController.Instance.GetString(__instance.Values[__instance.Value]).Translate();
         return false;
     }
 

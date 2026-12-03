@@ -287,8 +287,7 @@ public static class LobbyViewPanePatches
 
             if (list.Count > 0)
             {
-                var categoryHeaderMasked2 =
-                    UObject.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
+                var categoryHeaderMasked2 = UObject.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
                 categoryHeaderMasked2.SetHeader(StringNames.RoleSettingsLabel, 61);
                 categoryHeaderMasked2.transform.localScale = Vector3.one;
                 categoryHeaderMasked2.transform.localPosition = new Vector3(-9.77f, num, -2f);
@@ -403,6 +402,7 @@ public static class LobbyViewPanePatches
                 else
                 {
                     viewSettingsInfoPanel.SetInfo(data.Title, data.GetValueString(option.GetFloatData()), 61);
+                    viewSettingsInfoPanel.titleText.text = option.Title.Translate();
 
                     if (viewSettingsInfoPanel.titleText.text.Contains("Game Mode"))
                     {
@@ -430,8 +430,7 @@ public static class LobbyViewPanePatches
 
         var num = 0.95f;
         const float num2 = -6.53f;
-        var categoryHeaderMasked =
-            UObject.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
+        var categoryHeaderMasked = UObject.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
         categoryHeaderMasked.SetHeader(StringNames.RoleQuotaLabel, 61);
         categoryHeaderMasked.transform.localScale = Vector3.one;
         categoryHeaderMasked.transform.localPosition = new Vector3(-9.77f, 1.26f, -2f);

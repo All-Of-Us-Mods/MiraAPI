@@ -32,16 +32,6 @@
 // public class ModdedFlagsOption<T> : ModdedOption<T>, IFlagsOption
 //     where T : struct, Enum
 // {
-//     private static readonly bool IsSignedUnderlyingType;
-
-//     static ModdedFlagsOption()
-//     {
-//         var underlyingType = Enum.GetUnderlyingType(typeof(T));
-//         IsSignedUnderlyingType = underlyingType == typeof(sbyte) ||
-//                                  underlyingType == typeof(short) ||
-//                                  underlyingType == typeof(int);
-//     }
-
 //     /// <summary>
 //     /// Gets an array of uint values where only a bit is turned on to denote each flag contained within <typeparamref name="T"/>. This is equivalent to <see cref="AllowedValues"/>.
 //     /// </summary>
@@ -328,19 +318,19 @@
 //     {
 //         if (Unsafe.SizeOf<T>() == 1)
 //         {
-//             return IsSignedUnderlyingType
+//             return Helpers.EnumDetails<T>.IsSigned
 //                 ? unchecked((uint)Unsafe.As<T, sbyte>(ref value))
 //                 : Unsafe.As<T, byte>(ref value);
 //         }
 
 //         if (Unsafe.SizeOf<T>() == 2)
 //         {
-//             return IsSignedUnderlyingType
+//             return Helpers.EnumDetails<T>.IsSigned
 //                 ? unchecked((uint)Unsafe.As<T, short>(ref value))
 //                 : Unsafe.As<T, ushort>(ref value);
 //         }
 
-//         return IsSignedUnderlyingType
+//         return Helpers.EnumDetails<T>.IsSigned
 //             ? unchecked((uint)Unsafe.As<T, int>(ref value))
 //             : Unsafe.As<T, uint>(ref value);
 //     }
@@ -350,7 +340,7 @@
 //     {
 //         if (Unsafe.SizeOf<T>() == 1)
 //         {
-//             if (IsSignedUnderlyingType)
+//             if (Helpers.EnumDetails<T>.IsSigned)
 //             {
 //                 var castedValue = (sbyte)value;
 //                 return Unsafe.As<sbyte, T>(ref castedValue);
@@ -364,7 +354,7 @@
 
 //         if (Unsafe.SizeOf<T>() == 2)
 //         {
-//             if (IsSignedUnderlyingType)
+//             if (Helpers.EnumDetails<T>.IsSigned)
 //             {
 //                 var castedValue = (short)value;
 //                 return Unsafe.As<short, T>(ref castedValue);
@@ -376,7 +366,7 @@
 //             }
 //         }
 
-//         if (IsSignedUnderlyingType)
+//         if (Helpers.EnumDetails<T>.IsSigned)
 //         {
 //             var castedValue = (int)value;
 //             return Unsafe.As<int, T>(ref castedValue);
