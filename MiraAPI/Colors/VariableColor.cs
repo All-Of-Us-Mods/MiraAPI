@@ -91,7 +91,7 @@ public sealed class VariableColor(
     }
 
     /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public VariableColor(
         StringNames nameId,
         Func<float, Color> mainEvaluator,
@@ -104,7 +104,7 @@ public sealed class VariableColor(
     }
 
     /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public VariableColor(
         StringNames nameId,
         Func<float, Color> mainEvaluator,
@@ -115,7 +115,7 @@ public sealed class VariableColor(
     }
 
     /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public VariableColor(
         string rawId,
         Func<float, Color> mainEvaluator,
@@ -128,7 +128,7 @@ public sealed class VariableColor(
     }
 
     /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public VariableColor(
         string rawId,
         Func<float, Color> mainEvaluator,

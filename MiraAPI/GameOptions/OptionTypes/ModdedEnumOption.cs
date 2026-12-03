@@ -26,7 +26,7 @@ public abstract class ModdedBaseEnumOption<T>(string groupPrefix, string title, 
 /// <summary>
 /// An option for selecting an <see langword="enum"/> value.
 /// </summary>
-[Obsolete("Use ModdedEnumOption<T> instead. This will be removed in a future version.")]
+[Obsolete("Use ModdedEnumOption<T> instead. This will be removed in a future version.", true)]
 public class ModdedEnumOption : ModdedBaseEnumOption<int>
 {
     /// <summary>
@@ -159,28 +159,28 @@ public class ModdedEnumOption<T> : ModdedBaseEnumOption<T>
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string idPrefix, string[] values, bool includeInPreset = true)
         : this(groupPrefix, title, defaultValue, idPrefix, null, values, includeInPreset)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOption(string groupPrefix, string title, T defaultValue, string[] values, bool includeInPreset = true)
         : this(groupPrefix, title, defaultValue, string.Empty, null, values, includeInPreset)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOption(string title, T defaultValue, string[] values, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, string.Empty, null, values, includeInPreset)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOption{T}(string, string, T, string, T[], string[], bool)"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOption(string title, T defaultValue, string idPrefix, string[] values, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, idPrefix, null, values, includeInPreset)
     {

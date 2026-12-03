@@ -13,7 +13,7 @@ namespace MiraAPI.GameOptions.Attributes;
 /// <param name="idPrefix">The common translation ID prefix of all enum values.</param>
 /// <param name="values">An option list of string values to use in place of the <see langword="enum"/> name.</param>
 [AttributeUsage(AttributeTargets.Property)]
-[Obsolete("Use ModdedEnumOptionListAttribute<T> instead. This will be removed in a future version.")]
+[Obsolete("Use ModdedEnumOptionListAttribute<T> instead. This will be removed in a future version.", true)]
 public class ModdedEnumOptionListAttribute(string? title, Type enumType, string idPrefix, string[]? values = null)
     : ModdedOptionListAttribute(title)
 {
@@ -86,21 +86,21 @@ public class ModdedEnumOptionListAttribute<T>(string? title, string idPrefix, T[
     }
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOptionListAttribute(string? title, string idPrefix, string[] values)
         : this(title, idPrefix, null, values)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOptionListAttribute(string? title, string[] values)
         : this(title, string.Empty, null, values)
     {
     }
 
     /// <inheritdoc cref="ModdedEnumOptionListAttribute{T}(string, string, T[], string[])"/>
-    [Obsolete(ObsoleteMsg)]
+    [Obsolete(ObsoleteMsg, true)]
     public ModdedEnumOptionListAttribute(string[] values, string idPrefix = "")
         : this(null, idPrefix, null, values)
     {

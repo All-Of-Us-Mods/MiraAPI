@@ -543,8 +543,8 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
     private void RestoreButtonLayout()
     {
-        // Gsm.GameSettingsButton.transform.localPosition = _gameSettingsButtonOrig;
-        // Gsm.RoleSettingsButton.transform.localPosition = _roleSettingsButtonOrig;
+        Gsm.GameSettingsButton.transform.localPosition = _gameSettingsButtonOrig;
+        Gsm.RoleSettingsButton.transform.localPosition = _roleSettingsButtonOrig;
     }
 
     internal void ChangeTabPatch(GameSettingMenu menu, int tabNum, bool previewOnly)

@@ -636,7 +636,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color32"/>.</param>
     /// <param name="darknessAmount">A darkness amount between 0 and 255.</param>
     /// <returns>The darkened <see cref="Color32"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
     public static Color32 GetShadowColor(this Color32 color, byte darknessAmount)
     {
         return color.DarkenAbsolute(darknessAmount);
@@ -648,7 +648,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color"/>.</param>
     /// <param name="darknessAmount">A darkness amount between 0 and 1.</param>
     /// <returns>The darkened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
     public static Color GetShadowColor(this Color color, float darknessAmount)
     {
         return color.DarkenAbsolute(darknessAmount);
@@ -740,7 +740,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color"/>.</param>
     /// <param name="amount">A <see langword="float"/> amount between 0 and 1.</param>
     /// <returns>The darkened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
     public static Color DarkenColor(this Color color, float amount = 0.45f)
     {
         return color.DarkenAbsolute(amount);
@@ -752,7 +752,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color"/>.</param>
     /// <param name="amount">A <see langword="float"/> amount between 0.0 and 1.0.</param>
     /// <returns>The lightened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.LightenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.LightenAbsolute instead. This will be removed in a future version.", true)]
     public static Color LightenColor(this Color color, float amount = 0.45f)
     {
         return color.LightenAbsolute(amount);
