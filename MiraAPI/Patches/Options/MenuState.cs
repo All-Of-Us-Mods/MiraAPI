@@ -225,6 +225,9 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         var roleText = smRolesBtn.buttonText;
         roleText.text = "Roles".Translate();
+        roleText.fontSizeMax = 5.45f;
+        roleText.autoSizeTextContainer = true;
+        roleText.rectTransform.sizeDelta = new Vector2(1.6f, 0.63f);
         roleText.GetComponent<TextTranslatorTMP>().Destroy();
         roleText.alignment = TextAlignmentOptions.Center;
         roleText.transform.parent.localPosition = new Vector3(
