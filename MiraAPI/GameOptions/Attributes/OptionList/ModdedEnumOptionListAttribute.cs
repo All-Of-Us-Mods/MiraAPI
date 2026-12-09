@@ -45,8 +45,7 @@ public class ModdedEnumOptionListAttribute(string? title, Type enumType, string 
     /// <inheritdoc/>
     public override void SetValue(int idx, object value)
     {
-        var opt = HolderOptionList?.ElementAt(idx) as ModdedEnumOption;
-        opt?.SetValue((int)value);
+        (HolderOptionList?.ElementAt(idx) as ModdedEnumOption)?.SetValue((int)value);
     }
 
     /// <inheritdoc/>

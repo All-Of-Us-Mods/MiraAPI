@@ -38,7 +38,7 @@ public static class HudManagerPatches
 
     public static void ResizeUI(float scaleFactor)
     {
-        if (!_storedButtonsParent) _storedButtonsParent = HudManager.Instance.transform.FindChild("Buttons");
+        if (!_storedButtonsParent) _storedButtonsParent = HudManager.Instance.transform.Find("Buttons");
 
         if (_storedButtonsParent)
         {
@@ -104,7 +104,7 @@ public static class HudManagerPatches
     [HarmonyPatch(typeof(FriendsListManager), nameof(FriendsListManager.SetFriendButtonColor))]
     public static bool SetFriendButtonColor(FriendsListManager __instance, bool isGrayedOut)
     {
-        __instance.FriendsListButton?.SetGlyphColor(isGrayedOut);
+        if (__instance.FriendsListButton) __instance.FriendsListButton.SetGlyphColor(isGrayedOut);
         return false;
     }
 

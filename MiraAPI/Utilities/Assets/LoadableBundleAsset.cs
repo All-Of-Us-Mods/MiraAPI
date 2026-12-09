@@ -31,4 +31,16 @@ public class LoadableBundleAsset<T>(string name, AssetBundle bundle) : LoadableA
 
         return LoadedAsset == null ? throw new InvalidOperationException($"INVALID ASSET: {name}") : LoadedAsset;
     }
+
+    /// <inheritdoc />
+    public override bool UnloadAsset()
+    {
+        if (LoadedAsset == null)
+        {
+            return false;
+        }
+
+        LoadedAsset = null;
+        return true;
+    }
 }

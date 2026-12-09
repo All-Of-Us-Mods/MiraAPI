@@ -228,7 +228,7 @@ public sealed class MiraHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
         if (ModifierDisplayObject || !UiTopRight || !ExtraUiTopRight || !ModifierDisplayComponent.Instance)
             return;
 
-        ModifierDisplayObject = ModifierDisplayComponent.Instance?.gameObject ?? null!;
+        ModifierDisplayObject = ModifierDisplayComponent.Instance!.gameObject;
         ModifierDisplayOnRight = !LocalSettingsTabSingleton<MiraApiSettings>.Instance.ModifiersHudLeftSide.Value;
         if (ModifierDisplayOnRight)
         {

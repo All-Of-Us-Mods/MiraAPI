@@ -15,7 +15,6 @@ using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MiraAPI.Patches.Freeplay;
@@ -271,7 +270,8 @@ public static class TaskAdderPatches
         __instance.PathText.text = stringBuilder.ToString();
         __instance.PathText.fontSizeMin = 3;
         __instance.PathText.fontSizeMax = 3;
-        __instance.transform.FindChild("TitleText_TMP")?.gameObject.DestroyImmediate();
+        var title = __instance.transform.Find("TitleText_TMP");
+        if (title) title.gameObject.DestroyImmediate();
 
         __instance.ActiveItems.ToArray().Do(x => x.gameObject.DeepDestroy(false));
         __instance.ActiveItems.Clear();
@@ -466,7 +466,7 @@ public static class TaskAdderPatches
 
                     taskAddButton.Button.OnClick = new Button.ButtonClickedEvent();
                     var m = modifier;
-                    taskAddButton.Button.OnClick.AddListener((UnityAction)(() =>
+                    taskAddButton.Button.OnClick.AddListener((Action)(() =>
                     {
                         var id = m.TypeId;
                         if (PlayerControl.LocalPlayer.HasModifier(id))

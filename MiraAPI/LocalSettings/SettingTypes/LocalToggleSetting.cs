@@ -4,7 +4,6 @@ using MiraAPI.Translation;
 using MiraAPI.Utilities;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace MiraAPI.LocalSettings.SettingTypes;
 
@@ -29,7 +28,7 @@ public class LocalToggleSetting(
     {
         var toggleObject = UObject.Instantiate(toggle, parent).GetComponent<ToggleButtonBehaviour>();
         _toggle = toggleObject;
-        var tmp = toggleObject.transform.FindChild("Text_TMP").GetComponent<TextMeshPro>();
+        var tmp = toggleObject.transform.Find("Text_TMP").GetComponent<TextMeshPro>();
         var passiveButton = toggleObject.GetComponent<PassiveButton>();
         var rollover = toggleObject.GetComponent<ButtonRolloverHandler>();
         toggleObject.gameObject.SetActive(true);
@@ -51,20 +50,20 @@ public class LocalToggleSetting(
         passiveButton.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         rollover.OverColor = Tab.TabAppearance.ToggleHoverColor;
 
-        passiveButton.OnClick.AddListener((UnityAction)(() =>
+        passiveButton.OnClick.AddListener((Action)(() =>
         {
             SetValue(!GetValue());
             toggleObject.UpdateText(GetValue());
             toggleObject.Background.color = GetValue() ? Tab.TabAppearance.ToggleActiveColor : Tab.TabAppearance.ToggleInactiveColor;
         }));
-        passiveButton.OnMouseOver.AddListener((UnityAction)(() =>
+        passiveButton.OnMouseOver.AddListener((Action)(() =>
         {
             if (!Description.IsNullOrWhiteSpace())
             {
                 tmp.text = Description;
             }
         }));
-        passiveButton.OnMouseOut.AddListener((UnityAction)(() =>
+        passiveButton.OnMouseOut.AddListener((Action)(() =>
         {
             toggleObject.UpdateText(GetValue());
             toggleObject.Background.color = GetValue() ? Tab.TabAppearance.ToggleActiveColor : Tab.TabAppearance.ToggleInactiveColor;

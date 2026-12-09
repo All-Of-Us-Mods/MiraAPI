@@ -6,7 +6,6 @@ using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace MiraAPI.LocalSettings.SettingTypes;
 
@@ -45,7 +44,7 @@ public class LocalEnumSetting(Type tab, ConfigEntryBase configEntry, Type enumTy
     public override GameObject CreateOption(ToggleButtonBehaviour toggle, SlideBar slider, Transform parent, ref float offset, ref int order, bool last)
     {
         var button = UObject.Instantiate(toggle, parent).GetComponent<PassiveButton>();
-        var tmp = button.transform.FindChild("Text_TMP").GetComponent<TextMeshPro>();
+        var tmp = button.transform.Find("Text_TMP").GetComponent<TextMeshPro>();
         _btnText = tmp;
         var rollover = button.GetComponent<ButtonRolloverHandler>();
         tmp.GetComponent<TextTranslatorTMP>().Destroy();
@@ -53,7 +52,8 @@ public class LocalEnumSetting(Type tab, ConfigEntryBase configEntry, Type enumTy
 
         var toggleComp = button.GetComponent<ToggleButtonBehaviour>();
         var background = toggleComp.Background;
-        var highlight = button.transform.FindChild("ButtonHighlight")?.GetComponent<SpriteRenderer>();
+        var highlightTransform = button.transform.Find("ButtonHighlight");
+        var highlight = highlightTransform ? highlightTransform.GetComponent<SpriteRenderer>() : null;
         if (highlight != null)
         {
             _highlight = highlight;
@@ -80,7 +80,7 @@ public class LocalEnumSetting(Type tab, ConfigEntryBase configEntry, Type enumTy
         rollover.OverColor = Tab.TabAppearance.EnumHoverColor;
         background.color = Tab.TabAppearance.EnumColor;
 
-        button.OnClick.AddListener((UnityAction)(() =>
+        button.OnClick.AddListener((Action)(() =>
         {
             var value = GetValue();
             value++;
@@ -92,19 +92,19 @@ public class LocalEnumSetting(Type tab, ConfigEntryBase configEntry, Type enumTy
             SetValue(value);
             tmp.text = GetValueText();
         }));
-        button.OnMouseOver.AddListener((UnityAction)(() =>
+        button.OnMouseOver.AddListener((Action)(() =>
         {
             if (!Description.IsNullOrWhiteSpace())
             {
                 tmp.text = Description;
             }
 
-            highlight?.gameObject.SetActive(true);
+            if (highlight) highlight!.gameObject.SetActive(true);
         }));
-        button.OnMouseOut.AddListener((UnityAction)(() =>
+        button.OnMouseOut.AddListener((Action)(() =>
         {
             tmp.text = GetValueText();
-            highlight?.gameObject.SetActive(false);
+            if (highlight) highlight!.gameObject.SetActive(false);
         }));
 
         Helpers.DivideSize(button.gameObject, 1.1f);

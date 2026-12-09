@@ -84,12 +84,13 @@ public static class KeybindUtils
     /// <returns>The input action, or null if it is unavailable.</returns>
     public static InputAction? GetInputActionById(int id)
     {
-        return RewiredInputManager?.userData?.GetActionById(id);
+        return RewiredInputManager ? RewiredInputManager!.userData?.GetActionById(id) : null;
     }
 
     internal static bool IsControllerActionActive(int actionId)
     {
-        return CustomButtonManager.Buttons.Any(x => x.Keybind?.RewiredInputAction?.id == actionId && x.Button != null && x.Button.isActiveAndEnabled && x.Enabled(PlayerControl.LocalPlayer?.Data?.Role));
+        if (!PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data || !PlayerControl.LocalPlayer.Data.Role) return false;
+        return CustomButtonManager.Buttons.Any(x => x.Keybind?.RewiredInputAction?.id == actionId && x.Button != null && x.Button.isActiveAndEnabled && x.Enabled(PlayerControl.LocalPlayer.Data.Role));
     }
 
     /// <summary>

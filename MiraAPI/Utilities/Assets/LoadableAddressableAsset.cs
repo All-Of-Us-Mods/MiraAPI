@@ -19,7 +19,7 @@ public class LoadableAddressableAsset<T>(string uid) : LoadableAsset<T>
     /// </summary>
     /// <param name="uid">The guid of the asset.</param>
     /// <param name="garbageCollection">A lambda that allows GCHandle.Alloc calls without garbage collection interferences.</param>
-    public LoadableAddressableAsset(string uid, Action<LoadableAddressableAsset<T>> garbageCollection)
+    public LoadableAddressableAsset(string uid, Action<LoadableAddressableAsset<T>>? garbageCollection)
         : this(uid)
     {
         _gcAction = garbageCollection;
@@ -52,5 +52,18 @@ public class LoadableAddressableAsset<T>(string uid) : LoadableAsset<T>
         GC.EndNoGCRegion();
 
         return LoadedAsset;
+    }
+
+    /// <inheritdoc />
+    public override bool UnloadAsset()
+    {
+        if (LoadedAsset == null)
+        {
+            return false;
+        }
+
+        Addressables.Release(LoadedAsset);
+        LoadedAsset = null;
+        return true;
     }
 }

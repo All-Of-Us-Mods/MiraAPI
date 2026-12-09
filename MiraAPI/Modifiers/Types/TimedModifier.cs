@@ -103,10 +103,8 @@ public abstract class TimedModifier : BaseModifier
         TimeRemaining = Duration;
         OnTimerComplete();
 
-        if (RemoveOnComplete)
-        {
-            ModifierComponent?.RemoveModifier(this);
-        }
+        if (RemoveOnComplete && ModifierComponent)
+            ModifierComponent!.RemoveModifier(this);
     }
 
     /// <summary>

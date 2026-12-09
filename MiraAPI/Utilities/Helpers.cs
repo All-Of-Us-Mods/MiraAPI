@@ -330,7 +330,7 @@ public static class Helpers
         var popper = HudManager.Instance.Notifier;
         var newMessage = UObject.Instantiate(popper.notificationMessageOrigin, popper.transform);
         newMessage.transform.localPosition = localPos;
-        newMessage.SetUp(text, spr ?? null, color, new Action(() => popper.OnMessageDestroy(newMessage)));
+        newMessage.SetUp(text, spr ? spr : null, color, (Action)(() => popper.OnMessageDestroy(newMessage)));
         popper.lastMessageKey = -1;
         popper.ShiftMessages();
         popper.AddMessageToQueue(newMessage);
@@ -1216,7 +1216,8 @@ public static class Helpers
             }
         }
 
-        var maskArea = parent.transform.FindChild("MaskArea")?.GetComponent<SpriteRenderer>();
+        var maskTransform = parent.transform.Find("MaskArea");
+        var maskArea = maskTransform ? maskTransform.GetComponent<SpriteRenderer>() : null;
         var maskBottom = maskArea
             ? inner.InverseTransformPoint(maskArea!.bounds.min).y
             : -0.75f;

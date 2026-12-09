@@ -14,7 +14,6 @@ using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MiraAPI.Patches.Options;
@@ -79,11 +78,7 @@ public static class LobbyViewPanePatches
         modifiersTabButton.transform.localPosition = pos;
         modifiersTabButton.buttonText.text = "Modifiers".Translate();
         modifiersTabButton.OnClick = new Button.ButtonClickedEvent();
-        modifiersTabButton.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                __instance.ChangeTab(ModifiersTabName);
-            }));
+        modifiersTabButton.OnClick.AddListener((Action)(() => __instance.ChangeTab(ModifiersTabName)));
         modifiersTabButton.gameObject.SetActive(selectedModIdx != 0);
 
         // Create the next button
@@ -93,49 +88,47 @@ public static class LobbyViewPanePatches
         nextButton.transform.localScale = new Vector3(3, 3, 2);
         nextButton.name = "RightArrowButton";
 
-        var normal = nextButton.transform.FindChild("Normal").GetComponentInChildren<SpriteRenderer>();
+        var normal = nextButton.transform.Find("Normal").GetComponentInChildren<SpriteRenderer>();
         normal.transform.localPosition = new Vector3(0, 0f, 0.3f);
         normal.sprite = MiraAssets.NextButton.LoadAsset();
 
-        var hover = nextButton.transform.FindChild("Hover").GetComponentInChildren<SpriteRenderer>();
+        var hover = nextButton.transform.Find("Hover").GetComponentInChildren<SpriteRenderer>();
         hover.transform.localPosition = new Vector3(0, 0f, 0.3f);
         hover.sprite = MiraAssets.NextButtonActive.LoadAsset();
 
         var passiveButton = nextButton.GetComponent<PassiveButton>();
         passiveButton.OnClick = new Button.ButtonClickedEvent();
-        passiveButton.OnClick.AddListener(
-            (UnityAction)(() =>
+        passiveButton.OnClick.AddListener((Action)(() =>
+        {
+            selectedModIdx += 1;
+            if (selectedModIdx > Plugins.Length)
             {
-                selectedModIdx += 1;
-                if (selectedModIdx > Plugins.Length)
-                {
-                    selectedModIdx = 0;
-                }
+                selectedModIdx = 0;
+            }
 
-                Refresh(__instance);
-            }));
+            Refresh(__instance);
+        }));
 
         // Create the back button
         var backButton = UObject.Instantiate(nextButton, __instance.BackButton.transform.parent).gameObject;
         backButton.transform.localPosition = new Vector3(-6.3f, 2.4f, -2f);
         backButton.name = "LeftArrowButton";
-        backButton.transform.FindChild("Normal").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
-            = backButton.transform.FindChild("Hover").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
+        backButton.transform.Find("Normal").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
+            = backButton.transform.Find("Hover").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
                 = true;
 
         var passiveButton2 = backButton.GetComponent<PassiveButton>();
         passiveButton2.OnClick = new Button.ButtonClickedEvent();
-        passiveButton2.OnClick.AddListener(
-            (UnityAction)(() =>
+        passiveButton2.OnClick.AddListener((Action)(() =>
+        {
+            selectedModIdx -= 1;
+            if (selectedModIdx < 0)
             {
-                selectedModIdx -= 1;
-                if (selectedModIdx < 0)
-                {
-                    selectedModIdx = Plugins.Length;
-                }
+                selectedModIdx = Plugins.Length;
+            }
 
-                Refresh(__instance);
-            }));
+            Refresh(__instance);
+        }));
     }
 
     private static void Refresh(LobbyViewSettingsPane menu)
@@ -143,7 +136,7 @@ public static class LobbyViewPanePatches
         if (SelectedMod == null)
         {
             var cgm = GetCustomGamemode();
-            modifiersTabButton?.gameObject.SetActive(false);
+            if (modifiersTabButton) modifiersTabButton!.gameObject.SetActive(false);
             menu.rolesTabButton.gameObject.SetActive(cgm is null or { ShowNormalRoleSettings: true });
             menu.gameModeText.text = cgm is null ? MiraLocaleManager.Get("MiraApi.Gamemode.Classic") : cgm.ColoredName;
         }
@@ -154,7 +147,7 @@ public static class LobbyViewPanePatches
             var showRolesButton = SelectedMod.InternalOptionGroups.Any(r =>
                 r.ParentMenu is MenuCategory.Roles || r.OptionableType?.IsAssignableTo(typeof(ICustomRole)) == true);
 
-            modifiersTabButton?.gameObject.SetActive(showModifierButton);
+            if (modifiersTabButton) modifiersTabButton!.gameObject.SetActive(showModifierButton);
             menu.rolesTabButton.gameObject.SetActive(showRolesButton);
             menu.gameModeText.text = SelectedMod.PluginInfo.Metadata.Name;
         }
@@ -171,14 +164,14 @@ public static class LobbyViewPanePatches
     {
         if (__instance.currentTab != ModifiersTabName || SelectedMod == null)
         {
-            modifiersTabButton?.SelectButton(false);
+            if (modifiersTabButton) modifiersTabButton!.SelectButton(false);
             return;
         }
 
         __instance.taskTabButton.SelectButton(false);
         __instance.rolesTabButton.SelectButton(false);
 
-        modifiersTabButton?.SelectButton(true);
+        if (modifiersTabButton) modifiersTabButton!.SelectButton(true);
 
         var filteredGroups = SelectedMod.InternalOptionGroups
             .Where(x => x.GroupVisible() && (x.ParentMenu is MenuCategory.Modifiers || (x.OptionableType != null && x.OptionableType.IsAssignableTo(typeof(BaseModifier)))));
@@ -511,7 +504,7 @@ public static class LobbyViewPanePatches
                     chancePerGame,
                     61,
                     customRole.RoleColor,
-                    customRole.Configuration.Icon?.LoadAsset() ?? MiraAssets.Empty.LoadAsset(),
+                    (customRole.Configuration.Icon ?? MiraAssets.Empty).LoadAsset(),
                     true);
                 viewSettingsInfoPanelRoleVariant.iconSprite.transform.localScale = new Vector3(0.365f, 0.365f, 1f);
                 viewSettingsInfoPanelRoleVariant.iconSprite.transform.localPosition = new Vector3(0.7144f, -0.028f, -2);
