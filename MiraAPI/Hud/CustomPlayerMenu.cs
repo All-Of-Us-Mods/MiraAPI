@@ -90,7 +90,7 @@ public class CustomPlayerMenu : CustomMultiSelectMenu<PlayerControl>
     {
         bool inLobby = LobbyBehaviour.Instance;
         var flag = !inLobby && PlayerControl.LocalPlayer.Data.Role && PlayerControl.LocalPlayer.Data.Role.NameColor == entry.Data.Role.NameColor;
-        SetUpPlayer(panel, i, entry.Data, !inLobby, (Il2CppSystem.Action)onClick);
+        SetUpPlayer(panel, i, entry.Data, !inLobby, onClick);
         var outfit = inLobby ? entry.CurrentOutfit : entry.Data.DefaultOutfit;
 
         if (!inLobby && entry.Data.IsDead)
@@ -123,12 +123,12 @@ public class CustomPlayerMenu : CustomMultiSelectMenu<PlayerControl>
         int index,
         NetworkedPlayerInfo playerInfo,
         bool cacheReady,
-        Il2CppSystem.Action onShift)
+        Action onShift)
     {
         panel.shapeshift = onShift;
         panel.PlayerIcon.SetFlipX(false);
         panel.PlayerIcon.ToggleName(false);
-        SpriteRenderer[] componentsInChildren = panel.GetComponentsInChildren<SpriteRenderer>();
+        var componentsInChildren = panel.GetComponentsInChildren<SpriteRenderer>();
         for (int i = 0; i < componentsInChildren.Length; i++)
         {
             componentsInChildren[i].material.SetInt(PlayerMaterial.MaskLayer, index + 2);
