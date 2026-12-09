@@ -74,4 +74,24 @@ public class LoadableAddressableAssets<T>(string key)
 
         return loaded!;
     }
+
+    /// <summary>
+    /// Unloads the loaded addressable assets.
+    /// </summary>
+    /// <returns>True if the assets were unloaded, false otherwise.</returns>
+    public bool UnloadAssets()
+    {
+        if (LoadedAssets == null)
+        {
+            return false;
+        }
+
+        foreach (var asset in LoadedAssets)
+        {
+            Addressables.Release(asset);
+        }
+
+        LoadedAssets = null;
+        return true;
+    }
 }

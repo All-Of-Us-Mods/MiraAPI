@@ -162,7 +162,7 @@ public abstract class BaseModifier : IOptionable
             parent,
             ModifierNameLocale,
             $"{ModifierName} ({ModifierCategoryTitle})".TrimStart(),
-            ModifierIcon ?? MiraAssets.IconNeutral.LoadAsset(),
+            (ModifierIcon ?? MiraAssets.IconNeutral).LoadAsset(),
             ModifierWikiDescription,
             abilities);
     }
@@ -273,6 +273,6 @@ public abstract class BaseModifier : IOptionable
     /// </summary>
     public void RemoveSelf()
     {
-        ModifierComponent?.RemoveModifier(this);
+        if (ModifierComponent) ModifierComponent!.RemoveModifier(this);
     }
 }

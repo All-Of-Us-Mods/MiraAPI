@@ -58,9 +58,9 @@ public static class RoleSettingMenuPatches
         roleMenu.roleChances.Clear();
         roleMenu.advancedSettingChildren.Clear();
 
-        var maskBg = roleMenu.scrollBar.transform.FindChild("MaskBg");
-        var hitbox = roleMenu.scrollBar.transform.FindChild("Hitbox");
-        var dividerImage = roleMenu.transform.FindChild("HeaderButtons/DividerImage");
+        var maskBg = roleMenu.scrollBar.transform.Find("MaskBg");
+        var hitbox = roleMenu.scrollBar.transform.Find("Hitbox");
+        var dividerImage = roleMenu.transform.Find("HeaderButtons/DividerImage");
 
         if (MenuState.Instance.CurrentModIdx == 0)
         {
@@ -212,7 +212,7 @@ public static class RoleSettingMenuPatches
                         .OrderBy(x => x.Key.Priority)
                         .ThenBy(x => x.Key.Name.Translate());
 
-                    var quotaThing = roleMenu.categoryHeaderEditRoleOrigin.transform.FindChild("QuotaHeader");
+                    var quotaThing = roleMenu.categoryHeaderEditRoleOrigin.transform.Find("QuotaHeader");
                     var usingNewQuota = false;
                     var template = roleMenu.transform.parent.parent.GetComponent<GameSettingMenu>().GameSettingsTab
                         .categoryHeaderOrigin;
@@ -243,17 +243,17 @@ public static class RoleSettingMenuPatches
                         quotaInst.transform.localScale = new Vector3(1.3f, 1.3f, 1.3f);
                         quotaInst.transform.localPosition = new Vector3(0.7f, -0.82f, 0);
 
-                        var chanceText = quotaInst.transform.FindChild("Chance Text");
+                        var chanceText = quotaInst.transform.Find("Chance Text");
                         chanceText.transform.localPosition = new Vector3(4.3f, 0.0993f, 0);
 
-                        var countText = quotaInst.transform.FindChild("# Text");
+                        var countText = quotaInst.transform.Find("# Text");
                         countText.transform.localPosition = new Vector3(1.9f, 0.0993f, 0f);
 
                         if (!usingNewQuota)
                         {
-                            var blankLabel = quotaInst.transform.FindChild("BlankLabel").gameObject;
-                            var chanceLabel = quotaInst.transform.FindChild("Chance Label").gameObject;
-                            var countLabel = quotaInst.transform.FindChild("# Label").gameObject;
+                            var blankLabel = quotaInst.transform.Find("BlankLabel").gameObject;
+                            var chanceLabel = quotaInst.transform.Find("Chance Label").gameObject;
+                            var countLabel = quotaInst.transform.Find("# Label").gameObject;
                             blankLabel.Destroy();
                             chanceLabel.Destroy();
                             countLabel.Destroy();
@@ -338,25 +338,24 @@ public static class RoleSettingMenuPatches
                         headerBtn.ClickSound = roleMenu.BackButton.GetComponent<PassiveButton>().ClickSound;
                         headerBtn.OnMouseOver = new UnityEvent();
                         headerBtn.OnMouseOut = new UnityEvent();
-                        headerBtn.OnClick.AddListener(
-                            (UnityAction)(() =>
+                        headerBtn.OnClick.AddListener((Action)(() =>
+                        {
+                            if (RoleGroupHidden.TryGetValue(group, out var groupHidden))
                             {
-                                if (RoleGroupHidden.TryGetValue(group, out var groupHidden))
-                                {
-                                    RoleGroupHidden[group] = !groupHidden;
-                                }
+                                RoleGroupHidden[group] = !groupHidden;
+                            }
 
-                                MenuState.Instance.QueuedRoleMenuRefresh[MenuState.Instance.CurrentModIdx] = false;
-                                MenuState.Instance.FinishedRoleMenus[MenuState.Instance.CurrentModIdx] = false;
+                            MenuState.Instance.QueuedRoleMenuRefresh[MenuState.Instance.CurrentModIdx] = false;
+                            MenuState.Instance.FinishedRoleMenus[MenuState.Instance.CurrentModIdx] = false;
 
-                                foreach (var child in roleMenu.RoleChancesSettings.transform)
-                                {
-                                    var transform = child.Cast<Transform>();
-                                    UObject.Destroy(transform.gameObject);
-                                }
+                            foreach (var child in roleMenu.RoleChancesSettings.transform)
+                            {
+                                var transform = child.Cast<Transform>();
+                                UObject.Destroy(transform.gameObject);
+                            }
 
-                                roleMenu.OpenChancesTab();
-                            }));
+                            roleMenu.OpenChancesTab();
+                        }));
                         headerBtn.SetButtonEnableState(true);
 
                         if (RoleGroupHidden.TryGetValue(group, out var value) && !value)
@@ -547,10 +546,10 @@ public static class RoleSettingMenuPatches
     {
         var categoryHeaderMasked = __instance.AdvancedRolesSettings.transform.Find("CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
         categoryHeaderMasked.Title.text = TranslationController.Instance.GetString(StringNames.RoleSettingsLabel);
-        var labelBg = __instance.AdvancedRolesSettings.transform.FindChild("InfoLabelBackground");
+        var labelBg = __instance.AdvancedRolesSettings.transform.Find("InfoLabelBackground");
 
         // ReSharper disable once StringLiteralTypo (Justification: Actual name in-game.)
-        var imgBg = __instance.AdvancedRolesSettings.transform.FindChild("Imagebackground");
+        var imgBg = __instance.AdvancedRolesSettings.transform.Find("Imagebackground");
         imgBg.gameObject.SetActive(true);
         __instance.roleScreenshot.gameObject.SetActive(true);
         __instance.roleDescriptionText.transform.parent.localPosition = new Vector3(2.5176f, -0.2731f, -1f);
@@ -575,8 +574,8 @@ public static class RoleSettingMenuPatches
         __instance.roleTitleText.text = role.GetRoleName();
 
         // ReSharper disable once StringLiteralTypo (Justification: Actual name in-game.)
-        var imgBg = __instance.AdvancedRolesSettings.transform.FindChild("Imagebackground");
-        var labelBg = __instance.AdvancedRolesSettings.transform.FindChild("InfoLabelBackground");
+        var imgBg = __instance.AdvancedRolesSettings.transform.Find("Imagebackground");
+        var labelBg = __instance.AdvancedRolesSettings.transform.Find("InfoLabelBackground");
         if (role.RoleScreenshot == null)
         {
             imgBg.gameObject.SetActive(false);
@@ -619,11 +618,7 @@ public static class RoleSettingMenuPatches
             headerBtn.ClickSound = __instance.BackButton.GetComponent<PassiveButton>().ClickSound;
             headerBtn.OnMouseOver = new UnityEvent();
             headerBtn.OnMouseOut = new UnityEvent();
-            headerBtn.OnClick.AddListener(
-                (UnityAction)(() =>
-                {
-                    GameSettingMenu.Instance.StartCoroutine(CoReturnToRoleSettings().WrapToIl2Cpp());
-                }));
+            headerBtn.OnClick.AddListener((Action)(() => GameSettingMenu.Instance.StartCoroutine(CoReturnToRoleSettings().WrapToIl2Cpp())));
             headerBtn.SetButtonEnableState(true);
 
             IEnumerator CoReturnToRoleSettings()
@@ -657,7 +652,7 @@ public static class RoleSettingMenuPatches
                 continue;
             }
 
-            optionBehaviour.OnValueChanged = new Action<OptionBehaviour>(__instance.ValueChanged);
+            optionBehaviour.OnValueChanged = (Action<OptionBehaviour>)__instance.ValueChanged;
             if (AmongUsClient.Instance && !AmongUsClient.Instance.AmHost)
             {
                 optionBehaviour.SetAsPlayer();
@@ -692,7 +687,7 @@ public static class RoleSettingMenuPatches
         roleOptionSetting.SetRole(GameOptionsManager.Instance.CurrentGameOptions.RoleOptions, role, 20);
         roleOptionSetting.titleText.text = role.GetRoleName();
         roleOptionSetting.labelSprite.color = customRole.OptionsMenuColor;
-        roleOptionSetting.OnValueChanged = new Action<OptionBehaviour>(ValueChanged);
+        roleOptionSetting.OnValueChanged = (Action<OptionBehaviour>)ValueChanged;
         roleOptionSetting.SetClickMask(__instance.ButtonClickMask);
         roleOptionSetting.ChanceMinusBtn.SetInteractable(true);
         roleOptionSetting.ChancePlusBtn.SetInteractable(true);
@@ -728,10 +723,10 @@ public static class RoleSettingMenuPatches
             var newButton = UObject.Instantiate(roleOptionSetting.buttons[0], roleOptionSetting.transform);
             newButton.name = "ConfigButton";
             newButton.transform.localPosition = new Vector3(0.4473f, -0.3f, -2f);
-            newButton.transform.FindChild("Text_TMP").gameObject.Destroy();
+            newButton.transform.Find("Text_TMP").gameObject.Destroy();
             newButton.activeSprites.Destroy();
 
-            var btnRend = newButton.transform.FindChild("ButtonSprite").GetComponent<SpriteRenderer>();
+            var btnRend = newButton.transform.Find("ButtonSprite").GetComponent<SpriteRenderer>();
             btnRend.sprite = MiraAssets.Cog.LoadAsset();
 
             var passiveButton = newButton.GetComponent<GameOptionButton>();
@@ -739,7 +734,7 @@ public static class RoleSettingMenuPatches
             passiveButton.interactableColor = btnRend.color = customRole.OptionsMenuColor.FindAlternateColor();
             passiveButton.interactableHoveredColor = Color.white;
 
-            passiveButton.OnClick.AddListener((UnityAction)(() => ChangeTab(role, __instance)));
+            passiveButton.OnClick.AddListener((Action)(() => ChangeTab(role, __instance)));
         }
 
         if (customRole.Configuration is { MaxRoleCount: 0 })

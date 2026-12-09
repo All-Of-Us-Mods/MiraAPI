@@ -369,7 +369,7 @@ internal static class GameOptionsMenuPatch
 
         foreach (var optionBehaviour in instance.Children)
         {
-            optionBehaviour.OnValueChanged = new Action<OptionBehaviour>(instance.ValueChanged);
+            optionBehaviour.OnValueChanged = (Action<OptionBehaviour>)instance.ValueChanged;
         }
 
         foreach (var mode in CustomGameModeManager.IdToModeMap.Values)
@@ -533,7 +533,7 @@ internal static class GameOptionsMenuPatch
                 toggle.CheckMark.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
                     ? group.GroupColor
                     : MiraAssets.AcceptedTeal;
-                var rend = toggle.CheckMark.transform.parent.FindChild("ActiveSprite")
+                var rend = toggle.CheckMark.transform.parent.Find("ActiveSprite")
                     .GetComponent<SpriteRenderer>();
                 rend.sprite = MiraAssets.CheckmarkBox.LoadAsset();
                 rend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
@@ -743,14 +743,13 @@ internal static class GameOptionsMenuPatch
             headerBtn.ClickSound = menu.BackButton.GetComponent<PassiveButton>().ClickSound;
             headerBtn.OnMouseOver = new UnityEvent();
             headerBtn.OnMouseOut = new UnityEvent();
-            headerBtn.OnClick.AddListener(
-                (UnityAction)(() =>
-                {
-                    group.AllOptionsHidden = !group.AllOptionsHidden;
-                    newText.text = group.AllOptionsHidden
-                        ? $"<size=70%>({"MiraApi.GameSetting.Global.ClickToOpen".Translate()})</size>"
-                        : $"<size=70%>({"MiraApi.GameSetting.Global.ClickToClose".Translate()})</size>";
-                }));
+            headerBtn.OnClick.AddListener((Action)(() =>
+            {
+                group.AllOptionsHidden = !group.AllOptionsHidden;
+                newText.text = group.AllOptionsHidden
+                    ? $"<size=70%>({"MiraApi.GameSetting.Global.ClickToOpen".Translate()})</size>"
+                    : $"<size=70%>({"MiraApi.GameSetting.Global.ClickToClose".Translate()})</size>";
+            }));
             headerBtn.SetButtonEnableState(true);
 
             group.Header = categoryHeaderMasked;
@@ -801,7 +800,7 @@ internal static class GameOptionsMenuPatch
                 toggle.CheckMark.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
                     ? group.GroupColor
                     : MiraAssets.AcceptedTeal;
-                var rend = toggle.CheckMark.transform.parent.FindChild("ActiveSprite")
+                var rend = toggle.CheckMark.transform.parent.Find("ActiveSprite")
                     .GetComponent<SpriteRenderer>();
                 rend.sprite = MiraAssets.CheckmarkBox.LoadAsset();
                 rend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
@@ -836,26 +835,20 @@ internal static class GameOptionsMenuPatch
                 passiveButton.OnClick = new Button.ButtonClickedEvent();
                 passiveButton.ClickSound = menu.BackButton.GetComponent<PassiveButton>().ClickSound;
                 passiveButton.OnMouseOver = new UnityEvent();
-                passiveButton.OnMouseOver.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        resetRend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
-                            ? group.GroupColor
-                            : MiraAssets.AcceptedTeal;
-                    }));
+                passiveButton.OnMouseOver.AddListener((Action)(() =>
+                {
+                    resetRend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
+                        ? group.GroupColor
+                        : MiraAssets.AcceptedTeal;
+                }));
                 passiveButton.OnMouseOut = new UnityEvent();
-                passiveButton.OnMouseOut.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        resetRend.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)
-                            ? Color.white
-                            : group.GroupColor.FindAlternateColor();
-                    }));
-                passiveButton.OnClick.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        defaultPreset.ResetOption(newOpt);
-                    }));
+                passiveButton.OnMouseOut.AddListener((Action)(() =>
+                {
+                    resetRend.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)
+                        ? Color.white
+                        : group.GroupColor.FindAlternateColor();
+                }));
+                passiveButton.OnClick.AddListener((Action)(() => defaultPreset.ResetOption(newOpt)));
             }
 
             newOpt.Initialize();

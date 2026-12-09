@@ -5,7 +5,6 @@ using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace MiraAPI.LocalSettings.SettingTypes;
 
@@ -65,7 +64,7 @@ public class LocalSliderSetting(
         var newSlider = UObject.Instantiate(slider, parent).GetComponent<SlideBar>();
         _slider = newSlider;
         var rollover = newSlider.GetComponent<ButtonRolloverHandler>();
-        newSlider.Title = newSlider.transform.FindChild("Text_TMP").GetComponent<TextMeshPro>(); // Why the hell slider has a title property that is not even assigned???
+        newSlider.Title = newSlider.transform.Find("Text_TMP").GetComponent<TextMeshPro>(); // Why the hell slider has a title property that is not even assigned???
         newSlider.Title.GetComponent<TextTranslatorTMP>().Destroy();
         newSlider.gameObject.SetActive(true);
         newSlider.Bar.color = Tab!.TabAppearance.SliderColor;
@@ -84,7 +83,7 @@ public class LocalSliderSetting(
         newSlider.Title.horizontalAlignment = DisplayValue ? HorizontalAlignmentOptions.Left : HorizontalAlignmentOptions.Center;
         newSlider.Title.text = GetValueText();
 
-        newSlider.OnValueChange.AddListener((UnityAction)(() =>
+        newSlider.OnValueChange.AddListener((Action)(() =>
         {
             SetValue(RoundValue
                 ? MathF.Round(MathUtilities.Lerp(SliderRange.min, SliderRange.max, newSlider.Value))

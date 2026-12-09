@@ -1,7 +1,7 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 namespace MiraAPI.Patches;
@@ -54,7 +54,7 @@ public static class ServerDropdownPatch
                         regionInfo.Name);
                 serverListButton.Text.ForceMeshUpdate();
                 serverListButton.Button.OnClick.RemoveAllListeners();
-                serverListButton.Button.OnClick.AddListener((UnityAction)(() => { __instance.ChooseOption(region); }));
+                serverListButton.Button.OnClick.AddListener((Action)(() => __instance.ChooseOption(region)));
                 __instance.controllerSelectable.Add(serverListButton.Button);
                 __instance.background.transform.localPosition = new Vector3(
                     findingGame ? 2f : 0f,

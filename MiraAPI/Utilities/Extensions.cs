@@ -148,7 +148,8 @@ public static class Extensions
     /// <returns>The player's <see cref="PlayerControl"/>.</returns>
     public static PlayerControl? GetPlayer(this PlayerVoteArea state)
     {
-        return GameData.Instance.GetPlayerById(state.PlayerId)?.Object;
+        var data = GameData.Instance.GetPlayerById(state.PlayerId);
+        return data ? data.Object : null;
     }
 
     /// <summary>

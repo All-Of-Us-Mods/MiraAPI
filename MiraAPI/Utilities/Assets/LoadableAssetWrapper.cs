@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Reactor.Utilities.Extensions;
 
 namespace MiraAPI.Utilities.Assets;
@@ -19,9 +20,10 @@ public class LoadableAssetWrapper<T> : LoadableAsset<T>
         LoadedAsset = asset.DontDestroy();
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
+    [SuppressMessage("Style", "IDE0029:Use coalesce expression", Justification = "Null coalescing bypasses Unity lifetime checks.")]
     public override T LoadAsset()
     {
-        return LoadedAsset ?? throw new InvalidOperationException("The asset could not be loaded!");
+        return LoadedAsset == null ? throw new InvalidOperationException("The asset could not be loaded!") : LoadedAsset;
     }
 }

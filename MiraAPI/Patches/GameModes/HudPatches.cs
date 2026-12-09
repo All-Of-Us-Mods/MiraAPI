@@ -33,7 +33,7 @@ internal static class HudPatches
         yield return new WaitUntil((Il2CppSystem.Func<bool>)(() => GameManager.Instance != null));
         if (GameManager.Instance.IsHideAndSeek())
             yield return null;
-        var infoPane = instance.transform.FindChild("LobbyInfoPane");
+        var infoPane = instance.transform.Find("LobbyInfoPane");
         var aspect = infoPane.transform.Find("AspectSize");
         var modeLabel = aspect!.Find("ModeLabel");
         var modeValue = aspect.Find("ModeValue");

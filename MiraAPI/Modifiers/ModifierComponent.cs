@@ -58,7 +58,7 @@ public class ModifierComponent(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         }
 
         modifierDisplay = ModifierDisplayComponent.CreateDisplay();
-        modifierDisplay?.UpdateModifiersList(_modifiers);
+        modifierDisplay.UpdateModifiersList(_modifiers);
     }
 
     private void FixedUpdate()
@@ -102,9 +102,9 @@ public class ModifierComponent(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         if (removed || added)
         {
-            if (_player.AmOwner && HudManager.InstanceExists)
+            if (_player.AmOwner && HudManager.InstanceExists && modifierDisplay)
             {
-                modifierDisplay?.UpdateModifiersList(_modifiers);
+                modifierDisplay!.UpdateModifiersList(_modifiers);
             }
 
             ActiveModifiers = _modifiers.ToImmutableList();

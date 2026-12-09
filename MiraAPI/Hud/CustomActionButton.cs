@@ -11,7 +11,6 @@ using MiraAPI.Utilities.Assets;
 using Rewired;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MiraAPI.Hud;
@@ -138,10 +137,10 @@ public abstract class CustomActionButton
     /// <param name="parent">The parent of the button.</param>
     public virtual void CreateButton(Transform parent)
     {
-        if (Button) return;
+        if (Button || !AmongUsClient.Instance) return;
 
         UsesLeft = MaxUses;
-        Timer = AmongUsClient.Instance?.NetworkMode == NetworkModes.FreePlay ? 0 : InitialCooldown;
+        Timer = AmongUsClient.Instance.NetworkMode == NetworkModes.FreePlay ? 0 : InitialCooldown;
         EffectActive = false;
         TimerPaused = false;
 
@@ -160,7 +159,7 @@ public abstract class CustomActionButton
 
         var pb = Button.GetComponent<PassiveButton>();
         pb.OnClick = new Button.ButtonClickedEvent();
-        pb.OnClick.AddListener((UnityAction)(() =>
+        pb.OnClick.AddListener((Action)(() =>
         {
             // Invoke the generic button click event.
             var genericEvent = new MiraButtonClickEvent(this);
@@ -214,7 +213,7 @@ public abstract class CustomActionButton
         };
 
         KeybindText.text = text;
-        KeybindIcon?.SetActive(text.Length > 0 && LocalSettingsTabSingleton<MiraApiSettings>.Instance.ShowKeybinds.Value);
+        KeybindIcon!.SetActive(text.Length > 0 && LocalSettingsTabSingleton<MiraApiSettings>.Instance.ShowKeybinds.Value);
     }
 
     /// <summary>
@@ -269,7 +268,7 @@ public abstract class CustomActionButton
     /// <param name="color">The new <see cref="Color"/>.</param>
     public virtual void SetTextOutline(Color color)
     {
-        Button?.buttonLabelText.SetOutlineColor(color);
+        if (Button) Button!.buttonLabelText.SetOutlineColor(color);
     }
 
     /// <summary>
@@ -278,7 +277,7 @@ public abstract class CustomActionButton
     /// <param name="sprite">The new <see cref="UnityEngine.Sprite"/> to override with.</param>
     public virtual void OverrideSprite(Sprite sprite)
     {
-        if (Button != null) Button.graphic.sprite = sprite;
+        if (Button) Button!.graphic.sprite = sprite;
     }
 
     /// <summary>
@@ -287,7 +286,7 @@ public abstract class CustomActionButton
     /// <param name="name">The new name to override with.</param>
     public virtual void OverrideName(string name)
     {
-        Button?.OverrideText(name);
+        if (Button) Button!.OverrideText(name);
     }
 
     /// <summary>
@@ -333,9 +332,12 @@ public abstract class CustomActionButton
     public virtual void SetUses(int amount)
     {
         UsesLeft = Math.Clamp(amount, 0, int.MaxValue);
-        Button?.SetUsesRemaining(UsesLeft);
 
-        if (Button != null) Button.usesRemainingSprite.color = UsesLeft == 0 ? Color.red : Color.white;
+        if (!Button)
+            return;
+
+        Button!.SetUsesRemaining(UsesLeft);
+        Button.usesRemainingSprite.color = UsesLeft == 0 ? Color.red : Color.white;
     }
 
     /// <summary>
@@ -425,7 +427,7 @@ public abstract class CustomActionButton
     /// <param name="role">Passed in from <see cref="HudManager.SetHudActive(PlayerControl, RoleBehaviour, bool)"/>, the current role of the player.</param>
     public virtual void SetActive(bool visible, RoleBehaviour role)
     {
-        Button?.ToggleVisible(visible && Enabled(role));
+        if (Button) Button!.ToggleVisible(visible && Enabled(role));
     }
 
     /// <summary>
@@ -446,7 +448,7 @@ public abstract class CustomActionButton
         if (LimitedUses)
         {
             UsesLeft--;
-            Button?.SetUsesRemaining(UsesLeft);
+            if (Button) Button!.SetUsesRemaining(UsesLeft);
         }
 
         OnClick();

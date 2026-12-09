@@ -159,7 +159,7 @@ public abstract class CustomPhoneMenu : ICustomMenu
     /// <summary>
     /// Gets the transform of the menu's Phone UI.
     /// </summary>
-    public Transform PhoneUI => transform.FindChild("PhoneUI");
+    public Transform PhoneUI => transform.Find("PhoneUI");
 
     /// <summary>
     /// Gets the z-axis depth that the menu is instantiated at.
@@ -211,7 +211,7 @@ public abstract class CustomPhoneMenu : ICustomMenu
 
         var back = customMenu.backButton.GetComponent<PassiveButton>();
         back.OnClick.RemoveAllListeners();
-        back.OnClick.AddListener((UnityAction)customMenu.Close);
+        back.OnClick.AddListener((Action)customMenu.Close);
 
         component.CloseSound = newMenu.CloseSound;
         component.logger = newMenu.logger;
@@ -259,22 +259,22 @@ public abstract class CustomPhoneMenu : ICustomMenu
             MenuEntries.Add(menuEntry);
 
             var button = shapeshifterPanel.Button;
-            var nameplate = shapeshifterPanel.transform.FindChild("Nameplate");
-            var highlight = nameplate.FindChild("Highlight").GetComponent<SpriteRenderer>();
+            var nameplate = shapeshifterPanel.transform.Find("Nameplate");
+            var highlight = nameplate.Find("Highlight").GetComponent<SpriteRenderer>();
             var icon = highlight.transform.GetChild(0).GetComponent<SpriteRenderer>();
 
             if (onMouseOverAction != null)
             {
                 button.OnMouseOver.RemoveAllListeners();
                 button.OnMouseOver = new UnityEvent();
-                button.OnMouseOver.AddListener((UnityAction)(() => onMouseOverAction(highlight, icon, IsEntrySelected(menuEntry))));
+                button.OnMouseOver.AddListener((Action)(() => onMouseOverAction(highlight, icon, IsEntrySelected(menuEntry))));
             }
 
             if (onMouseOutAction != null)
             {
                 button.OnMouseOut.RemoveAllListeners();
                 button.OnMouseOut = new UnityEvent();
-                button.OnMouseOut.AddListener((UnityAction)(() => onMouseOutAction(highlight, icon, IsEntrySelected(menuEntry))));
+                button.OnMouseOut.AddListener((Action)(() => onMouseOutAction(highlight, icon, IsEntrySelected(menuEntry))));
             }
         }
     }
@@ -316,8 +316,8 @@ public abstract class CustomPhoneMenu : ICustomMenu
     {
         ShapeshifterPanel panel = menuEntry.Panel;
 
-        var nameplate = panel.transform.FindChild("Nameplate");
-        var highlight = nameplate.FindChild("Highlight").GetComponent<SpriteRenderer>();
+        var nameplate = panel.transform.Find("Nameplate");
+        var highlight = nameplate.Find("Highlight").GetComponent<SpriteRenderer>();
         var icon = highlight.transform.GetChild(0).GetComponent<SpriteRenderer>();
         if (sprite != null)
         {

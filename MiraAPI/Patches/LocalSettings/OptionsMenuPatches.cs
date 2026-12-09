@@ -40,7 +40,7 @@ public static class OptionsMenuPatches
         if (!AmongUsClient.Instance.IsInGame)
         {
             __instance.Background.GetComponent<BoxCollider2D>().enabled = false;
-            __instance.transform.FindChild("Tint").SetLocalZ(5.6f);
+            __instance.transform.Find("Tint").SetLocalZ(5.6f);
         }
 
         background = __instance.Background;
@@ -140,12 +140,11 @@ public static class OptionsMenuPatches
         var button = obj.AddComponent<PassiveButton>();
         button.Colliders = new Il2CppReferenceArray<Collider2D>([col]);
         button.OnClick = new Button.ButtonClickedEvent();
-        button.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                ChangePage(direction);
-                UpdatePages();
-            }));
+        button.OnClick.AddListener((Action)(() =>
+        {
+            ChangePage(direction);
+            UpdatePages();
+        }));
         button.OnMouseOver = new UnityEvent();
         button.OnMouseOver.AddListener((Action)rollover.DoMouseOver);
         button.OnMouseOut = new UnityEvent();
@@ -206,7 +205,7 @@ public static class OptionsMenuPatches
         {
             pages.Value?
                 .Where(x => x != null)
-                .Do(x => x?.SetActive(pages.Key == _currentPage));
+                .Do(x => x.SetActive(pages.Key == _currentPage));
         }
     }
 

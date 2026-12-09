@@ -90,7 +90,7 @@ public partial class MiraApiPlugin : BasePlugin, IMiraPlugin
             "WikiSortingFilter",
             SortingFilter.AllRoles,
             "Determines what roles / modifiers are displayed at once.");
-        Harmony.PatchAll();
+        Harmony.PatchAll(typeof(MiraApiPlugin).Assembly);
         RoleOptionsCollectionPatch.PatchRoleMethods(Harmony);
 
         ReactorCredits.Register("Mira API", Version, IsDevBuild, ReactorCredits.AlwaysShow);

@@ -12,7 +12,6 @@ using Reactor.Utilities.Attributes;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MiraAPI.Modifiers.ModifierDisplay;
@@ -66,7 +65,7 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
 
         _toggleButton = transform.GetChild(1).GetComponent<PassiveButton>();
         _toggleButton.OnClick = new Button.ButtonClickedEvent();
-        _toggleButton.OnClick.AddListener((UnityAction)(() =>
+        _toggleButton.OnClick.AddListener((Action)(() =>
         {
             IsOpen = !IsOpen;
             _children.gameObject.SetActive(!_children.gameObject.activeSelf);
@@ -86,14 +85,14 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
         _toggleBtnText.fontMaterial = _pageText.fontMaterial = _nextButton.buttonText.fontMaterial = _backButton.buttonText.fontMaterial = HudManager.Instance.TaskPanel.taskText.fontMaterial;
 
         _nextButton.OnClick = new Button.ButtonClickedEvent();
-        _nextButton.OnClick.AddListener((UnityAction)(() =>
+        _nextButton.OnClick.AddListener((Action)(() =>
         {
             _currentPage++;
             UpdatePage();
         }));
 
         _backButton.OnClick = new Button.ButtonClickedEvent();
-        _backButton.OnClick.AddListener((UnityAction)(() =>
+        _backButton.OnClick.AddListener((Action)(() =>
         {
             _currentPage--;
             UpdatePage();

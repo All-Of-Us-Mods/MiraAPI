@@ -45,7 +45,7 @@ public static class HudManagerPatches
 
         if (RoleTab)
         {
-            RoleTab?.gameObject.SetActive(isActive);
+            RoleTab!.gameObject.SetActive(isActive);
         }
     }
 
@@ -58,12 +58,15 @@ public static class HudManagerPatches
     {
         var local = PlayerControl.LocalPlayer;
 
+        if (!local || !local.Data)
+            return;
+
         if (AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started && !ShipStatus.Instance)
         {
             return;
         }
 
-        var role = local?.Data?.Role;
+        var role = local.Data.Role;
 
         if (role is ICustomRole { Configuration.RoleHintType: RoleHintType.RoleTab } customRole)
         {

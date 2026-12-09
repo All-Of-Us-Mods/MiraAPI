@@ -51,6 +51,7 @@ public static class KeybindManager
 
                 var button = (int)keybind.DefaultControllerButton.Value;
                 var template = instance.dataFiles.GetJoystickTemplate(GamepadTemplate.typeGuid);
+
                 foreach (var map in instance.userData.joystickMaps)
                 {
                     if (map.categoryId != 1) continue;
@@ -60,11 +61,15 @@ public static class KeybindManager
 
                     if (map.hardwareGuid != GamepadTemplate.typeGuid)
                     {
-                        var controller = template?.joysticks.ToArray().FirstOrDefault(x => x.JoystickGuid == map.hardwareGuid);
+                        var controller = template ? template.joysticks.ToArray().FirstOrDefault(x => x.JoystickGuid == map.hardwareGuid) : null;
                         elementId = controller?.GetJoystickElementId(button) ?? -1;
                         if (elementId < 0) continue;
 
-                        var element = instance.dataFiles.GetHardwareJoystickMap(map.hardwareGuid)?.GetElementIdentifier(elementId);
+                        var hwMap = instance.dataFiles.GetHardwareJoystickMap(map.hardwareGuid);
+
+                        if (hwMap == null) continue;
+
+                        var element = hwMap.GetElementIdentifier(elementId);
                         if (element == null) continue;
 
                         elementType = element.elementType;

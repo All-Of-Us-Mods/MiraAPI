@@ -110,6 +110,14 @@ public class CustomPlayerMenu : CustomMultiSelectMenu<PlayerControl>
         panel.NameText.color = flag ? entry.Data.Role.NameColor : Color.white;
     }
 
+    /// <summary>
+    /// Sets up a shapeshifter panel.
+    /// </summary>
+    /// <param name="panel">The panel to set up.</param>
+    /// <param name="index">The index of the panel.</param>
+    /// <param name="playerInfo">The player to set up.</param>
+    /// <param name="cacheReady">Indicates if the nameplate cache is ready.</param>
+    /// <param name="onShift">The action to perform on click.</param>
     public static void SetUpPlayer(
         ShapeshifterPanel panel,
         int index,
@@ -140,7 +148,7 @@ public class CustomPlayerMenu : CustomMultiSelectMenu<PlayerControl>
         }
 
         panel.NameText.text = playerInfo.PlayerName;
-        DataManager.Settings.Accessibility.OnColorBlindModeChanged += new Action(panel.SetColorblindText);
+        DataManager.Settings.Accessibility.OnColorBlindModeChanged += (Action)panel.SetColorblindText;
         panel.SetColorblindText();
     }
 }
