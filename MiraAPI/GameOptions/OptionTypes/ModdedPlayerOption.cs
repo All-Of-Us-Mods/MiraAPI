@@ -48,17 +48,13 @@ public class ModdedPlayerOption : ModdedOption<int>
         Data = data;
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedPlayerOption"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="allowNone">Whether the option includes a none option. If None is selected, value can return -1.</param>
+    /// <inheritdoc cref="ModdedPlayerOption(string, string, bool)"/>
     public ModdedPlayerOption(string title, bool allowNone = true)
         : this(string.Empty, title, allowNone)
     {
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override OptionBehaviour CreateOption(
         ToggleOption toggleOpt,
         NumberOption numberOpt,
@@ -119,31 +115,31 @@ public class ModdedPlayerOption : ModdedOption<int>
         return (uint)Value >= (uint)Values.Count ? null : Values[Value];
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override float GetFloatData()
     {
         return Value;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override NetData GetNetData()
     {
         return new NetData(Id, BitConverter.GetBytes(_value));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void HandleNetData(byte[] data)
     {
         SetValue(BitConverter.ToInt32(data));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override int GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
         return optionBehaviour.GetInt();
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void OnValueChanged(int newValue)
     {
         if (OptionBehaviour && OptionBehaviour is PlayerOption opt)
@@ -152,7 +148,7 @@ public class ModdedPlayerOption : ModdedOption<int>
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override string GetDisplayValue()
     {
         var player = GetPlayerValue();

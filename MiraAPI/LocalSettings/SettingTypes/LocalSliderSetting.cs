@@ -58,7 +58,7 @@ public class LocalSliderSetting(
 
     private SlideBar _slider;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override GameObject CreateOption(ToggleButtonBehaviour toggle, SlideBar slider, Transform parent, ref float offset, ref int order, bool last)
     {
         var newSlider = UObject.Instantiate(slider, parent).GetComponent<SlideBar>();
@@ -76,7 +76,7 @@ public class LocalSliderSetting(
         newSlider.transform.localPosition = new Vector3(-2.12f, 1.85f - offset, -7);
         newSlider.name = Name;
         newSlider.Range = new FloatRange(-1.5f, 1.5f);
-        newSlider.SetValue(Mathf.InverseLerp(SliderRange.min, SliderRange.max, GetValue()));
+        newSlider.SetValue(MathUtilities.InverseLerp(SliderRange.min, SliderRange.max, GetValue()));
         rollover.OutColor = Tab.TabAppearance.SliderColor;
         rollover.OverColor = Tab.TabAppearance.SliderHoverColor;
         newSlider.Title.transform.localPosition = new Vector3(0.5f, 0, -1f);

@@ -372,7 +372,7 @@ public class HideAndSeekMode : AbstractGameMode
             component.Play(anim);
             while (hideTimer > 0f)
             {
-                introCutscene.HideAndSeekTimerText.text = Mathf.RoundToInt(hideTimer).ToString(CultureInfo.InvariantCulture);
+                introCutscene.HideAndSeekTimerText.text = MathUtilities.RoundToInt(hideTimer).ToString(CultureInfo.InvariantCulture);
                 hideTimer -= Time.deltaTime;
                 yield return null;
             }
@@ -520,7 +520,7 @@ public class HideAndSeekMode : AbstractGameMode
             : Math.Max(0f, instance.timer - (Time.deltaTime / instance.animationTimeSeconds));
 
         Vector3 relativePos = new(
-            Mathf.SmoothStep(instance.closedPosition.x, instance.openPosition.x, instance.timer),
+            MathUtilities.SmoothStep(instance.closedPosition.x, instance.openPosition.x, instance.timer),
             yPos,
             instance.openPosition.z);
         instance.transform.localPosition =

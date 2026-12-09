@@ -205,7 +205,7 @@ public static class Extensions
     /// <returns><see langword="true"/> if the <see langword="float"/> is an integer, <see langword="false"/> otherwise.</returns>
     public static bool IsInteger(this float number)
     {
-        return Mathf.Approximately(number, MathF.Round(number, MidpointRounding.AwayFromZero));
+        return MathUtilities.Approximately(number, MathF.Round(number, MidpointRounding.AwayFromZero));
     }
 
     /// <summary>
@@ -262,11 +262,9 @@ public static class Extensions
     // Left as is intentionally, did you guys mean to use it in DeepDestroy?
     [SuppressMessage("Style", "IDE0051:Remove unused private members", Justification = "Not known until intent it clear.")]
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Unclear, but please shut up.")]
-#pragma warning disable SA1515 // Single-line comment should be preceded by blank line (Justification: ReSharper suppressions.)
     // ReSharper disable once UnusedParameter.Local (Justification: Read above.)
     // ReSharper disable once UnusedMember.Local (Justification: Read above.)
     private static IEnumerator Nuke(GameObject? go, bool clearGc)
-#pragma warning restore SA1515 // Single-line comment should be preceded by blank line
     {
         if (go == null)
             yield break;
@@ -639,7 +637,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color32"/>.</param>
     /// <param name="darknessAmount">A darkness amount between 0 and 255.</param>
     /// <returns>The darkened <see cref="Color32"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
     public static Color32 GetShadowColor(this Color32 color, byte darknessAmount)
     {
         return color.DarkenAbsolute(darknessAmount);
@@ -651,7 +649,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color"/>.</param>
     /// <param name="darknessAmount">A darkness amount between 0 and 1.</param>
     /// <returns>The darkened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
     public static Color GetShadowColor(this Color color, float darknessAmount)
     {
         return color.DarkenAbsolute(darknessAmount);
@@ -743,7 +741,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color"/>.</param>
     /// <param name="amount">A <see langword="float"/> amount between 0 and 1.</param>
     /// <returns>The darkened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
     public static Color DarkenColor(this Color color, float amount = 0.45f)
     {
         return color.DarkenAbsolute(amount);
@@ -755,7 +753,7 @@ public static class Extensions
     /// <param name="color">The original <see cref="Color"/>.</param>
     /// <param name="amount">A <see langword="float"/> amount between 0.0 and 1.0.</param>
     /// <returns>The lightened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.LightenAbsolute instead. This will be removed in a future version.")]
+    [Obsolete("Use ColorExtensions.LightenAbsolute instead. This will be removed in a future version.", true)]
     public static Color LightenColor(this Color color, float amount = 0.45f)
     {
         return color.LightenAbsolute(amount);

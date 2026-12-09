@@ -12,8 +12,7 @@
     <string name="ApiExample.Role.Impostor.Freezer.WikiDescription">The Freezer is an Impostor role that can freeze players. Or something along those lines.</string>
     <string name="ApiExample.Role.Crewmate.Mayor">Mayor</string>
     <string name="ApiExample.Role.Crewmate.Mayor.IntroBlurb">Democracy is the best policy.</string>
-    <string name="ApiExample.Role.Crewmate.Mayor.MedDescription">Vote out the Impostors with more votes.
-Your votes have double the power.</string>
+    <string name="ApiExample.Role.Crewmate.Mayor.MedDescription">Vote out the Impostors with more votes.[nl]Your votes have double the power.</string>
     <string name="ApiExample.Role.Crewmate.Mayor.TabDescription">You get one extra vote in the meeting!</string>
     <string name="ApiExample.Role.Crewmate.Mayor.WikiDescription">The Mayor is a Crewmate role that gets two votes in the meeting, instead of the singular vote other Crewmates get.</string>
     <string name="ApiExample.Role.Crewmate.Chameleon">Chameleon</string>
@@ -23,8 +22,7 @@ Your votes have double the power.</string>
     <string name="ApiExample.Role.Crewmate.Chameleon.WikiDescription">The Chameleon is a Crewmate role that slowly becomes invisible while standing still.</string>
     <string name="ApiExample.Role.Outcast.OutcastKiller">Outcast Killer</string>
     <string name="ApiExample.Role.Outcast.OutcastKiller.IntroBlurb">Kill everyone else.</string>
-    <string name="ApiExample.Role.Outcast.OutcastKiller.MedDescription">Be the last outcast standing.
-Eliminate every other faction.</string>
+    <string name="ApiExample.Role.Outcast.OutcastKiller.MedDescription">Be the last outcast standing.[nl]Eliminate every other faction.</string>
     <string name="ApiExample.Role.Outcast.OutcastKiller.TabDescription">Outcast who can kill.</string>
     <string name="ApiExample.Role.Outcast.OutcastKiller.WikiDescription">The Outcast Killer is an Outcast role that can kill, like some sort of neutral killer...</string>
     <string name="outcast">Outcast</string>
@@ -39,7 +37,7 @@ Eliminate every other faction.</string>
     <string name="button.winGame">Win Game</string>
     <string name="modifier.captain">Captain</string>
     <string name="modifier.captain.TabDescription">You can call a meeting from anywhere on the map.</string>
-    <string name="modifier.freezed">Freezed</string>
+    <string name="modifier.freezed">Frozen</string>
     <string name="modifier.highPriority">High Priority</string>
     <string name="modifier.highPriority.TabDescription">You are high priority! Idrk what this means either tbh...</string>
     <string name="options.exampleOptions1">Example Options 1</string>
@@ -48,6 +46,11 @@ Eliminate every other faction.</string>
     <string name="options.exampleOptions1.numberOpt">Number Opt</string>
     <string name="options.exampleOptions1.bestApi">Best API</string>
     <string name="options.exampleOptions1.players">Choose A Player</string>
+    <string name="options.exampleOptions1.valueState0">State 1</string>
+    <string name="options.exampleOptions1.valueState1">State 2</string>
+    <string name="options.exampleOptions1.valueState2">State 3</string>
+    <string name="options.exampleOptions1.valueState3">State 4</string>
+    <string name="options.exampleOptions1.valueState4">State 5</string>
     <string name="options.exampleOptions2">Example Options 2</string>
     <string name="options.exampleOptions2.youMustChoseAPlayer">YOU MUST CHOSE A PLAYER</string>
     <string name="options.exampleOptions2.ehWhatever">Eh whatever</string>

@@ -68,7 +68,7 @@ public class CenteredGridArrange(IntPtr iPtr) : MonoBehaviour(iPtr)
         if (cells.Count == 0)
             return;
 
-        var totalRows = Mathf.CeilToInt((float)cells.Count / MaxColumns);
+        var totalRows = MathUtilities.CeilToInt((float)cells.Count / MaxColumns);
         var totalHeight = (totalRows - 1) * CellSize.y;
         var startY = transform.position.y + totalHeight * 0.5f;
 
