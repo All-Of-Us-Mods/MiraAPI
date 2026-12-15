@@ -72,7 +72,7 @@
   <string name="MiraApi.Wiki.SearchResults">搜索 结果</string>
   <string name="MiraApi.Wiki.PreviousPage">上一页</string>
   <string name="MiraApi.Wiki.NextPage">下一页</string>
-  <string name="MiraApi.Wiki.NoResultsFound">无 搜索结果</string>
+  <string name="MiraApi.Wiki.NoResultsFound">无搜索结果</string>
   <string name="On">开启</string>
   <string name="Off">关闭</string>
   <string name="Enabled">启用</string>
@@ -81,4 +81,5 @@
   <string name="Inactive">停用</string>
   <string name="Activated">已激活</string>
   <string name="Deactivated">已停用</string>
+  <string name="MiraApi.AbbreviatedDistance">单位</string>
 </resources>
