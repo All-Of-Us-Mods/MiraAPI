@@ -77,4 +77,5 @@ Sobrevive al temporizador o elimina a la Tripulación.</string>
   <string name="MiraApi.Wiki.FilterLabel">Filtrar</string>
   <string name="MiraApi.Wiki.GroupingLabel">Agrupar</string>
   <string name="MiraApi.Wiki.OrderLabel">Ordenar</string>
+  <string name="MiraApi.AbbreviatedDistance">unidad(es)</string>
 </resources>
