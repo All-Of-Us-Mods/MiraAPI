@@ -37,8 +37,9 @@ public sealed class MiraPluginManager
     {
     }
 
-    internal const BindingFlags DeclaredInstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-    internal const BindingFlags DeclaredStaticMembers = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+    internal const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+    internal const BindingFlags DeclaredInstanceMembers = BindingFlags.Instance | Declared;
+    internal const BindingFlags DeclaredStaticMembers = BindingFlags.Static | Declared;
 
     private readonly Dictionary<string, MiraPluginInfo> _registeredPlugins = new(StringComparer.Ordinal);
 

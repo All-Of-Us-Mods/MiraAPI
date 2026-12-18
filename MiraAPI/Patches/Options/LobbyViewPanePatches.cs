@@ -387,7 +387,7 @@ public static class LobbyViewPanePatches
 
                 if (data.Type == OptionTypes.Checkbox)
                 {
-                    viewSettingsInfoPanel.SetInfoCheckbox(data.Title, 61, ((ModdedToggleOption)option).Value);
+                    viewSettingsInfoPanel.SetInfoCheckbox(data.Title, 61, ((ModdedOption<bool>)option).Value);
                 }
                 else
                 {

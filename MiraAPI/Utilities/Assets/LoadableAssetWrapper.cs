@@ -5,7 +5,7 @@ using Reactor.Utilities.Extensions;
 namespace MiraAPI.Utilities.Assets;
 
 /// <summary>
-/// Wrapper class to turn any <see cref="UObject"/> into a <see cref="LoadableAsset{T}"/>.
+/// Wrapper class to turn any <typeparamref name="T"/> asset into a <see cref="LoadableAsset{T}"/>.
 /// </summary>
 /// <typeparam name="T">The type of the asset to be loaded. Must be a subclass of <see cref="UObject"/>.</typeparam>
 public class LoadableAssetWrapper<T> : LoadableAsset<T>
