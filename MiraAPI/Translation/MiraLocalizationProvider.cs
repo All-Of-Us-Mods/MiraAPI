@@ -1,9 +1,8 @@
-using System.Linq;
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
+// using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using MiraAPI.LocalSettings;
 using Reactor.Localization;
-using Reactor.Localization.Providers;
-using Reactor.Utilities;
+// using Reactor.Localization.Providers;
 
 namespace MiraAPI.Translation;
 
@@ -12,13 +11,11 @@ namespace MiraAPI.Translation;
 /// </summary>
 public class MiraLocalizationProvider : LocalizationProvider
 {
-    /// <inheritdoc />
-    public override int Priority => ReactorPriority.Normal;
-    private static LocalizationProvider? _reactorProvider;
+    // private static LocalizationProvider? _reactorProvider;
     private static bool _loadedStrings;
 
-    /// <inheritdoc />
-    public override bool TryGetText(StringNames stringName, out string? result)
+    /// <inheritdoc/>
+    public override bool TryGetText(StringNames stringName, [NotNullWhen(true)] out string? result)
     {
         if (MiraLocaleManager.StringNamesLookup.TryGetValue(stringName, out var key))
         {
@@ -30,19 +27,10 @@ public class MiraLocalizationProvider : LocalizationProvider
         return false;
     }
 
-    /// <inheritdoc />
-    public override bool TryGetTextFormatted(StringNames stringName, Il2CppReferenceArray<Il2CppSystem.Object> parts, out string? result)
-    {
-        if (!TryGetText(stringName, out result)) return false;
-
-        result = Il2CppSystem.String.Format(result, parts);
-        return true;
-    }
-
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void OnLanguageChanged(SupportedLangs newLanguage)
     {
-        _reactorProvider ??= LocalizationManager.Providers.First(x => x is HardCodedLocalizationProvider);
+        // _reactorProvider ??= LocalizationManager.Providers.First(x => x is HardCodedLocalizationProvider);
 
         if (MiraLocaleManager.LangCultureList.TryGetValue((MiraLanguage)newLanguage, out var culture))
         {

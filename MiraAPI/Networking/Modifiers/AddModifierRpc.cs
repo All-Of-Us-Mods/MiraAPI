@@ -13,15 +13,13 @@ namespace MiraAPI.Networking.Modifiers;
 /// <param name="plugin">Mira plugin.</param>
 /// <param name="id">RPC ID.</param>
 [RegisterCustomRpc((uint)MiraRpc.AddModifier)]
-#pragma warning disable SA1515 // Single-line comment should be preceded by blank line (Justification: ReSharper suppression.)
 // ReSharper disable once ClassNeverInstantiated.Global (Justification: Instantiated by Reactor.)
 public class AddModifierRpc(MiraApiPlugin plugin, uint id) : PlayerCustomRpc<MiraApiPlugin, ModifierData>(plugin, id)
-#pragma warning restore SA1515 // Single-line comment should be preceded by blank line
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override RpcLocalHandling LocalHandling => RpcLocalHandling.Before;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void Write(MessageWriter writer, ModifierData data)
     {
         writer.WritePacked(data.TypeId);
@@ -34,7 +32,7 @@ public class AddModifierRpc(MiraApiPlugin plugin, uint id) : PlayerCustomRpc<Mir
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override ModifierData Read(MessageReader reader)
     {
         var modId = reader.ReadPackedUInt32();
@@ -56,7 +54,7 @@ public class AddModifierRpc(MiraApiPlugin plugin, uint id) : PlayerCustomRpc<Mir
         return new ModifierData(modId, guid, objects);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void Handle(PlayerControl innerNetObject, ModifierData data)
     {
         var type = ModifierManager.GetModifierType(data.TypeId) ?? throw new InvalidOperationException($"Modifier type not found for ID {data.TypeId}.");

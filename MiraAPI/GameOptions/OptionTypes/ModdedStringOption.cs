@@ -11,7 +11,7 @@ namespace MiraAPI.GameOptions.OptionTypes;
 /// </summary>
 public class ModdedStringOption : ModdedBaseStringOption<string>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override string OptionTypeName => "StringOption";
 
     /// <summary>
@@ -27,18 +27,11 @@ public class ModdedStringOption : ModdedBaseStringOption<string>
     {
         Values = values;
         UnderlyingValues = values;
-        StringNameValues = [.. values.Select(MiraLocaleManager.GetOrCreateLocaleString)];
 
         InitializeData(GetIndex(defaultValue));
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedStringOption"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="defaultValue">The default value as a string.</param>
-    /// <param name="values">An option list of string values to use.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedStringOption(string, string, string, string[], bool)"/>
     public ModdedStringOption(string title, string defaultValue, string[] values, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, values, includeInPreset)
     {
@@ -49,7 +42,7 @@ public class ModdedStringOption : ModdedBaseStringOption<string>
     /// </summary>
     /// <param name="value">The option's string value.</param>
     /// <param name="index">The additional value's index on the list.</param>
-    [Obsolete("Use the Setter feature of modded options to simulate conditional values. This wil be removed in a future version.")]
+    [Obsolete("Use the Setter feature of modded options to simulate conditional values. This wil be removed in a future version.", true)]
     public void RegisterExtraValue(string value, int index = -1)
     {
         Warning("Use the Setter feature of modded options to simulate conditional values.");
@@ -94,19 +87,19 @@ public class ModdedStringOption : ModdedBaseStringOption<string>
         strOpt.Value = GetIndex(Value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override NetData GetNetData()
     {
         return new NetData(Id, BitConverter.GetBytes(GetIndex(_value)));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void HandleNetData(byte[] data)
     {
         SetValue(UnderlyingValues[BitConverter.ToInt32(data)]);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override ConfigDescription? CreateDescription()
     {
         return new(string.Empty, new AcceptableValueList<string>(UnderlyingValues));

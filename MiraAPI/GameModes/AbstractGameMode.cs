@@ -5,6 +5,7 @@ using AmongUs.GameOptions;
 using MiraAPI.GameOptions;
 using MiraAPI.PluginLoading;
 using MiraAPI.Translation;
+using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
 using TMPro;
@@ -305,7 +306,7 @@ public abstract class AbstractGameMode : IOptionable
             : Math.Max(0f, instance.timer - (Time.deltaTime / instance.animationTimeSeconds));
 
         Vector3 relativePos = new(
-            Mathf.SmoothStep(instance.closedPosition.x, instance.openPosition.x, instance.timer),
+            MathUtilities.SmoothStep(instance.closedPosition.x, instance.openPosition.x, instance.timer),
             yPos,
             instance.openPosition.z);
         instance.transform.localPosition =

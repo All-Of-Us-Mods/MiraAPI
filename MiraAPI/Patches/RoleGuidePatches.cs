@@ -12,7 +12,6 @@ using MiraAPI.GameModes;
 using MiraAPI.LocalSettings;
 using MiraAPI.Modifiers;
 using MiraAPI.Modifiers.Types;
-using MiraAPI.Patches.Options;
 using MiraAPI.Roles;
 using MiraAPI.Translation;
 using MiraAPI.Utilities;
@@ -2079,6 +2078,42 @@ public static class RoleGuidePatches
         RefreshSettingsTab(true);
     }
 
+    private static List<KeyValuePair<string, string>> GetActiveGameSettingsRows(Func<bool, string> formatBool)
+    {
+        var menu = GameSettingMenu.Instance ? GameSettingMenu.Instance.GameSettingsTab : null;
+        if (!menu || menu!.Children == null)
+        {
+            return [];
+        }
+
+        var rows = new List<KeyValuePair<string, string>>();
+        foreach (var option in menu.Children)
+        {
+            if (!option || !option.gameObject.activeInHierarchy ||
+                option == menu.MapPicker ||
+                option == GameModeOption.OptionBehaviour ||
+                !option.Data)
+            {
+                continue;
+            }
+
+            var title = TranslationController.Instance.GetString(option.Data.Title);
+
+            var value = option switch
+            {
+                ToggleOption toggle => formatBool(toggle.GetBool()),
+                NumberOption number => number.ValueText.text,
+                StringOption str => str.ValueText.text,
+                PlayerOption player => player.ValueText.text,
+                _ => option.Data.GetValueString(option.GetFloat()),
+            };
+
+            rows.Add(new KeyValuePair<string, string>(title, value));
+        }
+
+        return rows;
+    }
+
     /// <summary>
     /// Updates the Settings tab with the current option values.
     /// </summary>
@@ -2092,7 +2127,7 @@ public static class RoleGuidePatches
 
         var vanillaTab = guide.settingsTabs[SettingsTabIndex];
         vanillaTab.SetActive(false);
-        var vanillaEntries = GameOptionsMenuPatch.GetActiveGameSettingsRows(guide.GetBoolString);
+        var vanillaEntries = GetActiveGameSettingsRows(guide.GetBoolString);
         if (vanillaEntries.Count == 0)
         {
             vanillaEntries = BuildVanillaSettingsEntries(guide);
@@ -2255,7 +2290,7 @@ public static class RoleGuidePatches
         }
 
         var counter = $"({_settingsPage + 1}/{_settingsPages.Count + 1})";
-        var pageTitle = _settingsPages[_settingsPage - 1].Title;
+        var pageTitle = _settingsPages[_settingsPage - 1].Title.Translate();
         var titleAlreadyDescribesSettings = pageTitle.EndsWith("settings", StringComparison.OrdinalIgnoreCase) ||
                                             pageTitle.EndsWith("options", StringComparison.OrdinalIgnoreCase);
         return titleAlreadyDescribesSettings

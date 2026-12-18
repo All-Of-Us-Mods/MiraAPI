@@ -5,6 +5,7 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using MiraAPI.GameModes;
 using MiraAPI.GameOptions;
+using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Modifiers;
 using MiraAPI.PluginLoading;
 using MiraAPI.Roles;
@@ -280,8 +281,7 @@ public static class LobbyViewPanePatches
 
             if (list.Count > 0)
             {
-                var categoryHeaderMasked2 =
-                    UObject.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
+                var categoryHeaderMasked2 = UObject.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
                 categoryHeaderMasked2.SetHeader(StringNames.RoleSettingsLabel, 61);
                 categoryHeaderMasked2.transform.localScale = Vector3.one;
                 categoryHeaderMasked2.transform.localPosition = new Vector3(-9.77f, num, -2f);
@@ -346,8 +346,7 @@ public static class LobbyViewPanePatches
                 menu.settingsContainer,
                 true);
 
-            categoryHeaderMasked.SetHeader(StringNames.Name, 61);
-            categoryHeaderMasked.Title.text = group.GroupName.Translate();
+            categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 61);
             categoryHeaderMasked.transform.localScale = Vector3.one;
             categoryHeaderMasked.transform.localPosition = new Vector3(-9.77f, num, -2f);
             menu.settingsInfo.Add(categoryHeaderMasked.gameObject);
@@ -388,14 +387,11 @@ public static class LobbyViewPanePatches
 
                 if (data.Type == OptionTypes.Checkbox)
                 {
-                    viewSettingsInfoPanel.SetInfoCheckbox(
-                        data.Title,
-                        61,
-                        Mathf.Approximately(option.GetFloatData(), 1));
+                    viewSettingsInfoPanel.SetInfoCheckbox(data.Title, 61, ((ModdedToggleOption)option).Value);
                 }
                 else
                 {
-                    viewSettingsInfoPanel.SetInfo(data.Title, data.GetValueString(option.GetFloatData()), 61);
+                    viewSettingsInfoPanel.SetInfo(data.Title, option.GetDisplayValue(), 61);
 
                     if (viewSettingsInfoPanel.titleText.text.Contains("Game Mode"))
                     {
@@ -423,8 +419,8 @@ public static class LobbyViewPanePatches
 
         var num = 0.95f;
         const float num2 = -6.53f;
-        var categoryHeaderMasked =
-            UObject.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
+
+        var categoryHeaderMasked = UObject.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
         categoryHeaderMasked.SetHeader(StringNames.RoleQuotaLabel, 61);
         categoryHeaderMasked.transform.localScale = Vector3.one;
         categoryHeaderMasked.transform.localPosition = new Vector3(-9.77f, 1.26f, -2f);
@@ -438,7 +434,7 @@ public static class LobbyViewPanePatches
         // sort the groups by priority
         var sortedRoleGroups = roleGroups
             .OrderBy(x => x.Key.Priority)
-            .ThenBy(x => x.Key.Name.Translate());
+            .ThenBy(x => x.Key.Name);
 
         foreach (var grouping in sortedRoleGroups)
         {

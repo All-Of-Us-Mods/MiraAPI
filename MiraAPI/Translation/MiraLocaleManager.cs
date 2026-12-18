@@ -107,7 +107,7 @@ public static class MiraLocaleManager
     }
 
     /// <inheritdoc cref="Register(string, string, Assembly)"/>
-    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.")]
+    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.", true)]
     public static void Register(string modGuid)
     {
         LoadInternalStrings(Assembly.GetCallingAssembly(), modGuid);
@@ -120,7 +120,7 @@ public static class MiraLocaleManager
     }
 
     /// <inheritdoc cref="Register(string, string, Assembly)"/>
-    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.")]
+    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.", true)]
     public static void Register(string modGuid, string internalName)
     {
         LoadInternalStrings(Assembly.GetCallingAssembly(), internalName, modGuid);
@@ -249,6 +249,23 @@ public static class MiraLocaleManager
         return GetParsed(language, key, string.Empty, parseList);
     }
 
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        string key,
+        string fallback,
+        params object[] parseList)
+    {
+        return GetParsed(CurrentLanguage, key, fallback, parseList);
+    }
+
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        string key,
+        params object[] parseList)
+    {
+        return GetParsed(CurrentLanguage, key, string.Empty, parseList);
+    }
+
     /// <summary>
     /// Builds a formatted translation ID string using a mod ID, a specific ID part, and a suffix.
     /// </summary>
@@ -294,6 +311,15 @@ public static class MiraLocaleManager
         StringNamesLookup.Add(newString, name);
         return newString;
     }
+
+    /// <summary>
+    /// Attempts to get a <see cref="StringNames"/> value associated with the provided translation id.
+    /// </summary>
+    /// <param name="name">The id to fetch the name for.</param>
+    /// <param name="stringName">If the method returns true, contains the fetched string names value.</param>
+    /// <returns>true if the translation id had an associated string name; otherwise false.</returns>
+    public static bool TryGetStringName(string name, out StringNames stringName)
+        => RegisteredStringNames.TryGetValue(name, out stringName) || VanillaKeyMap.TryGetValue(name, out stringName);
 
     /// <summary>
     /// Loads external locale XML files by checking predefined directories, including the plugin path, BepInEx root, game root, and registered mod directories.

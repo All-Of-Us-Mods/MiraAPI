@@ -15,29 +15,20 @@ namespace MiraAPI.GameOptions.Attributes;
 public class ModdedToggleOptionListAttribute(string? title, string on, string off)
     : ModdedOptionListAttribute(title), ITypedOptionList<bool>
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedToggleOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="on">What the option displays when toggled on.</param>
-    /// <param name="off">What the option displays when toggled off.</param>
+    /// <inheritdoc cref="ModdedToggleOptionListAttribute(string, string, string)"/>
     public ModdedToggleOptionListAttribute(string on, string off)
         : this(null, on, off)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedToggleOptionListAttribute"/> class.
-    /// </summary>
-    /// <param name="title">The option's title.</param>
+    /// <inheritdoc cref="ModdedToggleOptionListAttribute(string, string, string)"/>
     public ModdedToggleOptionListAttribute(string? title)
         // ReSharper disable once IntroduceOptionalParameters.Global (Justification: Kept for backwards compatibility.)
         : this(title, "On", "Off")
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedToggleOptionListAttribute"/> class.
-    /// </summary>
+    /// <inheritdoc cref="ModdedToggleOptionListAttribute(string, string, string)"/>
     public ModdedToggleOptionListAttribute()
         : this(null, "On", "Off")
     {
@@ -50,25 +41,25 @@ public class ModdedToggleOptionListAttribute(string? title, string on, string of
         return optList;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void SetValue(int idx, object value)
     {
         SetValueUnboxed(idx, (bool)value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void SetValueUnboxed(int idx, bool value)
     {
         (HolderOptionList?.ElementAt(idx) as ModdedToggleOption)?.SetValue(value);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override object GetValue(int idx)
     {
         return GetValueUnboxed(idx);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool GetValueUnboxed(int idx)
     {
         return HolderOptionList?.ElementAt(idx) is ModdedToggleOption opt

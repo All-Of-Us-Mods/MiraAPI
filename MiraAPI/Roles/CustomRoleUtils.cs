@@ -141,7 +141,7 @@ public static class CustomRoleUtils
             return null;
         }
 
-        return role is ICustomRole customRole ? customRole.Configuration.IntroSound : new PreloadedAsset<AudioClip>(role.IntroSound);
+        return role is ICustomRole customRole ? customRole.Configuration.IntroSound : new LoadableAssetWrapper<AudioClip>(role.IntroSound);
     }
 
     /// <summary>

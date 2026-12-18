@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
@@ -575,9 +576,11 @@ public static class Helpers
         return suffix switch
         {
             MiraNumberSuffixes.Percent => "%",
+            MiraNumberSuffixes.Degrees => "°",
             MiraNumberSuffixes.Multiplier => "x",
-            MiraNumberSuffixes.Distance => MiraLocaleManager.Get("MiraApi.AbbreviatedDistance"),
+            MiraNumberSuffixes.Distance => MiraLocaleManager.GetParsed("MiraApi.AbbreviatedDistance", string.Empty, string.Empty),
             MiraNumberSuffixes.Seconds => TranslationController.Instance.GetString(StringNames.AbbreviatedSecond, string.Empty),
+            MiraNumberSuffixes.Minutes => TranslationController.Instance.GetString(StringNames.AbbreviatedMinute, string.Empty),
             _ => string.Empty,
         };
     }
@@ -964,7 +967,7 @@ public static class Helpers
         var groupRows = new Dictionary<AbstractOptionGroup, int>();
         if (groupsAsColumns)
         {
-            var bandCount = Mathf.CeilToInt(groupedSettings.Count / (float)columns);
+            var bandCount = MathUtilities.CeilToInt(groupedSettings.Count / (float)columns);
             var bandHeights = new float[bandCount];
             for (var i = 0; i < groupedSettings.Count; i++)
             {
@@ -1065,13 +1068,11 @@ public static class Helpers
                     header.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
                     if (header.Title)
                     {
-                        var titleTranslator = header.Title.GetComponent<TextTranslatorTMP>();
-                        if (titleTranslator)
+                        if (header.Title.TryGetComponent<TextTranslatorTMP>(out var titleTranslator))
                         {
-                            UObject.Destroy(titleTranslator);
+                            titleTranslator.TargetText = MiraLocaleManager.GetOrCreateLocaleString(group.GroupName);
                         }
 
-                        header.Title.text = group.GroupName.Translate();
                         header.Title.color = Color.white;
                         header.Title.horizontalAlignment = HorizontalAlignmentOptions.Left;
                         var titleTransform = header.Title.rectTransform;
@@ -1261,5 +1262,119 @@ public static class Helpers
         openGeneric.MakeGenericType(typeParam)
             .GetField("_instance", StaticInstanceFlags)! // Suppression message refers to this
             .SetValue(null, value);
+    }
+
+    /// <summary>
+    /// Converts a signed integer value to an enum value.
+    /// </summary>
+    /// <typeparam name="T">The type of the enum.</typeparam>
+    /// <param name="value">The value to convert.</param>
+    /// <returns>The converted enum value.</returns>
+    public static T ToEnum<T>(int value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 4 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<int, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned integer value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(uint value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 4 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<uint, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed short value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(short value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 2 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<short, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned short value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(ushort value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 2 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<ushort, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned byte value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(byte value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 1 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<byte, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed byte value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(sbyte value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 1 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<sbyte, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned long value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(ulong value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 8 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<ulong, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed long value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(long value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 8 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<long, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    internal static class EnumDetails<T>
+        where T : struct, Enum
+    {
+        [SuppressMessage("Major Code Smell", "S2743:Static fields should not be used in generic types", Justification = "Internal code.")]
+        public static readonly bool IsSigned;
+
+        static EnumDetails()
+        {
+            var underlyingType = Enum.GetUnderlyingType(typeof(T));
+            IsSigned = underlyingType == typeof(sbyte) ||
+                       underlyingType == typeof(short) ||
+                       underlyingType == typeof(int) ||
+                       underlyingType == typeof(long);
+        }
     }
 }

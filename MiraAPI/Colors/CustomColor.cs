@@ -59,7 +59,7 @@ public class CustomColor(StringNames? nameId, string? rawId, Color32 mainColor, 
     public CustomColorBrightness ColorBrightness
     {
         get => colorBrightness;
-        [Obsolete("Use the constructor to set ColorBrightness instead. This will be removed in a future version.")]
+        [Obsolete("Use the constructor to set ColorBrightness instead. This will be removed in a future version.", true)]
         set => colorBrightness = value;
     }
 
@@ -92,28 +92,28 @@ public class CustomColor(StringNames? nameId, string? rawId, Color32 mainColor, 
     }
 
     /// <inheritdoc cref="CustomColor(StringNames?, string?, Color32, Color32, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public CustomColor(StringNames nameId, Color32 mainColor, Color32 shadowColor)
         : this(nameId, null, mainColor, shadowColor, CustomColorBrightness.Darker)
     {
     }
 
     /// <inheritdoc cref="CustomColor(StringNames?, string?, Color32, Color32, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public CustomColor(StringNames nameId, Color32 mainColor)
         : this(nameId, null, mainColor, mainColor.DarkenAbsolute(60), CustomColorBrightness.Darker)
     {
     }
 
     /// <inheritdoc cref="CustomColor(StringNames?, string?, Color32, Color32, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public CustomColor(string rawId, Color32 mainColor, Color32 shadowColor)
         : this(null, rawId, mainColor, shadowColor, CustomColorBrightness.Darker)
     {
     }
 
     /// <inheritdoc cref="CustomColor(StringNames?, string?, Color32, Color32, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.")]
+    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
     public CustomColor(string rawId, Color32 mainColor)
         : this(null, rawId, mainColor, mainColor.DarkenAbsolute(60), CustomColorBrightness.Darker)
     {
