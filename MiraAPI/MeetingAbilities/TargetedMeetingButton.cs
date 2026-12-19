@@ -88,7 +88,7 @@ public abstract class TargetedMeetingButton
     {
         if (MeetingHud.Instance == null) return null!;
 
-        var btn = Object.Instantiate(MeetingHud.Instance.PlayerButtonPrefab.ConfirmButton).GetComponent<PassiveButton>();
+        var btn = UObject.Instantiate(MeetingHud.Instance.PlayerButtonPrefab.ConfirmButton).GetComponent<PassiveButton>();
         btn.name = Name + "Button";
 
         var spriteRenderer = btn.GetComponent<SpriteRenderer>();
@@ -115,7 +115,7 @@ public abstract class TargetedMeetingButton
     public virtual void UpdateHandler()
     {
         Timer -= Time.deltaTime;
-        Timer = Mathf.Clamp(Timer, 0, int.MaxValue);
+        Timer = System.Math.Clamp(Timer, 0, int.MaxValue);
         FixedUpdate();
     }
 

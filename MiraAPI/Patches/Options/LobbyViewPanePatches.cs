@@ -5,6 +5,7 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using MiraAPI.GameModes;
 using MiraAPI.GameOptions;
+using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Modifiers;
 using MiraAPI.PluginLoading;
 using MiraAPI.Roles;
@@ -13,9 +14,7 @@ using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Patches.Options;
 
@@ -71,7 +70,7 @@ public static class LobbyViewPanePatches
         __instance.gameModeText.GetComponent<TextTranslatorTMP>().Destroy();
 
         // create modifiers button
-        modifiersTabButton = Object.Instantiate(__instance.rolesTabButton, __instance.rolesTabButton.transform.parent);
+        modifiersTabButton = UObject.Instantiate(__instance.rolesTabButton, __instance.rolesTabButton.transform.parent);
         modifiersTabButton.buttonText.GetComponent<TextTranslatorTMP>().Destroy();
         modifiersTabButton.name = "ModifiersTabButton";
         var pos = modifiersTabButton.transform.localPosition;
@@ -79,63 +78,57 @@ public static class LobbyViewPanePatches
         modifiersTabButton.transform.localPosition = pos;
         modifiersTabButton.buttonText.text = "Modifiers".Translate();
         modifiersTabButton.OnClick = new Button.ButtonClickedEvent();
-        modifiersTabButton.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                __instance.ChangeTab(ModifiersTabName);
-            }));
+        modifiersTabButton.OnClick.AddListener((Action)(() => __instance.ChangeTab(ModifiersTabName)));
         modifiersTabButton.gameObject.SetActive(selectedModIdx != 0);
 
         // Create the next button
-        var nextButton = Object.Instantiate(__instance.BackButton, __instance.BackButton.transform.parent).gameObject;
+        var nextButton = UObject.Instantiate(__instance.BackButton, __instance.BackButton.transform.parent).gameObject;
         nextButton.GetComponent<BoxCollider2D>().size = new Vector2(0.2f, 0.3f);
         nextButton.transform.localPosition = new Vector3(-5.4f, 2.4f, -2f);
         nextButton.transform.localScale = new Vector3(3, 3, 2);
         nextButton.name = "RightArrowButton";
 
-        var normal = nextButton.transform.FindChild("Normal").GetComponentInChildren<SpriteRenderer>();
+        var normal = nextButton.transform.Find("Normal").GetComponentInChildren<SpriteRenderer>();
         normal.transform.localPosition = new Vector3(0, 0f, 0.3f);
         normal.sprite = MiraAssets.NextButton.LoadAsset();
 
-        var hover = nextButton.transform.FindChild("Hover").GetComponentInChildren<SpriteRenderer>();
+        var hover = nextButton.transform.Find("Hover").GetComponentInChildren<SpriteRenderer>();
         hover.transform.localPosition = new Vector3(0, 0f, 0.3f);
         hover.sprite = MiraAssets.NextButtonActive.LoadAsset();
 
         var passiveButton = nextButton.GetComponent<PassiveButton>();
         passiveButton.OnClick = new Button.ButtonClickedEvent();
-        passiveButton.OnClick.AddListener(
-            (UnityAction)(() =>
+        passiveButton.OnClick.AddListener((Action)(() =>
+        {
+            selectedModIdx += 1;
+            if (selectedModIdx > Plugins.Length)
             {
-                selectedModIdx += 1;
-                if (selectedModIdx > Plugins.Length)
-                {
-                    selectedModIdx = 0;
-                }
+                selectedModIdx = 0;
+            }
 
-                Refresh(__instance);
-            }));
+            Refresh(__instance);
+        }));
 
         // Create the back button
-        var backButton = Object.Instantiate(nextButton, __instance.BackButton.transform.parent).gameObject;
+        var backButton = UObject.Instantiate(nextButton, __instance.BackButton.transform.parent).gameObject;
         backButton.transform.localPosition = new Vector3(-6.3f, 2.4f, -2f);
         backButton.name = "LeftArrowButton";
-        backButton.transform.FindChild("Normal").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
-            = backButton.transform.FindChild("Hover").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
+        backButton.transform.Find("Normal").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
+            = backButton.transform.Find("Hover").gameObject.GetComponentInChildren<SpriteRenderer>().flipX
                 = true;
 
         var passiveButton2 = backButton.GetComponent<PassiveButton>();
         passiveButton2.OnClick = new Button.ButtonClickedEvent();
-        passiveButton2.OnClick.AddListener(
-            (UnityAction)(() =>
+        passiveButton2.OnClick.AddListener((Action)(() =>
+        {
+            selectedModIdx -= 1;
+            if (selectedModIdx < 0)
             {
-                selectedModIdx -= 1;
-                if (selectedModIdx < 0)
-                {
-                    selectedModIdx = Plugins.Length;
-                }
+                selectedModIdx = Plugins.Length;
+            }
 
-                Refresh(__instance);
-            }));
+            Refresh(__instance);
+        }));
     }
 
     private static void Refresh(LobbyViewSettingsPane menu)
@@ -143,7 +136,7 @@ public static class LobbyViewPanePatches
         if (SelectedMod == null)
         {
             var cgm = GetCustomGamemode();
-            modifiersTabButton?.gameObject.SetActive(false);
+            if (modifiersTabButton) modifiersTabButton!.gameObject.SetActive(false);
             menu.rolesTabButton.gameObject.SetActive(cgm is null or { ShowNormalRoleSettings: true });
             menu.gameModeText.text = cgm is null ? MiraLocaleManager.Get("MiraApi.Gamemode.Classic") : cgm.ColoredName;
         }
@@ -154,7 +147,7 @@ public static class LobbyViewPanePatches
             var showRolesButton = SelectedMod.InternalOptionGroups.Any(r =>
                 r.ParentMenu is MenuCategory.Roles || r.OptionableType?.IsAssignableTo(typeof(ICustomRole)) == true);
 
-            modifiersTabButton?.gameObject.SetActive(showModifierButton);
+            if (modifiersTabButton) modifiersTabButton!.gameObject.SetActive(showModifierButton);
             menu.rolesTabButton.gameObject.SetActive(showRolesButton);
             menu.gameModeText.text = SelectedMod.PluginInfo.Metadata.Name;
         }
@@ -171,14 +164,14 @@ public static class LobbyViewPanePatches
     {
         if (__instance.currentTab != ModifiersTabName || SelectedMod == null)
         {
-            modifiersTabButton?.SelectButton(false);
+            if (modifiersTabButton) modifiersTabButton!.SelectButton(false);
             return;
         }
 
         __instance.taskTabButton.SelectButton(false);
         __instance.rolesTabButton.SelectButton(false);
 
-        modifiersTabButton?.SelectButton(true);
+        if (modifiersTabButton) modifiersTabButton!.SelectButton(true);
 
         var filteredGroups = SelectedMod.InternalOptionGroups
             .Where(x => x.GroupVisible() && (x.ParentMenu is MenuCategory.Modifiers || (x.OptionableType != null && x.OptionableType.IsAssignableTo(typeof(BaseModifier)))));
@@ -223,7 +216,7 @@ public static class LobbyViewPanePatches
             var num = 0.95f;
             var num2 = -6.53f;
             var categoryHeaderMasked =
-                Object.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
+                UObject.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
             categoryHeaderMasked.SetHeader(StringNames.RoleQuotaLabel, 61);
             categoryHeaderMasked.transform.localScale = Vector3.one;
             categoryHeaderMasked.transform.localPosition = new Vector3(-9.77f, 1.26f, -2f);
@@ -232,7 +225,7 @@ public static class LobbyViewPanePatches
             for (var i = 0; i < 2; i++)
             {
                 var categoryHeaderRoleVariant =
-                    Object.Instantiate(__instance.categoryHeaderRoleOrigin, __instance.settingsContainer);
+                    UObject.Instantiate(__instance.categoryHeaderRoleOrigin, __instance.settingsContainer);
                 categoryHeaderRoleVariant.SetHeader(
                     (i == 0) ? StringNames.CrewmateRolesHeader : StringNames.ImpostorRolesHeader,
                     61);
@@ -256,7 +249,7 @@ public static class LobbyViewPanePatches
                             .GetNumPerGame(roleBehaviour.Role);
                     var flag = numPerGame == 0;
                     var viewSettingsInfoPanelRoleVariant =
-                        Object.Instantiate(
+                        UObject.Instantiate(
                             __instance.infoPanelRoleOrigin,
                             __instance.settingsContainer);
                     viewSettingsInfoPanelRoleVariant.transform.localScale = Vector3.one;
@@ -288,8 +281,7 @@ public static class LobbyViewPanePatches
 
             if (list.Count > 0)
             {
-                var categoryHeaderMasked2 =
-                    Object.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
+                var categoryHeaderMasked2 = UObject.Instantiate(__instance.categoryHeaderOrigin, __instance.settingsContainer);
                 categoryHeaderMasked2.SetHeader(StringNames.RoleSettingsLabel, 61);
                 categoryHeaderMasked2.transform.localScale = Vector3.one;
                 categoryHeaderMasked2.transform.localPosition = new Vector3(-9.77f, num, -2f);
@@ -314,7 +306,7 @@ public static class LobbyViewPanePatches
                     }
 
                     var advancedRoleViewPanel =
-                        Object.Instantiate(__instance.advancedRolePanelOrigin, __instance.settingsContainer);
+                        UObject.Instantiate(__instance.advancedRolePanelOrigin, __instance.settingsContainer);
                     advancedRoleViewPanel.transform.localScale = Vector3.one;
                     advancedRoleViewPanel.transform.localPosition = new Vector3(num4, num, -2f);
                     var num5 = advancedRoleViewPanel.SetUp(list[k], 0.85f, 61);
@@ -349,13 +341,12 @@ public static class LobbyViewPanePatches
 
         foreach (var group in groupArray)
         {
-            var categoryHeaderMasked = Object.Instantiate(
+            var categoryHeaderMasked = UObject.Instantiate(
                 menu.categoryHeaderOrigin,
                 menu.settingsContainer,
                 true);
 
-            categoryHeaderMasked.SetHeader(StringNames.Name, 61);
-            categoryHeaderMasked.Title.text = group.GroupName.Translate();
+            categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 61);
             categoryHeaderMasked.transform.localScale = Vector3.one;
             categoryHeaderMasked.transform.localPosition = new Vector3(-9.77f, num, -2f);
             menu.settingsInfo.Add(categoryHeaderMasked.gameObject);
@@ -370,7 +361,7 @@ public static class LobbyViewPanePatches
                     continue;
                 }
 
-                var viewSettingsInfoPanel = Object.Instantiate(
+                var viewSettingsInfoPanel = UObject.Instantiate(
                     menu.infoPanelOrigin,
                     menu.settingsContainer,
                     true);
@@ -396,14 +387,11 @@ public static class LobbyViewPanePatches
 
                 if (data.Type == OptionTypes.Checkbox)
                 {
-                    viewSettingsInfoPanel.SetInfoCheckbox(
-                        data.Title,
-                        61,
-                        Mathf.Approximately(option.GetFloatData(), 1));
+                    viewSettingsInfoPanel.SetInfoCheckbox(data.Title, 61, ((ModdedOption<bool>)option).Value);
                 }
                 else
                 {
-                    viewSettingsInfoPanel.SetInfo(data.Title, data.GetValueString(option.GetFloatData()), 61);
+                    viewSettingsInfoPanel.SetInfo(data.Title, option.GetDisplayValue(), 61);
 
                     if (viewSettingsInfoPanel.titleText.text.Contains("Game Mode"))
                     {
@@ -431,8 +419,8 @@ public static class LobbyViewPanePatches
 
         var num = 0.95f;
         const float num2 = -6.53f;
-        var categoryHeaderMasked =
-            Object.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
+
+        var categoryHeaderMasked = UObject.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
         categoryHeaderMasked.SetHeader(StringNames.RoleQuotaLabel, 61);
         categoryHeaderMasked.transform.localScale = Vector3.one;
         categoryHeaderMasked.transform.localPosition = new Vector3(-9.77f, 1.26f, -2f);
@@ -446,7 +434,7 @@ public static class LobbyViewPanePatches
         // sort the groups by priority
         var sortedRoleGroups = roleGroups
             .OrderBy(x => x.Key.Priority)
-            .ThenBy(x => x.Key.Name.Translate());
+            .ThenBy(x => x.Key.Name);
 
         foreach (var grouping in sortedRoleGroups)
         {
@@ -459,7 +447,7 @@ public static class LobbyViewPanePatches
 
             var name = MiraLocaleManager.GetOrCreateLocaleString(group.Name);
 
-            var categoryHeaderRoleVariant = Object.Instantiate(instance.categoryHeaderRoleOrigin, instance.settingsContainer, true);
+            var categoryHeaderRoleVariant = UObject.Instantiate(instance.categoryHeaderRoleOrigin, instance.settingsContainer, true);
             categoryHeaderRoleVariant.SetHeader(name, 61);
 
             if (name is not (StringNames.CrewmateRolesHeader or StringNames.ImpostorRolesHeader))
@@ -493,7 +481,7 @@ public static class LobbyViewPanePatches
                     GameOptionsManager.Instance.CurrentGameOptions.RoleOptions.GetNumPerGame(roleBehaviour.Role);
 
                 var viewSettingsInfoPanelRoleVariant =
-                    Object.Instantiate(
+                    UObject.Instantiate(
                         instance.infoPanelRoleOrigin,
                         instance.settingsContainer,
                         true);
@@ -516,7 +504,7 @@ public static class LobbyViewPanePatches
                     chancePerGame,
                     61,
                     customRole.RoleColor,
-                    customRole.Configuration.Icon?.LoadAsset() ?? MiraAssets.Empty.LoadAsset(),
+                    (customRole.Configuration.Icon ?? MiraAssets.Empty).LoadAsset(),
                     true);
                 viewSettingsInfoPanelRoleVariant.iconSprite.transform.localScale = new Vector3(0.365f, 0.365f, 1f);
                 viewSettingsInfoPanelRoleVariant.iconSprite.transform.localPosition = new Vector3(0.7144f, -0.028f, -2);
@@ -534,7 +522,7 @@ public static class LobbyViewPanePatches
         if (list.Count > 0)
         {
             var categoryHeaderMasked2 =
-                Object.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
+                UObject.Instantiate(instance.categoryHeaderOrigin, instance.settingsContainer, true);
             categoryHeaderMasked2.SetHeader(StringNames.RoleSettingsLabel, 61);
             categoryHeaderMasked2.transform.localScale = Vector3.one;
             categoryHeaderMasked2.transform.localPosition = new Vector3(-9.77f, num, -2f);
@@ -559,7 +547,7 @@ public static class LobbyViewPanePatches
                 }
 
                 var advancedRoleViewPanel =
-                    Object.Instantiate(instance.advancedRolePanelOrigin, instance.settingsContainer, true);
+                    UObject.Instantiate(instance.advancedRolePanelOrigin, instance.settingsContainer, true);
                 advancedRoleViewPanel.transform.localScale = Vector3.one;
                 advancedRoleViewPanel.transform.localPosition = new Vector3(num4, num, -2f);
                 var num5 = SetUpAdvancedRoleViewPanel(advancedRoleViewPanel, list[k], 0.59f, 61);
@@ -648,7 +636,7 @@ public static class LobbyViewPanePatches
         {
             var option = filteredOptions[i];
             var baseGameSetting = option.Data;
-            var viewSettingsInfoPanel = Object.Instantiate(viewPanel.infoPanelOrigin, viewPanel.transform, true);
+            var viewSettingsInfoPanel = UObject.Instantiate(viewPanel.infoPanelOrigin, viewPanel.transform, true);
             viewSettingsInfoPanel.transform.localScale = Vector3.one;
             viewSettingsInfoPanel.transform.localPosition = new Vector3(viewPanel.xPosStart, num, -2f);
 

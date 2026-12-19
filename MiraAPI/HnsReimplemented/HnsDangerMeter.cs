@@ -91,9 +91,9 @@ public sealed class HnsDangerMeter(nint cppPtr) : MonoBehaviour(cppPtr)
                 }
             }
 
-            dangerLevel1 = Mathf.Clamp01(
+            dangerLevel1 = MathUtilities.Clamp01(
                 (scaryMusicDistance - num) / (scaryMusicDistance - veryScaryMusicDistance));
-            dangerLevel2 = Mathf.Clamp01((veryScaryMusicDistance - num) / veryScaryMusicDistance);
+            dangerLevel2 = MathUtilities.Clamp01((veryScaryMusicDistance - num) / veryScaryMusicDistance);
         }
 
         UpdateDangerMeter();
@@ -137,7 +137,7 @@ public sealed class HnsDangerMeter(nint cppPtr) : MonoBehaviour(cppPtr)
 
         impostors = [.. Helpers.GetAlivePlayers().Where(x => x.Data.Role.IsImpostor)];
 
-        var baseSpeed = OptionGroupSingleton<HnsCrewmateOptions>.Instance.PlayerSpeed.Value;
+        var baseSpeed = OptionGroupSingleton<HnsCrewmateOptions>.Instance.PlayerSpeed;
         scaryMusicDistance = 55f * baseSpeed;
         veryScaryMusicDistance = 15f * baseSpeed;
         if (scaryMusicDistance >= veryScaryMusicDistance) return;

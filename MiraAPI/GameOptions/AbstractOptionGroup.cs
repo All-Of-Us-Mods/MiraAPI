@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.Modifiers;
 using MiraAPI.Roles;
 using MiraAPI.Utilities;
@@ -46,7 +45,6 @@ public abstract class AbstractOptionGroup
     /// <summary>
     /// Gets the sprite of the group that is displayed in the match info guide.
     /// </summary>
-    [HideFromIl2Cpp]
     public virtual LoadableAsset<Sprite> Sprite => MiraAssets.IconSettings;
 
     /// <summary>
@@ -130,20 +128,19 @@ public abstract class AbstractOptionGroup
 public abstract class AbstractOptionGroup<T> : AbstractOptionGroup
     where T : IOptionable
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override Type OptionableType => typeof(T);
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override MenuCategory ParentMenu
     {
         get
         {
-            var type = typeof(T);
-            if (typeof(BaseModifier).IsAssignableFrom(type))
+            if (typeof(BaseModifier).IsAssignableFrom(OptionableType))
             {
                 return MenuCategory.Modifiers;
             }
-            else if (typeof(RoleBehaviour).IsAssignableFrom(type))
+            else if (typeof(RoleBehaviour).IsAssignableFrom(OptionableType))
             {
                 return MenuCategory.Roles;
             }
@@ -160,10 +157,10 @@ public abstract class AbstractOptionGroup<T> : AbstractOptionGroup
 public abstract class AbstractRoleOptionGroup<T> : AbstractOptionGroup<T>
     where T : ICustomRole
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override MenuCategory ParentMenu => MenuCategory.Roles;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override OptionNotifConfiguration Configuration
     {
         get

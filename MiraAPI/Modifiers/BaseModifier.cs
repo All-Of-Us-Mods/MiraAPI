@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.PluginLoading;
 using MiraAPI.Roles;
@@ -163,7 +162,7 @@ public abstract class BaseModifier : IOptionable
             parent,
             ModifierNameLocale,
             $"{ModifierName} ({ModifierCategoryTitle})".TrimStart(),
-            ModifierIcon ?? MiraAssets.IconNeutral.LoadAsset(),
+            (ModifierIcon ?? MiraAssets.IconNeutral).LoadAsset(),
             ModifierWikiDescription,
             abilities);
     }
@@ -171,7 +170,6 @@ public abstract class BaseModifier : IOptionable
     /// <summary>
     /// Gets the list of abilities or other similar information to display below the text of a modifier's wiki page.
     /// </summary>
-    [HideFromIl2Cpp]
     public virtual List<AdvancedWikiAbilityDescription> WikiAbilities => [];
 
     /// <summary>
@@ -182,7 +180,6 @@ public abstract class BaseModifier : IOptionable
     /// <summary>
     /// Gets the <see cref="TMP_SpriteAsset"/> for the Modifier Icon.
     /// </summary>
-    [HideFromIl2Cpp]
     public virtual TMP_SpriteAsset IconTmp => null!;
 
     /// <summary>
@@ -276,6 +273,6 @@ public abstract class BaseModifier : IOptionable
     /// </summary>
     public void RemoveSelf()
     {
-        ModifierComponent?.RemoveModifier(this);
+        if (ModifierComponent) ModifierComponent!.RemoveModifier(this);
     }
 }

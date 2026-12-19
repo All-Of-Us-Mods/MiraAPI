@@ -10,7 +10,6 @@ using Reactor.Utilities.Extensions;
 using Rewired;
 using TMPro;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Patches;
 
@@ -39,7 +38,7 @@ public static class HudManagerPatches
 
     public static void ResizeUI(float scaleFactor)
     {
-        if (!_storedButtonsParent) _storedButtonsParent = HudManager.Instance.transform.FindChild("Buttons");
+        if (!_storedButtonsParent) _storedButtonsParent = HudManager.Instance.transform.Find("Buttons");
 
         if (_storedButtonsParent)
         {
@@ -105,7 +104,7 @@ public static class HudManagerPatches
     [HarmonyPatch(typeof(FriendsListManager), nameof(FriendsListManager.SetFriendButtonColor))]
     public static bool SetFriendButtonColor(FriendsListManager __instance, bool isGrayedOut)
     {
-        __instance.FriendsListButton?.SetGlyphColor(isGrayedOut);
+        if (__instance.FriendsListButton) __instance.FriendsListButton.SetGlyphColor(isGrayedOut);
         return false;
     }
 
@@ -152,7 +151,7 @@ public static class HudManagerPatches
 
         if (BottomRight == null) BottomRight = Buttons.Find("BottomRight");
 
-        if (BottomLeft == null) BottomLeft = Object.Instantiate(BottomRight.gameObject, Buttons);
+        if (BottomLeft == null) BottomLeft = UObject.Instantiate(BottomRight.gameObject, Buttons);
 
         foreach (var t in BottomLeft.GetComponentsInChildren<ActionButton>(true)) t.gameObject.Destroy();
 
@@ -165,7 +164,7 @@ public static class HudManagerPatches
 
         if (Constants.GetPlatformType() is Platforms.Android or Platforms.IPhone)
         {
-            var fakeButton = Object.Instantiate(__instance.AbilityButton, BottomLeft.transform);
+            var fakeButton = UObject.Instantiate(__instance.AbilityButton, BottomLeft.transform);
             foreach (var renderer in fakeButton.GetComponentsInChildren<Renderer>()) renderer.enabled = false;
 
             fakeButton.buttonLabelText.Destroy();

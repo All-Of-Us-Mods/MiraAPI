@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using AmongUs.Data;
 using MiraAPI.Utilities.Assets;
 using UnityEngine;
 
@@ -87,11 +88,12 @@ public class CustomPlayerMenu : CustomMultiSelectMenu<PlayerControl>
     /// <inheritdoc/>
     protected override void SetupPanelEntry(ShapeshifterPanel panel, int i, PlayerControl entry, Action onClick)
     {
-        var flag = PlayerControl.LocalPlayer.Data.Role.NameColor == entry.Data.Role.NameColor;
-        panel.SetPlayer(i, entry.Data, (Il2CppSystem.Action)onClick);
-        var outfit = entry.Data.DefaultOutfit;
+        bool inLobby = LobbyBehaviour.Instance;
+        var flag = !inLobby && PlayerControl.LocalPlayer.Data.Role && PlayerControl.LocalPlayer.Data.Role.NameColor == entry.Data.Role.NameColor;
+        SetUpPlayer(panel, i, entry.Data, !inLobby, onClick);
+        var outfit = inLobby ? entry.CurrentOutfit : entry.Data.DefaultOutfit;
 
-        if (entry.Data.IsDead)
+        if (!inLobby && entry.Data.IsDead)
         {
             var currentOutfit = entry.CurrentOutfit;
 
@@ -106,5 +108,47 @@ public class CustomPlayerMenu : CustomMultiSelectMenu<PlayerControl>
         panel.PlayerIcon.cosmetics.SetVisor(outfit.VisorId, outfit.ColorId);
 
         panel.NameText.color = flag ? entry.Data.Role.NameColor : Color.white;
+    }
+
+    /// <summary>
+    /// Sets up a shapeshifter panel.
+    /// </summary>
+    /// <param name="panel">The panel to set up.</param>
+    /// <param name="index">The index of the panel.</param>
+    /// <param name="playerInfo">The player to set up.</param>
+    /// <param name="cacheReady">Indicates if the nameplate cache is ready.</param>
+    /// <param name="onShift">The action to perform on click.</param>
+    public static void SetUpPlayer(
+        ShapeshifterPanel panel,
+        int index,
+        NetworkedPlayerInfo playerInfo,
+        bool cacheReady,
+        Action onShift)
+    {
+        panel.shapeshift = onShift;
+        panel.PlayerIcon.SetFlipX(false);
+        panel.PlayerIcon.ToggleName(false);
+        var componentsInChildren = panel.GetComponentsInChildren<SpriteRenderer>();
+        for (int i = 0; i < componentsInChildren.Length; i++)
+        {
+            componentsInChildren[i].material.SetInt(PlayerMaterial.MaskLayer, index + 2);
+        }
+
+        panel.PlayerIcon.SetMaskLayer(index + 2);
+        panel.PlayerIcon.UpdateFromEitherPlayerDataOrCache(
+            playerInfo,
+            PlayerOutfitType.Default,
+            PlayerMaterial.MaskType.ComplexUI,
+            false);
+        panel.LevelNumberText.text = ProgressionManager.FormatVisualLevel(playerInfo.PlayerLevel);
+        if (cacheReady)
+        {
+            panel.Background.sprite = ShipStatus.Instance.CosmeticsCache
+                .GetNameplate(playerInfo.DefaultOutfit.NamePlateId).Image;
+        }
+
+        panel.NameText.text = playerInfo.PlayerName;
+        DataManager.Settings.Accessibility.OnColorBlindModeChanged += (Action)panel.SetColorblindText;
+        panel.SetColorblindText();
     }
 }

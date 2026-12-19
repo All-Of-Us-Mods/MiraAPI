@@ -186,11 +186,11 @@ public interface ICustomRole : IOptionable
     /// <summary>
     /// Binds the configuration options for this role to the provided ConfigFile.
     /// </summary>
-    /// <param name="config">The ConfigFile to bind the options to.</param>
+    /// <param name="config">The <see cref="ConfigFile"/> to bind the options to.</param>
     void BindConfig(ConfigFile config)
     {
-        config.Bind(NumConfigDefinition, Configuration.DefaultRoleCount, new ConfigDescription(string.Empty, new AcceptableValueRange<int>(0, Configuration.MaxRoleCount)));
-        config.Bind(ChanceConfigDefinition, Configuration.DefaultChance, new ConfigDescription(string.Empty, new AcceptableValueRange<int>(0, 100)));
+        config.Bind(NumConfigDefinition, Configuration.DefaultRoleCount, new ConfigDescription(string.Empty, new SafeAcceptableValueRange<int>(0, Configuration.MaxRoleCount)));
+        config.Bind(ChanceConfigDefinition, Configuration.DefaultChance, new ConfigDescription(string.Empty, new SafeAcceptableValueRange<int>(0, 100)));
     }
 
     /// <summary>
@@ -231,7 +231,7 @@ public interface ICustomRole : IOptionable
         return !Configuration.CanModifyChance
             ? Configuration.DefaultChance
             : ParentMod.PluginConfig.TryGetEntry(ChanceConfigDefinition, out ConfigEntry<int> entry)
-                ? Mathf.Clamp(entry.Value, 0, 100)
+                ? Math.Clamp(entry.Value, 0, 100)
                 : null;
     }
 
@@ -242,7 +242,7 @@ public interface ICustomRole : IOptionable
     int? GetCount()
     {
         return ParentMod.PluginConfig.TryGetEntry(NumConfigDefinition, out ConfigEntry<int> entry)
-            ? Mathf.Clamp(entry.Value, 0, Configuration.MaxRoleCount)
+            ? Math.Clamp(entry.Value, 0, Configuration.MaxRoleCount)
             : null;
     }
 
@@ -260,7 +260,7 @@ public interface ICustomRole : IOptionable
 
         if (ParentMod.PluginConfig.TryGetEntry(ChanceConfigDefinition, out ConfigEntry<int> entry))
         {
-            entry.Value = Mathf.Clamp(chance, 0, 100);
+            entry.Value = Math.Clamp(chance, 0, 100);
             return;
         }
 
@@ -275,7 +275,7 @@ public interface ICustomRole : IOptionable
     {
         if (ParentMod.PluginConfig.TryGetEntry(NumConfigDefinition, out ConfigEntry<int> entry))
         {
-            entry.Value = Mathf.Clamp(count, 0, Configuration.MaxRoleCount);
+            entry.Value = Math.Clamp(count, 0, Configuration.MaxRoleCount);
             return;
         }
 

@@ -35,4 +35,16 @@ public class LoadableBundleSubAsset(string name, LoadableBundleSubAssetHolder as
         LoadedAsset = loadedAsset!;
         return LoadedAsset;
     }
+
+    /// <inheritdoc />
+    public override bool UnloadAsset()
+    {
+        if (LoadedAsset == null)
+        {
+            return false;
+        }
+
+        LoadedAsset = null;
+        return true;
+    }
 }

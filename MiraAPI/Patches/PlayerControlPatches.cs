@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using System.Linq;
 using HarmonyLib;
 using MiraAPI.Events;
@@ -125,12 +126,12 @@ internal static class PlayerControlPatches
     [HarmonyPatch(nameof(PlayerControl.FixedUpdate))]
     public static void PlayerControlFixedUpdatePostfix(PlayerControl __instance)
     {
-        if (!__instance.AmOwner)
+        if (!__instance.AmOwner || !__instance.Data)
         {
             return;
         }
 
-        var role = __instance.Data?.Role;
+        var role = __instance.Data.Role;
         foreach (var button in CustomButtonManager.CustomButtons)
         {
             if (role == null)
@@ -148,7 +149,7 @@ internal static class PlayerControlPatches
 
                 button.FixedUpdateHandler(__instance);
             }
-            catch (System.Exception e)
+            catch (Exception e)
             {
                 Error($"Failed to update custom button {button.GetType().Name}: {e}");
             }

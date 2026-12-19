@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using MiraAPI.Networking;
 using MiraAPI.PluginLoading;
@@ -14,20 +15,16 @@ namespace MiraAPI.GameOptions.OptionTypes;
 /// Represents a modded option.
 /// </summary>
 /// <typeparam name="T">The value type.</typeparam>
-/// <param name="groupPrefix">The translation ID prefix of the group containing this option.</param>
-/// <param name="title">The option title.</param>
-/// <param name="defaultValue">The default value.</param>
-/// <param name="includeInPreset">Whether to include the option in the preset.</param>
-public abstract class ModdedOption<T>(string groupPrefix, string title, T defaultValue, bool includeInPreset = true) : IModdedOption
+public abstract class ModdedOption<T> : IModdedOption
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public uint Id { get; } = ModdedOptionsManager.NextId;
 
-    /// <inheritdoc />
-    public string Title { get; set; } = groupPrefix + title;
+    /// <inheritdoc/>
+    public string Title { get; set; }
 
-    /// <inheritdoc />
-    public StringNames StringName { get; } = MiraLocaleManager.GetOrCreateLocaleString(groupPrefix + title);
+    /// <inheritdoc/>
+    public StringNames StringName { get; }
 
     /// <summary>
     /// Gets or sets the value of the option.
@@ -46,23 +43,28 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
         }
     }
 
-    private T _value = defaultValue;
+    /// <summary>
+    /// The backing value field. Use only for raw and quick comparisons, otherwise use <see cref="Value"/>.
+    /// </summary>
+    [SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Useful for raw checks that do not need modifications upon read or write.")]
+    [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
+    protected T _value;
 
     /// <summary>
     /// Gets the default value of the option.
     /// </summary>
-    public T DefaultValue { get; } = defaultValue;
+    public T DefaultValue { get; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public Func<bool> Visible { get; set; } = DelegateUtilities.AlwaysTrue;
 
-    /// <inheritdoc />
-    public bool IncludeInPreset { get; set; } = includeInPreset;
+    /// <inheritdoc/>
+    public bool IncludeInPreset { get; set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool ShowNotification { get; set; } = true;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public BaseGameSetting Data { get; protected set; } = null!;
 
     /// <inheritdoc cref="IModdedOption.Getter"/>
@@ -74,16 +76,16 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
     /// <inheritdoc cref="IModdedOption.ChangedEvent"/>
     public Action<T>? ChangedEvent { get; set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public OptionBehaviour? OptionBehaviour { get; protected set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public ConfigDefinition? ConfigDefinition { get; set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public AbstractOptionGroup ParentGroup { get; set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public IMiraPlugin? ParentMod
     {
         get;
@@ -97,29 +99,46 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     Delegate? IModdedOption.Getter
     {
         get => Getter;
         set => Getter = value as Func<T, T>;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     Delegate? IModdedOption.Setter
     {
         get => Setter;
         set => Setter = value as Func<T, T, T>;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     Delegate? IModdedOption.ChangedEvent
     {
         get => ChangedEvent;
         set => ChangedEvent = value as Action<T>;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public virtual OptionNotifConfiguration Configuration => new(ParentGroup);
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ModdedOption{T}"/> class.
+    /// </summary>
+    /// <param name="groupPrefix">The translation ID prefix of the group containing this option.</param>
+    /// <param name="title">The option title.</param>
+    /// <param name="defaultValue">The default value.</param>
+    /// <param name="includeInPreset">Whether to include the option in the preset.</param>
+    protected ModdedOption(string groupPrefix, string title, T defaultValue, bool includeInPreset = true)
+    {
+        var translationId = groupPrefix + title;
+
+        Title = translationId;
+        StringName = MiraLocaleManager.GetOrCreateLocaleString(translationId);
+        DefaultValue = _value = defaultValue;
+        IncludeInPreset = includeInPreset;
+    }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ModdedOption{T}"/> class.
@@ -162,22 +181,14 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
             Rpc<SyncGameOptionsRpc>.Instance.Send(PlayerControl.LocalPlayer, new MiraOptionNetData(true, [GetNetData()]), true);
         }
 
-        if (ShowNotification)
-        {
-            ModdedOptionsManager.AddSettingsChangeMessage(
-                HudManager.Instance.Notifier,
-                StringName,
-                GetDisplayValue(),
-                Configuration.PopUpTextColor,
-                Configuration.PopUpIconTmp,
-                false);
-        }
+        if (ShowNotification && HudManager.InstanceExists)
+            ShowNotif();
 
         OnValueChanged(_value);
         ShowNotification = true;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void SaveToPreset(ConfigFile presetConfig, bool saveDefault = false)
     {
         if (ConfigDefinition is null)
@@ -190,13 +201,13 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
         presetConfig[ConfigDefinition].BoxedValue = saveDefault ? DefaultValue : Value;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void Bind(ConfigFile config)
     {
         config.Bind(ConfigDefinition, DefaultValue, CreateDescription());
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void LoadFromPreset(ConfigFile presetConfig)
     {
         if (presetConfig.TryGetEntry(ConfigDefinition, out ConfigEntry<T> entry))
@@ -209,19 +220,19 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public Type GetValueType()
     {
         return typeof(T);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public abstract float GetFloatData();
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public abstract NetData GetNetData();
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public abstract void HandleNetData(byte[] data);
 
     /// <summary>
@@ -237,7 +248,7 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
     /// <returns>The value.</returns>
     public abstract T GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour);
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public abstract OptionBehaviour CreateOption(
         ToggleOption toggleOpt,
         NumberOption numberOpt,
@@ -245,7 +256,7 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
         PlayerOption playerOpt,
         Transform container);
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public virtual string GetDisplayValue()
     {
         return Data.GetValueString(GetFloatData());
@@ -262,11 +273,27 @@ public abstract class ModdedOption<T>(string groupPrefix, string title, T defaul
         return newValue;
     }
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member (Justification: Internal code.)
-    protected internal virtual ConfigDescription? CreateDescription()
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
+    /// <summary>
+    /// Creates a <see cref="ConfigDescription"/> instance for the option's backing config.
+    /// </summary>
+    /// <returns>The option's config description, or null if there is none.</returns>
+    protected virtual ConfigDescription? CreateDescription()
     {
         return null;
+    }
+
+    /// <summary>
+    /// Pops the notification modifier.
+    /// </summary>
+    protected virtual void ShowNotif()
+    {
+        ModdedOptionsManager.AddSettingsChangeMessage(
+            HudManager.Instance.Notifier,
+            StringName,
+            GetDisplayValue(),
+            Configuration.PopUpTextColor,
+            Configuration.PopUpIconTmp,
+            false);
     }
 
     /// <summary>

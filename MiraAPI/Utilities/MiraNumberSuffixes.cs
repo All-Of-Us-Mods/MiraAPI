@@ -1,7 +1,7 @@
 ﻿namespace MiraAPI.Utilities;
 
 /// <summary>
-/// Suffixes used for options numbers.
+/// Suffixes used for number options.
 /// </summary>
 public enum MiraNumberSuffixes
 {
@@ -29,4 +29,14 @@ public enum MiraNumberSuffixes
     /// Distance suffix (u).
     /// </summary>
     Distance,
+
+    /// <summary>
+    /// Degrees suffix (°).
+    /// </summary>
+    Degrees,
+
+    /// <summary>
+    /// Minutes suffix (m).
+    /// </summary>
+    Minutes,
 }

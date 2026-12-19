@@ -1,10 +1,9 @@
-﻿using System.Globalization;
+﻿using System;
 using System.Linq;
 using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.OptionTypes;
 using MiraAPI.Utilities;
-using UnityEngine;
 
 namespace MiraAPI.Patches.Options;
 
@@ -28,53 +27,54 @@ public static class SettingPatches
         ref string __result,
         [HarmonyArgument(0)] float value)
     {
-        string result;
-        var suffix = (MiraNumberSuffixes)__instance.SuffixType;
+        return SetResult(ref __result, value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString, __instance.ZeroIsInfinity, __instance);
+    }
 
-        var custom =
-            ModdedOptionsManager.ModdedOptions.Values.FirstOrDefault(opt =>
-                opt.OptionBehaviour != null && opt.OptionBehaviour.Data == __instance);
+    /// <summary>
+    /// Prefix for the <see cref="IntGameSetting.GetValueString"/> method. Adds support for custom number suffixes.
+    /// </summary>
+    /// <param name="__instance">The <see cref="IntGameSetting"/> instance.</param>
+    /// <param name="__result">The result of the <see cref="IntGameSetting.GetValueString"/> method.</param>
+    /// <param name="value">The <see langword="float"/> value.</param>
+    /// <returns><see langword="false"/> to skip original method.</returns>
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(IntGameSetting), nameof(IntGameSetting.GetValueString))]
+    public static bool ValueStringPatch(
+        IntGameSetting __instance,
+        ref string __result,
+        [HarmonyArgument(0)] float value)
+    {
+        return SetResult(ref __result, value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString, __instance.ZeroIsInfinity, __instance);
+    }
+
+    private static bool SetResult(ref string __result, float value, MiraNumberSuffixes suffix, string formatString, bool zeroIsInfinity, BaseGameSetting setting)
+    {
+        var custom = ModdedOptionsManager.ModdedOptions.Values.FirstOrDefault(opt => opt.Data == setting);
+
         if (custom is ModdedNumberOption moddedNumberOption)
         {
             if (moddedNumberOption.NegativeWordValue != "#" && (int)value == -1)
             {
-                result = $"<b>{moddedNumberOption.NegativeWordValue}</b>";
+                __result = $"<b>{moddedNumberOption.NegativeWordValue}</b>";
             }
-            else if (moddedNumberOption.ZeroWordValue != "#" && Mathf.Abs(value) < 0.0001f)
+            else if (moddedNumberOption.ZeroWordValue != "#" && Math.Abs(value) < 0.0001f)
             {
-                result = $"<b>{moddedNumberOption.ZeroWordValue}</b>";
+                __result = $"<b>{moddedNumberOption.ZeroWordValue}</b>";
             }
             else
             {
-                var part = value.ToString(__instance.FormatString, NumberFormatInfo.InvariantInfo);
-                result = suffix switch
-                {
-                    MiraNumberSuffixes.None => part,
-                    MiraNumberSuffixes.Multiplier => part + "x",
-                    MiraNumberSuffixes.Percent => part + "%",
-                    MiraNumberSuffixes.Distance => part + MiraApiPlugin.DistanceSuffix.Value,
-                    _ => TranslationController.Instance.GetString(StringNames.GameSecondsAbbrev, part),
-                };
+                __result = Helpers.FormatValue(value, suffix, formatString);
             }
         }
-        else if (__instance.ZeroIsInfinity && Mathf.Abs(value) < 0.0001f)
+        else if (zeroIsInfinity && Math.Abs(value) < 0.0001f)
         {
-            result = "<b>∞</b>";
+            __result = "<b>∞</b>";
         }
         else
         {
-            var part = value.ToString(__instance.FormatString, NumberFormatInfo.InvariantInfo);
-            result = suffix switch
-            {
-                MiraNumberSuffixes.None => part,
-                MiraNumberSuffixes.Multiplier => part + "x",
-                MiraNumberSuffixes.Percent => part + "%",
-                MiraNumberSuffixes.Distance => part + MiraApiPlugin.DistanceSuffix.Value,
-                _ => TranslationController.Instance.GetString(StringNames.GameSecondsAbbrev, part),
-            };
+            __result = Helpers.FormatValue(value, suffix, formatString);
         }
 
-        __result = result;
         return false;
     }
 }

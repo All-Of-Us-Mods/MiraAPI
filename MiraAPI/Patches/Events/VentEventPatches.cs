@@ -18,7 +18,7 @@ public static class VentEventPatches
     [HarmonyPatch(typeof(VentButton), nameof(VentButton.DoClick))]
     public static void VentUsePostfix(VentButton __instance)
     {
-        __instance.currentTarget?.SetButtons(_showButtons);
+        if (__instance.currentTarget) __instance.currentTarget.SetButtons(_showButtons);
     }
 
     [HarmonyPrefix]

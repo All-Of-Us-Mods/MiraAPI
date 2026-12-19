@@ -6,7 +6,6 @@ using MiraAPI.Patches.Stubs;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace MiraAPI.Hud;
 
@@ -69,7 +68,7 @@ public abstract class CustomMultiSelectMenu<TEntry> : CustomPhoneMenu<CustomMult
         /*
         var button = customMenu.confirmButton.GetComponent<PassiveButton>();
         button.OnClick.RemoveAllListeners();
-        button.OnClick.AddListener((UnityAction)customMenu.OnCompleteSelection);*/
+        button.OnClick.AddListener((Action)customMenu.OnCompleteSelection);*/
 
         customMenu.activeColor = activeColor;
 
@@ -110,7 +109,7 @@ public abstract class CustomMultiSelectMenu<TEntry> : CustomPhoneMenu<CustomMult
         onSelection = onClick;
 
         var back = backButton.GetComponent<PassiveButton>();
-        back.OnClick.AddListener((UnityAction)(() =>
+        back.OnClick.AddListener((Action)(() =>
         {
             selectedEntries.Clear();
             MeetingVoteAreaVisibility.Restore(Component);

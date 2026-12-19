@@ -24,26 +24,24 @@ namespace MiraAPI;
 [BepInProcess("Among Us.exe")]
 [BepInDependency(ReactorPlugin.Id)]
 [ReactorModFlags(ModFlags.RequireOnAllClients)]
-#pragma warning disable SA1515 // Single-line comment should be preceded by blank line (Justification: ReSharper suppression.)
 // ReSharper disable once ClassNeverInstantiated.Global (Justification: Instantiated by BepInEx.)
 public partial class MiraApiPlugin : BasePlugin, IMiraPlugin
-#pragma warning restore SA1515 // Single-line comment should be preceded by blank line
 {
     /// <summary>
     /// Gets the specified Culture for string manipulations.
     /// </summary>
     public static CultureInfo Culture { get; internal set; } = new("en-US");
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public string OptionsTitleText => "MiraAPI";
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool DisplayOnOptionsMenu => false;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool DebugMode => IsDevBuild;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool ForceRegisterEvents => false;
 
     /// <summary>
@@ -71,9 +69,8 @@ public partial class MiraApiPlugin : BasePlugin, IMiraPlugin
     internal static ConfigEntry<SortingGroups> WikiSortingGroup { get; private set; }
     internal static ConfigEntry<SortingMethod> WikiSortingMethod { get; private set; }
     internal static ConfigEntry<SortingFilter> WikiSortingFilter { get; private set; }
-    internal static ConfigEntry<string> DistanceSuffix { get; private set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void Load()
     {
         WikiSortingGroup = Config.Bind(
@@ -91,12 +88,7 @@ public partial class MiraApiPlugin : BasePlugin, IMiraPlugin
             "WikiSortingFilter",
             SortingFilter.AllRoles,
             "Determines what roles / modifiers are displayed at once.");
-        DistanceSuffix = Config.Bind(
-            "Display",
-            "Distance",
-            "unit(s)",
-            "Dictates the unit of distance used in numeric option displays representing a distance.");
-        Harmony.PatchAll();
+        Harmony.PatchAll(typeof(MiraApiPlugin).Assembly);
         RoleOptionsCollectionPatch.PatchRoleMethods(Harmony);
 
         ReactorCredits.Register("Mira API", Version, IsDevBuild, ReactorCredits.AlwaysShow);
@@ -111,7 +103,7 @@ public partial class MiraApiPlugin : BasePlugin, IMiraPlugin
                 .Initialize; // Initialise AFTER the mods are loaded to ensure maximum parity (no need for the soft dependency either then)
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public ConfigFile GetConfigFile()
     {
         return Config;

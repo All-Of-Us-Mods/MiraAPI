@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
@@ -69,7 +70,7 @@ public sealed class HideAndSeekHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
         var item = Helpers.GetAlivePlayers().Count(x => !x.Data.Role.IsImpostor);
         return !player.inVent && player.Data != null && player.Data.Role != null &&
                ((!player.inVent && player.Data.Role.IsImpostor && IsFinalCountdown &&
-                 OptionGroupSingleton<HnsFinalHideOptions>.Instance.FinalHideSeekMap.Value) ||
+                 OptionGroupSingleton<HnsFinalHideOptions>.Instance.FinalHideSeekMap) ||
                 (player.Data.Role.IsImpostor &&
                  item <=
                  (GameData.Instance.PlayerCount - 1) / 3));
@@ -95,8 +96,8 @@ public sealed class HideAndSeekHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
     /// <returns>The match duration in seconds.</returns>
     public static float GetTotalRoundTime()
     {
-        var escapeTime = OptionGroupSingleton<HnsCrewmateOptions>.Instance.HidingTime.Value;
-        var finalCountdownTime = OptionGroupSingleton<HnsFinalHideOptions>.Instance.FinalHideTime.Value;
+        var escapeTime = OptionGroupSingleton<HnsCrewmateOptions>.Instance.HidingTime;
+        var finalCountdownTime = OptionGroupSingleton<HnsFinalHideOptions>.Instance.FinalHideTime;
         return escapeTime + finalCountdownTime;
     }
 
@@ -120,9 +121,9 @@ public sealed class HideAndSeekHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
 
     private void Start()
     {
-        totalHideTime = OptionGroupSingleton<HnsCrewmateOptions>.Instance.HidingTime.Value;
+        totalHideTime = OptionGroupSingleton<HnsCrewmateOptions>.Instance.HidingTime;
         currentHideTime = totalHideTime;
-        totalFinalHideTime = OptionGroupSingleton<HnsFinalHideOptions>.Instance.FinalHideTime.Value;
+        totalFinalHideTime = OptionGroupSingleton<HnsFinalHideOptions>.Instance.FinalHideTime;
         currentFinalHideTime = totalFinalHideTime;
         if (timerBar != null)
         {
@@ -244,7 +245,7 @@ public sealed class HideAndSeekHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
             {
                 playerControl.ClearTasks();
                 PlayerTask.GetOrCreateTask<ImportantTextTask>(playerControl).Text =
-                    DestroyableSingleton<TranslationController>.Instance.GetString(StringNames.HideActionButton);
+                    TranslationController.Instance.GetString(StringNames.HideActionButton);
             }
         }
 
@@ -259,14 +260,14 @@ public sealed class HideAndSeekHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
 
         timerBar.StartFinalHide();
         SoundManager.Instance.PlaySound(finalHideAlertSfx, false);
-        DestroyableSingleton<HudManager>.Instance.SetAlertOverlay(true);
+        HudManager.Instance.SetAlertOverlay(true);
     }
 
     private void AdjustEscapeTimer(float timeDeduction, bool forceDirty)
     {
         var num = currentHideTime;
         currentHideTime -= timeDeduction;
-        currentHideTime = Mathf.Max(currentHideTime, 0f);
+        currentHideTime = Math.Max(currentHideTime, 0f);
         if (currentHideTime <= 10f && beepCoroutine == null)
         {
             beepCoroutine = StartCoroutine(BeepAlmostEverySecond().WrapToIl2Cpp());
@@ -308,7 +309,7 @@ public sealed class HideAndSeekHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
     private void AdjustFinalEscapeTimer(float timeDeduction)
     {
         currentFinalHideTime -= timeDeduction;
-        currentFinalHideTime = Mathf.Max(currentFinalHideTime, 0f);
+        currentFinalHideTime = Math.Max(currentFinalHideTime, 0f);
         timerBar.UpdateTimer(currentFinalHideTime, totalFinalHideTime);
         if (secondsSinceLastSetDirty > 1f)
         {

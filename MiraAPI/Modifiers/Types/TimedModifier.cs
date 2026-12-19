@@ -42,7 +42,7 @@ public abstract class TimedModifier : BaseModifier
     /// </summary>
     public float TimeRemaining { get; protected set; }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override bool HideOnUi => !TimerActive;
 
     /// <summary>
@@ -103,10 +103,8 @@ public abstract class TimedModifier : BaseModifier
         TimeRemaining = Duration;
         OnTimerComplete();
 
-        if (RemoveOnComplete)
-        {
-            ModifierComponent?.RemoveModifier(this);
-        }
+        if (RemoveOnComplete && ModifierComponent)
+            ModifierComponent!.RemoveModifier(this);
     }
 
     /// <summary>

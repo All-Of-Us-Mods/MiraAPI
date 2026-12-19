@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -15,16 +15,14 @@ using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Patches.Freeplay;
 
 [HarmonyPatch(typeof(TaskAdderGame))]
 public static class TaskAdderPatches
 {
-    private static readonly Dictionary<string, TaskFolder> Folders = [];
+    private static readonly Dictionary<string, TaskFolder> Folders = new(StringComparer.Ordinal);
     private static Scroller _scroller = null!;
 
     public static string CrewmateName => TranslationController.Instance.GetString(StringNames.Crewmate);
@@ -34,7 +32,6 @@ public static class TaskAdderPatches
 
     [HarmonyPostfix]
     [HarmonyPatch(nameof(TaskAdderGame.Begin))]
-    [SuppressMessage("StyleCop.CSharp.LayoutRules", "SA1515:Single-line comment should be preceded by blank line", Justification = "Don't know, but seems important enough to keep.")]
     public static void AddRolesFolder(TaskAdderGame __instance)
     {
         GameObject inner = new("Inner");
@@ -133,11 +130,11 @@ public static class TaskAdderPatches
             }
 
             var crewFolder = folders["Crewmates"] =
-                Object.Instantiate(__instance.RootFolderPrefab, __instance.transform);
+                UObject.Instantiate(__instance.RootFolderPrefab, __instance.transform);
             crewFolder.gameObject.SetActive(false);
             crewFolder.SetFolderColor(TaskFolder.FolderColor.Blue);
             var impFolder = folders["Impostors"] =
-                Object.Instantiate(__instance.RootFolderPrefab, __instance.transform);
+                UObject.Instantiate(__instance.RootFolderPrefab, __instance.transform);
             impFolder.gameObject.SetActive(false);
             impFolder.SetFolderColor(TaskFolder.FolderColor.Red);
             crewFolder.FolderName = CrewmateName;
@@ -189,7 +186,7 @@ public static class TaskAdderPatches
 
             if (!folders.TryGetValue(systemType, out var taskFolder3))
             {
-                taskFolder3 = folders[systemType] = Object.Instantiate(__instance.RootFolderPrefab, __instance.transform);
+                taskFolder3 = folders[systemType] = UObject.Instantiate(__instance.RootFolderPrefab, __instance.transform);
                 taskFolder3.SetFolderColor(TaskFolder.FolderColor.Tan);
                 taskFolder3.gameObject.SetActive(false);
                 taskFolder3.FolderName = systemTypes == SystemTypes.UpperEngine
@@ -207,7 +204,7 @@ public static class TaskAdderPatches
 
     private static TaskFolder CreateFolder(this TaskAdderGame instance, string name, TaskFolder parent, int idx = -1, Color? color = null)
     {
-        var folder = Object.Instantiate(instance.RootFolderPrefab, instance.transform);
+        var folder = UObject.Instantiate(instance.RootFolderPrefab, instance.transform);
         folder.gameObject.SetActive(false);
         folder.FolderName = name;
         folder.SetCustomColor(color ?? new Color(0.937f, 0.811f, 0.592f));
@@ -237,7 +234,7 @@ public static class TaskAdderPatches
         item.transform.SetParent(instance.TaskParent);
         item.transform.localPosition = new Vector3(xCursor, yCursor, 0f);
         item.transform.localScale = Vector3.one;
-        maxHeight = Mathf.Max(maxHeight, item.Text.bounds.size.y + 1.3f);
+        maxHeight = Math.Max(maxHeight, item.Text.bounds.size.y + 1.3f);
         xCursor += instance.fileWidth;
         if (xCursor > instance.lineWidth)
         {
@@ -273,7 +270,8 @@ public static class TaskAdderPatches
         __instance.PathText.text = stringBuilder.ToString();
         __instance.PathText.fontSizeMin = 3;
         __instance.PathText.fontSizeMax = 3;
-        __instance.transform.FindChild("TitleText_TMP")?.gameObject.DestroyImmediate();
+        var title = __instance.transform.Find("TitleText_TMP");
+        if (title) title.gameObject.DestroyImmediate();
 
         __instance.ActiveItems.ToArray().Do(x => x.gameObject.DeepDestroy(false));
         __instance.ActiveItems.Clear();
@@ -283,12 +281,12 @@ public static class TaskAdderPatches
         var num3 = 0f;
         foreach (var t in taskFolder.SubFolders)
         {
-            var taskFolder2 = Object.Instantiate(t, __instance.TaskParent);
+            var taskFolder2 = UObject.Instantiate(t, __instance.TaskParent);
             taskFolder2.gameObject.SetActive(true);
             taskFolder2.Parent = __instance;
             taskFolder2.transform.localPosition = new Vector3(num, num2, 0f);
             taskFolder2.transform.localScale = Vector3.one;
-            num3 = Mathf.Max(num3, taskFolder2.Text.bounds.size.y + 1.1f);
+            num3 = Math.Max(num3, taskFolder2.Text.bounds.size.y + 1.1f);
             num += __instance.folderWidth;
             if (num > __instance.lineWidth)
             {
@@ -310,7 +308,7 @@ public static class TaskAdderPatches
             .ToArray();
         foreach (var task in list)
         {
-            var taskAddButton = Object.Instantiate(__instance.TaskPrefab);
+            var taskAddButton = UObject.Instantiate(__instance.TaskPrefab);
             taskAddButton.MyTask = task;
             switch (task.TaskType)
             {
@@ -347,7 +345,7 @@ public static class TaskAdderPatches
             .ToArray();
         foreach (var role in roleChildren)
         {
-            var roleAddButton = Object.Instantiate(__instance.RoleButton);
+            var roleAddButton = UObject.Instantiate(__instance.RoleButton);
             roleAddButton.SafePositionWorld = __instance.SafePositionWorld;
             roleAddButton.Text.text = role.GetRoleName();
             roleAddButton.Role = role;
@@ -401,7 +399,7 @@ public static class TaskAdderPatches
                         continue;
                     }
 
-                    var roleAddButton = Object.Instantiate(__instance.RoleButton);
+                    var roleAddButton = UObject.Instantiate(__instance.RoleButton);
                     roleAddButton.MyTask = null;
                     roleAddButton.SafePositionWorld = __instance.SafePositionWorld;
                     roleAddButton.Text.text = roleBehaviour.GetRoleName();
@@ -446,7 +444,7 @@ public static class TaskAdderPatches
                         continue;
                     }
 
-                    var taskAddButton = Object.Instantiate(__instance.RoleButton);
+                    var taskAddButton = UObject.Instantiate(__instance.RoleButton);
                     taskAddButton.name = modifier.TypeId.ToString(NumberFormatInfo.InvariantInfo);
                     taskAddButton.role = null;
                     taskAddButton.MyTask = null;
@@ -468,7 +466,7 @@ public static class TaskAdderPatches
 
                     taskAddButton.Button.OnClick = new Button.ButtonClickedEvent();
                     var m = modifier;
-                    taskAddButton.Button.OnClick.AddListener((UnityAction)(() =>
+                    taskAddButton.Button.OnClick.AddListener((Action)(() =>
                     {
                         var id = m.TypeId;
                         if (PlayerControl.LocalPlayer.HasModifier(id))

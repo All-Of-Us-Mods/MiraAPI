@@ -12,7 +12,6 @@ using MiraAPI.GameModes;
 using MiraAPI.LocalSettings;
 using MiraAPI.Modifiers;
 using MiraAPI.Modifiers.Types;
-using MiraAPI.Patches.Options;
 using MiraAPI.Roles;
 using MiraAPI.Translation;
 using MiraAPI.Utilities;
@@ -24,7 +23,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Patches;
 
@@ -147,7 +145,7 @@ public static class RoleGuidePatches
         }
 
         var targetSize = Helpers.MatchInfoGuideBaseScale *
-                         Mathf.Clamp(scaleFactor, MinGuideScaleFactor, MaxGuideScaleFactor);
+                         Math.Clamp(scaleFactor, MinGuideScaleFactor, MaxGuideScaleFactor);
         instance.transitionOpen.targetSize = targetSize;
         if (instance.MatchInfoParent.activeSelf)
         {
@@ -228,12 +226,19 @@ public static class RoleGuidePatches
 
     private static IEnumerator CoPreload(MatchInfoGuide instance)
     {
-        while (instance && (!HudManager.InstanceExists || !GameManager.Instance))
+        var counter = 0;
+        while (!instance || !HudManager.InstanceExists || !GameManager.Instance)
         {
-            yield return null;
+            counter++;
+            if (counter > 10)
+            {
+                yield break;
+            }
+
+            yield return new WaitForSeconds(1);
         }
 
-        if (!instance || GameManager.Instance.TryCast<NormalGameManager>() == null)
+        if (GameManager.Instance.TryCast<NormalGameManager>() == null)
         {
             yield break;
         }
@@ -295,7 +300,8 @@ public static class RoleGuidePatches
         __instance.glyphR.enabled = enabled;
         if (!_titleText)
         {
-            _titleText = __instance.transitionOpen.transform.FindChild("Text_Title")?.GetComponent<TextMeshPro>()!;
+            var title = __instance.transitionOpen.transform.Find("Text_Title");
+            _titleText = title ? title.GetComponent<TextMeshPro>() : null!;
             if (_titleText)
             {
                 _titleText.transform.localPosition += new Vector3(0.5f, 0);
@@ -473,7 +479,7 @@ public static class RoleGuidePatches
         tabContainerRend.transform.localPosition = Vector3.zero;
         tabContainerRend.gameObject.layer = 5;
 
-        var sortingOrderButton = Object.Instantiate(
+        var sortingOrderButton = UObject.Instantiate(
             HudManager.Instance.SettingsButton,
             searchComponentContainer.transform);
         sortingOrderButton.gameObject.SetActive(true);
@@ -488,7 +494,7 @@ public static class RoleGuidePatches
             out _searchSortingOrderIdle,
             out _searchSortingOrderHover);
 
-        var sortingGroupButton = Object.Instantiate(
+        var sortingGroupButton = UObject.Instantiate(
             sortingOrderButton,
             searchComponentContainer.transform);
         sortingGroupButton.gameObject.SetActive(true);
@@ -503,7 +509,7 @@ public static class RoleGuidePatches
             out _searchSortingGroupIdle,
             out _searchSortingGroupHover);
 
-        var sortingFilterButton = Object.Instantiate(
+        var sortingFilterButton = UObject.Instantiate(
             sortingOrderButton,
             searchComponentContainer.transform);
         sortingFilterButton.gameObject.SetActive(true);
@@ -524,36 +530,36 @@ public static class RoleGuidePatches
         instance.MatchInfoRoleMaskArea.material.SetInt(PlayerMaterial.MaskLayer, 50);
         instance.matchInfoSettingsMaskArea.material.SetInt(PlayerMaterial.MaskLayer, 50);
 
-        var modifiersTab = Object.Instantiate(
+        var modifiersTab = UObject.Instantiate(
             instance.settingsTabs[RolesTabIndex],
             instance.settingsTabs[RolesTabIndex].transform.parent);
         modifiersTab.name = "ModifiersPanel";
-        _modifierNoResultsMessage = Object.Instantiate(
+        _modifierNoResultsMessage = UObject.Instantiate(
             instance.rolesEnabledMessage,
             modifiersTab.transform,
             true);
         _modifierNoResultsMessage.name = "NoResultsFound";
         _modifierNoResultsMessage.SetActive(false);
         SetNoResultsText(_modifierNoResultsMessage);
-        modifiersTab.transform.FindChild("MaskArea")?.transform.localPosition =
-            new Vector3(-0.0184f, 0.15f, -0.1f);
+        var maskArea = modifiersTab.transform.Find("MaskArea");
+        if (maskArea) maskArea.transform.localPosition = new Vector3(-0.0184f, 0.15f, -0.1f);
         modifiersTab.transform.GetAllChildren()
             .First(x => x.name.Contains("BG_Gradient")).transform.localPosition = new Vector3(0, -0.62f, -5);
         _modifiersScroller = modifiersTab.GetComponent<Scroller>();
         instance.settingsTabs.Add(modifiersTab);
         InitializeSettingsPanel(instance);
 
-        var wikiTab = Object.Instantiate(
+        var wikiTab = UObject.Instantiate(
             instance.settingsTabs[RolesTabIndex],
             instance.settingsTabs[RolesTabIndex].transform.parent);
         wikiTab.name = "WikiPanels";
-        var wikiMask = wikiTab.transform.FindChild("MaskArea");
+        var wikiMask = wikiTab.transform.Find("MaskArea");
         wikiMask.transform.localPosition = new Vector3(-0.0184f, 0.425f, -0.1f);
         wikiMask.transform.localScale = new Vector3(1, 1.3f, 1);
         wikiTab.transform.GetAllChildren()
             .First(x => x.name.Contains("BG_Gradient")).transform.localPosition = new Vector3(0, -0.62f, -5);
         _wikiScroller = wikiTab.GetComponent<Scroller>();
-        var wikiScrollHitbox = wikiTab.transform.FindChild("Hitbox");
+        var wikiScrollHitbox = wikiTab.transform.Find("Hitbox");
         _wikiScroller.ScrollbarYBounds.max = 1.2f;
         wikiScrollHitbox.GetComponent<BoxCollider2D>().size = new Vector2(5.75f, 2.4f);
         wikiScrollHitbox.transform.localPosition += new Vector3(0, 0.3f);
@@ -566,7 +572,7 @@ public static class RoleGuidePatches
         _loadingSpinner = LoadingRing.Create(spinnerParent, spinnerPos, 0.6f);
         _loadingSpinner.GetComponent<SpriteRenderer>().color = MiraAssets.AcceptedTeal;
 
-        var searchIconButton = Object.Instantiate(
+        var searchIconButton = UObject.Instantiate(
             sortingOrderButton,
             sortingOrderButton.transform.parent);
         searchIconButton.gameObject.SetActive(true);
@@ -580,7 +586,7 @@ public static class RoleGuidePatches
             out _searchIconIdle,
             out _searchIconHover);
 
-        var searchBox = Object.Instantiate(
+        var searchBox = UObject.Instantiate(
             instance.TabButtons[2].gameObject,
             searchComponentContainer.transform);
         var searchButton = searchBox.GetComponent<MatchInfoGuideTabButton>();
@@ -608,7 +614,7 @@ public static class RoleGuidePatches
         var button = searchBox.AddComponent<PassiveButton>();
         button.OnUp = true;
         var template = HudManager.Instance.Chat.freeChatField.textArea;
-        _searchBoxTmp = Object.Instantiate(template, searchBox.transform);
+        _searchBoxTmp = UObject.Instantiate(template, searchBox.transform);
         _searchBoxTmp.gameObject.SetActive(true);
         _searchBoxTmp.name = "SearchField";
         _searchBoxTmp.transform.localPosition = Vector3.zero;
@@ -637,7 +643,7 @@ public static class RoleGuidePatches
         var outputText = _searchBoxTmp.outputText;
         var textParent = tmpText.transform.parent;
         outputText.transform.SetParent(textParent, false);
-        outputText.GetComponent<TextTranslatorTMP>()?.Destroy();
+        if (outputText.TryGetComponent<TextTranslatorTMP>(out var tmp)) tmp.Destroy();
         CopyTextLayout(tmpText, outputText);
         outputText.color = new Color(0.75f, 0.75f, 0.75f);
         outputText.text = string.Empty;
@@ -646,7 +652,7 @@ public static class RoleGuidePatches
         if (placeholderText)
         {
             placeholderText.transform.SetParent(textParent, false);
-            placeholderText.GetComponent<TextTranslatorTMP>()?.Destroy();
+            if (placeholderText.TryGetComponent<TextTranslatorTMP>(out var tmp2)) tmp2.Destroy();
             CopyTextLayout(tmpText, placeholderText);
             placeholderText.color = new Color(0.55f, 0.55f, 0.55f);
             placeholderText.text = MiraLocaleManager.Get("MiraApi.Wiki.SearchPlaceholder");
@@ -665,31 +671,30 @@ public static class RoleGuidePatches
 
         tmpText.gameObject.Destroy();
 
-        button.OnClick.AddListener((UnityAction)(() => { _searchBoxTmp.GiveFocus(); }));
+        button.OnClick.AddListener((Action)(() => _searchBoxTmp.GiveFocus()));
         button.OnMouseOver = new UnityEvent();
         button.OnMouseOut = new UnityEvent();
         _rolesScroller = instance.settingsTabs[RolesTabIndex].GetComponent<Scroller>();
-        _searchBoxTmp.OnChange.AddListener(
-            (UnityAction)(() =>
+        _searchBoxTmp.OnChange.AddListener((Action)(() =>
+        {
+            if (GetSearchText() != string.Empty)
             {
-                if (GetSearchText() != string.Empty)
-                {
-                    _searchIconIdle.sprite = MiraAssets.SearchClearIdleSprite;
-                    _searchIconHover.sprite = MiraAssets.SearchClearHoverSprite;
-                }
-                else
-                {
-                    _searchIconIdle.sprite = MiraAssets.SearchIconIdleSprite;
-                    _searchIconHover.sprite = MiraAssets.SearchIconHoverSprite;
-                }
+                _searchIconIdle.sprite = MiraAssets.SearchClearIdleSprite;
+                _searchIconHover.sprite = MiraAssets.SearchClearHoverSprite;
+            }
+            else
+            {
+                _searchIconIdle.sprite = MiraAssets.SearchIconIdleSprite;
+                _searchIconHover.sprite = MiraAssets.SearchIconHoverSprite;
+            }
 
-                if (_suppressSearchRefresh)
-                {
-                    return;
-                }
+            if (_suppressSearchRefresh)
+            {
+                return;
+            }
 
-                QueueSearchRefresh();
-            }));
+            QueueSearchRefresh();
+        }));
         searchBox.transform.localPosition = new Vector3(-1.438f, 0.756f, -0.2f);
 
         var playerButton = instance.TabButtons[0];
@@ -715,7 +720,7 @@ public static class RoleGuidePatches
         rolesButton.OnClick = new Button.ButtonClickedEvent();
         rolesButton.OnClick.AddListener((Action)(() => OpenRolesTab()));
 
-        var modifiersButton = Object.Instantiate(
+        var modifiersButton = UObject.Instantiate(
             instance.TabButtons[2],
             instance.TabButtons[2].transform.parent);
         SetupTabButton(
@@ -728,7 +733,7 @@ public static class RoleGuidePatches
         modifiersButton.OnClick.AddListener((Action)(() => OpenModifiersTab()));
         instance.TabButtons.Add(modifiersButton);
 
-        var orderSortingTmp = Object.Instantiate(
+        var orderSortingTmp = UObject.Instantiate(
             _titleText,
             sortingOrderButton.transform);
         orderSortingTmp.text = MiraLocaleManager.Get("MiraApi.Wiki.OrderLabel");
@@ -737,13 +742,13 @@ public static class RoleGuidePatches
         orderSortingTmp.horizontalAlignment = HorizontalAlignmentOptions.Center;
         orderSortingTmp.transform.localPosition = new Vector3(-0.65f, 0.4f, 0);
 
-        groupSortingTmp = Object.Instantiate(
+        groupSortingTmp = UObject.Instantiate(
             orderSortingTmp,
             sortingGroupButton.transform);
         groupSortingTmp.text = MiraLocaleManager.Get("MiraApi.Wiki.GroupingLabel");
         groupSortingTmp.transform.localPosition = new Vector3(-0.65f, 0.4f, 0);
 
-        filterSortingTmp = Object.Instantiate(
+        filterSortingTmp = UObject.Instantiate(
             orderSortingTmp,
             sortingFilterButton.transform);
         filterSortingTmp.text = MiraLocaleManager.Get("MiraApi.Wiki.FilterLabel");
@@ -866,7 +871,7 @@ public static class RoleGuidePatches
 
     private static void OpenTab(int tabIndex, float delay = 0f)
     {
-        _wikiScroller?.gameObject.SetActive(false);
+        if (_wikiScroller) _wikiScroller.gameObject.SetActive(false);
         _activeGuideTabIndex = tabIndex;
         MatchInfoGuide.Instance.SetActiveTab(tabIndex);
         if (tabIndex == RolesTabIndex)
@@ -884,7 +889,7 @@ public static class RoleGuidePatches
 
     private static bool RemoveUntrackedRolePanels()
     {
-        if (_rolesScroller?.Inner == null)
+        if (!_rolesScroller || _rolesScroller.Inner == null)
         {
             return false;
         }
@@ -907,7 +912,7 @@ public static class RoleGuidePatches
         {
             var panelNames = string.Join(", ", UntrackedRolePanelDiagnostics.Take(10));
             var additionalCount = UntrackedRolePanelDiagnostics.Count - 10;
-            Logger<MiraApiPlugin>.Warning(
+            Warning(
                 $"Removed or blocked {UntrackedRolePanelDiagnostics.Count} untracked Match Info role panel(s) in " +
                 $"{CustomGameModeManager.ActiveMode?.GetType().Name ?? "vanilla"} mode: {panelNames}" +
                 (additionalCount > 0 ? $", and {additionalCount} more" : string.Empty));
@@ -946,7 +951,7 @@ public static class RoleGuidePatches
             return;
         }
 
-        text.GetComponent<TextTranslatorTMP>()?.Destroy();
+        if (text.TryGetComponent<TextTranslatorTMP>(out var tmp)) tmp.Destroy();
         text.text = MiraLocaleManager.Get("MiraApi.Wiki.NoResultsFound", "No Results Found");
     }
 
@@ -1011,7 +1016,7 @@ public static class RoleGuidePatches
 
     private static float GetGridScrollBounds(int count)
     {
-        return Mathf.Clamp(Mathf.Ceil(count / 2f) * 1.3f - 1.5f, 0f, 999f);
+        return Math.Clamp(MathF.Ceiling(count / 2f) * 1.3f - 1.5f, 0f, 999f);
     }
 
     private static void StartPopulate(float delay = 0f)
@@ -1098,13 +1103,13 @@ public static class RoleGuidePatches
             return;
         }
 
-        var parent = entry.Modifier != null ? _modifiersScroller?.Inner : _rolesScroller?.Inner;
+        var parent = entry.Modifier != null ? (_modifiersScroller ? _modifiersScroller.Inner : null) : (_rolesScroller ? _rolesScroller.Inner : null);
         if (parent == null)
         {
             return;
         }
 
-        var panel = Object.Instantiate(_guide.MatchInfoRolePanelPrefab, parent);
+        var panel = UObject.Instantiate(_guide.MatchInfoRolePanelPrefab, parent);
         if (entry.Modifier != null)
         {
             panel.SetModifierPanel(entry.Modifier, entry.Amount, entry.Chance);
@@ -1584,10 +1589,9 @@ public static class RoleGuidePatches
         passiveButton.enabled = true;
         passiveButton.ClickSound = HudManager.Instance.MapButton.ClickSound;
         passiveButton.OnMouseOver = new UnityEvent();
-        passiveButton.OnMouseOver.AddListener(
-            (UnityAction)(() => panel.roleIcon.color = new Color32(255, 255, 255, 150)));
+        passiveButton.OnMouseOver.AddListener((Action)(() => panel.roleIcon.color = new Color32(255, 255, 255, 150)));
         passiveButton.OnMouseOut = new UnityEvent();
-        passiveButton.OnMouseOut.AddListener((UnityAction)(() => { panel.roleIcon.color = Color.white; }));
+        passiveButton.OnMouseOut.AddListener((Action)(() => panel.roleIcon.color = Color.white));
 
         passiveButton.OnClick = new Button.ButtonClickedEvent();
         passiveButton.OnClick.AddListener(onClick);
@@ -1669,8 +1673,8 @@ public static class RoleGuidePatches
             _titleIcon.SetSizeLimit(0.55f);
         }
 
-        _wikiScroller?.gameObject.SetActive(false);
-        searchComponentContainer?.SetActive(true);
+        if (_wikiScroller) _wikiScroller.gameObject.SetActive(false);
+        if (searchComponentContainer) searchComponentContainer.SetActive(true);
         if (tabIndex == SettingsTabIndex)
         {
             EnterSettingsTab();
@@ -1740,7 +1744,7 @@ public static class RoleGuidePatches
     private static bool TryPrepareWikiPage(MatchInfoGuide instance)
     {
         instance.settingsTabs[RolesTabIndex].SetActive(false);
-        _modifiersScroller?.gameObject.SetActive(false);
+        if (_modifiersScroller) _modifiersScroller.gameObject.SetActive(false);
         LeaveSettingsTab();
         if (_currentWikiPage)
         {
@@ -2021,15 +2025,16 @@ public static class RoleGuidePatches
     private static void InitializeSettingsPanel(MatchInfoGuide instance)
     {
         var rolesTab = instance.settingsTabs[RolesTabIndex];
-        var settingsTab = Object.Instantiate(rolesTab, rolesTab.transform.parent);
+        var settingsTab = UObject.Instantiate(rolesTab, rolesTab.transform.parent);
         settingsTab.name = "SettingsOptionsPanel";
-        settingsTab.transform.FindChild("MaskArea")?.transform.localPosition = new Vector3(-0.0184f, 0.15f, -0.1f);
+        var maskArea = settingsTab.transform.Find("MaskArea");
+        if (maskArea) maskArea.transform.localPosition = new Vector3(-0.0184f, 0.15f, -0.1f);
         settingsTab.transform.GetAllChildren()
             .First(x => x.name.Contains("BG_Gradient")).transform.localPosition = new Vector3(0, -0.62f, -5);
         _settingsScroller = settingsTab.GetComponent<Scroller>();
         settingsTab.SetActive(false);
 
-        _settingsNoResults = Object.Instantiate(
+        _settingsNoResults = UObject.Instantiate(
             instance.rolesEnabledMessage,
             settingsTab.transform,
             true);
@@ -2073,6 +2078,42 @@ public static class RoleGuidePatches
         RefreshSettingsTab(true);
     }
 
+    private static List<KeyValuePair<string, string>> GetActiveGameSettingsRows(Func<bool, string> formatBool)
+    {
+        var menu = GameSettingMenu.Instance ? GameSettingMenu.Instance.GameSettingsTab : null;
+        if (!menu || menu!.Children == null)
+        {
+            return [];
+        }
+
+        var rows = new List<KeyValuePair<string, string>>();
+        foreach (var option in menu.Children)
+        {
+            if (!option || !option.gameObject.activeInHierarchy ||
+                option == menu.MapPicker ||
+                option == GameModeOption.OptionBehaviour ||
+                !option.Data)
+            {
+                continue;
+            }
+
+            var title = TranslationController.Instance.GetString(option.Data.Title);
+
+            var value = option switch
+            {
+                ToggleOption toggle => formatBool(toggle.GetBool()),
+                NumberOption number => number.ValueText.text,
+                StringOption str => str.ValueText.text,
+                PlayerOption player => player.ValueText.text,
+                _ => option.Data.GetValueString(option.GetFloat()),
+            };
+
+            rows.Add(new KeyValuePair<string, string>(title, value));
+        }
+
+        return rows;
+    }
+
     /// <summary>
     /// Updates the Settings tab with the current option values.
     /// </summary>
@@ -2086,7 +2127,7 @@ public static class RoleGuidePatches
 
         var vanillaTab = guide.settingsTabs[SettingsTabIndex];
         vanillaTab.SetActive(false);
-        var vanillaEntries = GameOptionsMenuPatch.GetActiveGameSettingsRows(guide.GetBoolString);
+        var vanillaEntries = GetActiveGameSettingsRows(guide.GetBoolString);
         if (vanillaEntries.Count == 0)
         {
             vanillaEntries = BuildVanillaSettingsEntries(guide);
@@ -2184,7 +2225,7 @@ public static class RoleGuidePatches
             .Select(entry => new AdvancedSettingsRow(entry.Title, entry.Value, showGroup ? entry.Group : null))
             .ToList();
         ShowSettingsRows(rows, scrollToTop, columns, groupsAsColumns);
-        _settingsNoResults?.SetActive(_settingsSearching && entries.Count == 0);
+        if (_settingsNoResults) _settingsNoResults!.SetActive(_settingsSearching && entries.Count == 0);
     }
 
     private static void ShowSettingsRows(IReadOnlyList<KeyValuePair<string, string>> rows, bool scrollToTop)
@@ -2205,7 +2246,7 @@ public static class RoleGuidePatches
         if (_settingsScroller == null || !guide || !guide.MatchInfoRolePanelPrefab)
         {
             // Use the vanilla settings tab if the custom panel is unavailable.
-            guide?.settingsTabs[SettingsTabIndex].SetActive(true);
+            guide.settingsTabs[SettingsTabIndex].SetActive(true);
             return;
         }
 
@@ -2222,7 +2263,7 @@ public static class RoleGuidePatches
             rows,
             columns,
             groupsAsColumns);
-        _settingsNoResults?.SetActive(false);
+        if (_settingsNoResults) _settingsNoResults!.SetActive(false);
         if (scrollToTop)
         {
             _settingsScroller.ScrollToTop();
@@ -2249,7 +2290,7 @@ public static class RoleGuidePatches
         }
 
         var counter = $"({_settingsPage + 1}/{_settingsPages.Count + 1})";
-        var pageTitle = _settingsPages[_settingsPage - 1].Title;
+        var pageTitle = _settingsPages[_settingsPage - 1].Title.Translate();
         var titleAlreadyDescribesSettings = pageTitle.EndsWith("settings", StringComparison.OrdinalIgnoreCase) ||
                                             pageTitle.EndsWith("options", StringComparison.OrdinalIgnoreCase);
         return titleAlreadyDescribesSettings

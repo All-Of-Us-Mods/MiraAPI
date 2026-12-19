@@ -46,7 +46,9 @@ internal static class MeetingHudPatches
 
         var judgeRole = PlayerControl.LocalPlayer.Data.Role.TryCast<JudgeRole>();
         var flag = judgeRole && PlayerControl.LocalPlayer.PlayerId != __instance.PlayerId;
-        __instance.JudgeOverruleButton?.gameObject.SetActive(flag);
+
+        if (__instance.JudgeOverruleButton)
+            __instance.JudgeOverruleButton.gameObject.SetActive(flag);
 
         if (__instance.VoteComplete || !__instance.Parent.Select((byte)__instance.PlayerId))
             return false;

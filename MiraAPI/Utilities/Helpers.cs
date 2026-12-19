@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
@@ -15,11 +16,11 @@ using MiraAPI.Modifiers;
 using MiraAPI.Roles;
 using MiraAPI.Translation;
 using MiraAPI.Utilities.Assets;
+using Reactor.Utilities.Extensions;
 using Rewired;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 
 namespace MiraAPI.Utilities;
@@ -35,7 +36,7 @@ public static class Helpers
         "Major Code Smell",
         "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
         Justification = "Dynamic singleton initialization requires reflection to bypass the private field access modifier because the type is only known at runtime.")]
-    private const BindingFlags StaticInstanceFlags = BindingFlags.Static | BindingFlags.NonPublic;
+    private const BindingFlags StaticInstanceFlags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
     internal const float MatchInfoGuideBaseScale = 1.3f;
     private static NumberOption? _advancedSettingsRowPrefab;
@@ -140,7 +141,7 @@ public static class Helpers
 
     internal static GameObject CreateKeybindIcon(GameObject button, KeyboardKeyCode keyCode, Vector3 localPos)
     {
-        var keybindIcon = Object.Instantiate(HudManager.Instance.AbilityButton.usesRemainingSprite.gameObject, button.transform);
+        var keybindIcon = UObject.Instantiate(HudManager.Instance.AbilityButton.usesRemainingSprite.gameObject, button.transform);
         keybindIcon.GetComponent<SpriteRenderer>().sprite = MiraAssets.KeybindButton.LoadAsset();
         keybindIcon.GetComponentInChildren<TextMeshPro>().text = keyCode.ToString();
         keybindIcon.name = "KeybindIcon";
@@ -264,8 +265,8 @@ public static class Helpers
     /// <returns>The created <see cref="ArrowBehaviour"/>.</returns>
     public static ArrowBehaviour CreateArrow(Transform parent, Color color)
     {
-        var prefab = Object.FindObjectOfType<ArrowBehaviour>(true);
-        var arrow = Object.Instantiate(prefab, parent);
+        var prefab = UObject.FindObjectOfType<ArrowBehaviour>(true);
+        var arrow = UObject.Instantiate(prefab, parent);
         arrow.image = arrow.GetComponent<SpriteRenderer>();
         arrow.image.color = color;
         arrow.gameObject.layer = 5;
@@ -284,7 +285,7 @@ public static class Helpers
         where T : MonoBehaviour
     {
         T? closest = null;
-        var closestDistanceSqr = Mathf.Infinity;
+        var closestDistanceSqr = float.PositiveInfinity;
 
         foreach (var obj in objectList)
         {
@@ -327,9 +328,9 @@ public static class Helpers
     public static LobbyNotificationMessage CreateAndShowNotification(string text, Color color, Vector3 localPos, AudioClip? clip = null, Sprite? spr = null)
     {
         var popper = HudManager.Instance.Notifier;
-        var newMessage = Object.Instantiate(popper.notificationMessageOrigin, popper.transform);
+        var newMessage = UObject.Instantiate(popper.notificationMessageOrigin, popper.transform);
         newMessage.transform.localPosition = localPos;
-        newMessage.SetUp(text, spr ?? null, color, new Action(() => popper.OnMessageDestroy(newMessage)));
+        newMessage.SetUp(text, spr ? spr : null, color, (Action)(() => popper.OnMessageDestroy(newMessage)));
         popper.lastMessageKey = -1;
         popper.ShiftMessages();
         popper.AddMessageToQueue(newMessage);
@@ -562,7 +563,7 @@ public static class Helpers
     /// <returns>A <see cref="DeadBody"/> or <see langword="null"/> if it's not found.</returns>
     public static DeadBody? GetBodyById(byte id)
     {
-        return Object.FindObjectsOfType<DeadBody>().FirstOrDefault(body => body.ParentId == id);
+        return UObject.FindObjectsOfType<DeadBody>().FirstOrDefault(body => body.ParentId == id);
     }
 
     /// <summary>
@@ -574,11 +575,12 @@ public static class Helpers
     {
         return suffix switch
         {
-            MiraNumberSuffixes.None => string.Empty,
-            MiraNumberSuffixes.Multiplier => "x",
-            MiraNumberSuffixes.Seconds => "s",
             MiraNumberSuffixes.Percent => "%",
-            MiraNumberSuffixes.Distance => MiraApiPlugin.DistanceSuffix.Value,
+            MiraNumberSuffixes.Degrees => "°",
+            MiraNumberSuffixes.Multiplier => "x",
+            MiraNumberSuffixes.Distance => MiraLocaleManager.GetParsed("MiraApi.AbbreviatedDistance", string.Empty, string.Empty),
+            MiraNumberSuffixes.Seconds => TranslationController.Instance.GetString(StringNames.AbbreviatedSecond, string.Empty),
+            MiraNumberSuffixes.Minutes => TranslationController.Instance.GetString(StringNames.AbbreviatedMinute, string.Empty),
             _ => string.Empty,
         };
     }
@@ -614,14 +616,7 @@ public static class Helpers
     public static string FormatValue(float value, MiraNumberSuffixes suffix = MiraNumberSuffixes.None, string formatString = "0.0")
     {
         var part = value.ToString(formatString, NumberFormatInfo.InvariantInfo);
-        return suffix switch
-        {
-            MiraNumberSuffixes.None => part,
-            MiraNumberSuffixes.Percent => part + "%",
-            MiraNumberSuffixes.Multiplier => part + "x",
-            MiraNumberSuffixes.Distance => part + MiraApiPlugin.DistanceSuffix.Value,
-            _ => TranslationController.Instance.GetString(StringNames.GameSecondsAbbrev, part),
-        };
+        return part + GetSuffix(suffix);
     }
 
     /// <summary>
@@ -729,7 +724,7 @@ public static class Helpers
         titleTmp.text = title;
         titleIcon.sprite = icon;
         titleIcon.SetSizeLimit(0.55f);
-        descriptionTmp = Object.Instantiate(guide.MatchInfoRolePanelPrefab.roleCount, obj.transform);
+        descriptionTmp = UObject.Instantiate(guide.MatchInfoRolePanelPrefab.roleCount, obj.transform);
         descriptionTmp.fontSizeMin = descriptionTmp.fontSizeMax = descriptionTmp.fontSize = 2f;
         var sourceTmp = HudManager.Instance.TaskPanel.taskText;
         descriptionTmp.font = sourceTmp.font;
@@ -783,7 +778,7 @@ public static class Helpers
         var maxTextSize = 0f;
         if (abilities.Count != 0)
         {
-            var grid = Object.Instantiate(parent.Inner, obj.transform);
+            var grid = UObject.Instantiate(parent.Inner, obj.transform);
             var layoutGroup = grid.GetComponent<GridLayoutGroup>();
             layoutGroup.startAxis = GridLayoutGroup.Axis.Vertical;
             layoutGroup.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
@@ -792,7 +787,7 @@ public static class Helpers
             foreach (var ability in abilities)
             {
                 num++;
-                var panel = Object.Instantiate(guide.MatchInfoRolePanelPrefab, grid);
+                var panel = UObject.Instantiate(guide.MatchInfoRolePanelPrefab, grid);
                 SetupAbilityPanel(panel, ability, variableTextSizing);
                 if (variableTextSizing)
                 {
@@ -813,8 +808,8 @@ public static class Helpers
         obj.transform.localPosition = new Vector3(0f, 0.5f, 0f);
         var scrollHeight = variableTextSizing
             ? desc.textBounds.size.y - 2.5f + maxTextSize + 0.475f
-            : desc.textBounds.size.y - 2.5f + Mathf.Ceil(num / 2f) * 1.45f;
-        parent.SetYBoundsMax(Mathf.Clamp(scrollHeight, 0f, 999f));
+            : desc.textBounds.size.y - 2.5f + MathF.Ceiling(num / 2f) * 1.45f;
+        parent.SetYBoundsMax(Math.Clamp(scrollHeight, 0f, 999f));
         return obj;
     }
 
@@ -861,12 +856,12 @@ public static class Helpers
             return;
         }
 
-        var cachedPrefab = Object.Instantiate(rowPrefab!.gameObject, null, false);
+        var cachedPrefab = UObject.Instantiate(rowPrefab!.gameObject, null, false);
         cachedPrefab.name = "MiraAPIAdvancedSettingsRowPrefab";
         cachedPrefab.transform.localPosition = Vector3.zero;
         cachedPrefab.transform.localRotation = Quaternion.identity;
         cachedPrefab.SetActive(false);
-        Object.DontDestroyOnLoad(cachedPrefab);
+        cachedPrefab.DontDestroyOnLoad();
         _advancedSettingsRowPrefab = cachedPrefab.GetComponent<NumberOption>();
     }
 
@@ -896,7 +891,7 @@ public static class Helpers
         const float groupHeaderContentGap = 0.05f;
         const int contentSortingOrder = 151;
 
-        columns = Mathf.Clamp(columns, 1, 6);
+        columns = Math.Clamp(columns, 1, 6);
         var inner = parent.Inner;
         var layout = inner.GetComponent<GridLayoutGroup>();
         if (layout)
@@ -904,11 +899,11 @@ public static class Helpers
             layout.enabled = false;
         }
 
-        var columnGap = layout ? Mathf.Clamp(layout.spacing.x, 0.1f, 0.6f) : 0.3f;
+        var columnGap = layout ? Math.Clamp(layout.spacing.x, 0.1f, 0.6f) : 0.3f;
         const int baseColumnCount = 2;
-        var baseColumnWidth = layout ? Mathf.Clamp(layout.cellSize.x, 2f, 3.2f) : 2.7f;
+        var baseColumnWidth = layout ? Math.Clamp(layout.cellSize.x, 2f, 3.2f) : 2.7f;
         var availableWidth = baseColumnWidth * baseColumnCount + columnGap * (baseColumnCount - 1);
-        var columnWidth = Mathf.Clamp(
+        var columnWidth = Math.Clamp(
             (availableWidth - (columns - 1) * columnGap) / columns,
             1f,
             3.2f);
@@ -972,14 +967,14 @@ public static class Helpers
         var groupRows = new Dictionary<AbstractOptionGroup, int>();
         if (groupsAsColumns)
         {
-            var bandCount = Mathf.CeilToInt(groupedSettings.Count / (float)columns);
+            var bandCount = MathUtilities.CeilToInt(groupedSettings.Count / (float)columns);
             var bandHeights = new float[bandCount];
             for (var i = 0; i < groupedSettings.Count; i++)
             {
                 var group = groupedSettings[i].Key;
                 var band = i / columns;
                 groupColumns[group] = i % columns;
-                bandHeights[band] = Mathf.Max(
+                bandHeights[band] = Math.Max(
                     bandHeights[band],
                     rowPitch * (groupedSettings[i].Count() + 1) + groupHeaderContentGap + 0.25f);
             }
@@ -987,7 +982,7 @@ public static class Helpers
             var bandOffset = 0f;
             for (var band = 0; band < bandCount; band++)
             {
-                for (var i = band * columns; i < Mathf.Min((band + 1) * columns, groupedSettings.Count); i++)
+                for (var i = band * columns; i < Math.Min((band + 1) * columns, groupedSettings.Count); i++)
                 {
                     groupTopOffsets[groupedSettings[i].Key] = bandOffset;
                     groupRows[groupedSettings[i].Key] = 0;
@@ -1049,7 +1044,7 @@ public static class Helpers
                     var headerWidth = groupsAsColumns
                         ? columnWidth / groupHeaderScale
                         : (columns * columnWidth + (columns - 1) * columnGap) / groupHeaderScale;
-                    var header = Object.Instantiate(headerSource!, page.transform, false);
+                    var header = UObject.Instantiate(headerSource!, page.transform, false);
                     header.transform.localScale = Vector3.one * groupHeaderScale;
                     if (groupsAsColumns)
                     {
@@ -1073,13 +1068,11 @@ public static class Helpers
                     header.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
                     if (header.Title)
                     {
-                        var titleTranslator = header.Title.GetComponent<TextTranslatorTMP>();
-                        if (titleTranslator)
+                        if (header.Title.TryGetComponent<TextTranslatorTMP>(out var titleTranslator))
                         {
-                            Object.Destroy(titleTranslator);
+                            titleTranslator.TargetText = MiraLocaleManager.GetOrCreateLocaleString(group.GroupName);
                         }
 
-                        header.Title.text = group.GroupName.Translate();
                         header.Title.color = Color.white;
                         header.Title.horizontalAlignment = HorizontalAlignmentOptions.Left;
                         var titleTransform = header.Title.rectTransform;
@@ -1140,7 +1133,7 @@ public static class Helpers
                 ? contentTop - groupTopOffsets[rowGroup] -
                   (rowPitch * (groupRows[rowGroup] + 1)) - groupHeaderContentGap - (rowHeight / 2f)
                 : contentTop - (rowHeight / 2f) - (rowIndex * rowPitch) - groupSpacing;
-            var row = Object.Instantiate(rowPrefab, page.transform);
+            var row = UObject.Instantiate(rowPrefab, page.transform);
             row.enabled = false;
             row.PlusBtn.gameObject.SetActive(false);
             row.MinusBtn.gameObject.SetActive(false);
@@ -1168,7 +1161,7 @@ public static class Helpers
                 if (text.TryGetComponent<TextTranslatorTMP>(out var translator))
                 {
                     translator.enabled = false;
-                    Object.Destroy(translator);
+                    UObject.Destroy(translator);
                 }
 
                 text.fontMaterial.SetFloat(ShaderID.StencilComp, 3f);
@@ -1217,13 +1210,14 @@ public static class Helpers
         {
             if (renderer.enabled && renderer.gameObject.activeInHierarchy)
             {
-                contentBottom = Mathf.Min(
+                contentBottom = Math.Min(
                     contentBottom,
                     inner.InverseTransformPoint(renderer.bounds.min).y);
             }
         }
 
-        var maskArea = parent.transform.FindChild("MaskArea")?.GetComponent<SpriteRenderer>();
+        var maskTransform = parent.transform.Find("MaskArea");
+        var maskArea = maskTransform ? maskTransform.GetComponent<SpriteRenderer>() : null;
         var maskBottom = maskArea
             ? inner.InverseTransformPoint(maskArea!.bounds.min).y
             : -0.75f;
@@ -1233,7 +1227,7 @@ public static class Helpers
         var scrollRange = contentOverflow > 0.05f
             ? contentOverflow + 0.05f
             : 0f;
-        parent.SetYBoundsMax(Mathf.Clamp(scrollRange, 0f, 999f));
+        parent.SetYBoundsMax(Math.Clamp(scrollRange, 0f, 999f));
         return page;
     }
 
@@ -1268,5 +1262,119 @@ public static class Helpers
         openGeneric.MakeGenericType(typeParam)
             .GetField("_instance", StaticInstanceFlags)! // Suppression message refers to this
             .SetValue(null, value);
+    }
+
+    /// <summary>
+    /// Converts a signed integer value to an enum value.
+    /// </summary>
+    /// <typeparam name="T">The type of the enum.</typeparam>
+    /// <param name="value">The value to convert.</param>
+    /// <returns>The converted enum value.</returns>
+    public static T ToEnum<T>(int value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 4 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<int, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned integer value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(uint value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 4 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<uint, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed short value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(short value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 2 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<short, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned short value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(ushort value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 2 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<ushort, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned byte value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(byte value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 1 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<byte, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed byte value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(sbyte value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 1 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<sbyte, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts an unsigned long value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(ulong value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 8 && !EnumDetails<T>.IsSigned
+            ? Unsafe.As<ulong, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    /// <summary>
+    /// Converts a signed long value to an enum value.
+    /// </summary>
+    /// <inheritdoc cref="ToEnum{T}(int)"/>
+    public static T ToEnum<T>(long value)
+        where T : struct, Enum
+    {
+        return Unsafe.SizeOf<T>() == 8 && EnumDetails<T>.IsSigned
+            ? Unsafe.As<long, T>(ref value)
+            : (T)Enum.ToObject(typeof(T), value);
+    }
+
+    internal static class EnumDetails<T>
+        where T : struct, Enum
+    {
+        [SuppressMessage("Major Code Smell", "S2743:Static fields should not be used in generic types", Justification = "Internal code.")]
+        public static readonly bool IsSigned;
+
+        static EnumDetails()
+        {
+            var underlyingType = Enum.GetUnderlyingType(typeof(T));
+            IsSigned = underlyingType == typeof(sbyte) ||
+                       underlyingType == typeof(short) ||
+                       underlyingType == typeof(int) ||
+                       underlyingType == typeof(long);
+        }
     }
 }

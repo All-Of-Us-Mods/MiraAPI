@@ -5,8 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using BepInEx;
-using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
+using HarmonyLib;
 using MiraAPI.Colors;
 using MiraAPI.Events;
 using MiraAPI.GameEnd;
@@ -37,19 +37,18 @@ public sealed class MiraPluginManager
     {
     }
 
-    internal const BindingFlags DeclaredInstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-    internal const BindingFlags DeclaredStaticMembers = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+    internal const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+    internal const BindingFlags DeclaredInstanceMembers = BindingFlags.Instance | Declared;
+    internal const BindingFlags DeclaredStaticMembers = BindingFlags.Static | Declared;
 
-    private readonly Dictionary<string, MiraPluginInfo> _registeredPlugins = [];
+    private readonly Dictionary<string, MiraPluginInfo> _registeredPlugins = new(StringComparer.Ordinal);
 
     internal MiraPluginInfo[] RegisteredPlugins { get; private set; } = [];
     internal MiraPluginInfo[] RegisteredPluginsWithOptions { get; private set; } = [];
     internal MiraPluginInfo[] PluginsWithOptionsOrGameModes { get; private set; } = [];
-
     internal Dictionary<MiraPluginInfo, List<Type>> QueuedRoleRegistrations { get; } = [];
+
     internal static MiraPluginManager Instance { get; } = new();
-    internal static ConfigFile MiraApiConfig { get; private set; } = null!;
-    internal static MiraPluginInfo MiraApiPluginInfo { get; private set; } = null!;
 
     private static readonly (string LogContext, TypeRegistrationHandler Handler)[] RegistrationHandlers =
     [
@@ -94,27 +93,15 @@ public sealed class MiraPluginManager
 
         if (IL2CPPChainloader.Instance.Plugins.TryGetValue(MiraApiPlugin.Id, out var newPlugin))
         {
-            var registrationTimer = Stopwatch.StartNew();
-            var info = RegisterPlugin(typeof(MiraPluginManager).Assembly, apiPlugin, newPlugin, miraApiPlugin);
-
-            MiraApiConfig = info.PluginConfig;
-            MiraApiPluginInfo = info;
-
-            registrationTimer.Stop();
-            Info($"Registered Mira API as mod in {registrationTimer.ElapsedMilliseconds}ms.");
+            RegisterPlugin(typeof(MiraPluginManager).Assembly, apiPlugin, newPlugin, miraApiPlugin);
         }
 
         IL2CPPChainloader.Instance.PluginLoad += (pluginInfo, assembly, plugin) =>
         {
-            if (plugin is not IMiraPlugin miraPlugin || pluginInfo.Metadata.GUID == MiraApiPlugin.Id)
+            if (plugin is IMiraPlugin miraPlugin && pluginInfo.Metadata.GUID != MiraApiPlugin.Id)
             {
-                return;
+                RegisterPlugin(assembly, miraPlugin, pluginInfo, plugin);
             }
-
-            var registrationTimer = Stopwatch.StartNew();
-            RegisterPlugin(assembly, miraPlugin, pluginInfo, plugin);
-            registrationTimer.Stop();
-            Info($"Registered mod {pluginInfo.Metadata.Name} with Mira API in {registrationTimer.ElapsedMilliseconds}ms.");
         };
 
         IL2CPPChainloader.Instance.Finished += () =>
@@ -141,8 +128,9 @@ public sealed class MiraPluginManager
         PluginsWithOptionsOrGameModes = [.. RegisteredPlugins.Where(m => m.MiraPlugin.DisplayOnOptionsMenu || m.GameModes.Count > 0)];
     }
 
-    private MiraPluginInfo RegisterPlugin(Assembly assembly, IMiraPlugin plugin, PluginInfo pluginInfo, BasePlugin basePlugin)
+    private void RegisterPlugin(Assembly assembly, IMiraPlugin plugin, PluginInfo pluginInfo, BasePlugin basePlugin)
     {
+        var registrationTimer = Stopwatch.StartNew();
         var info = new MiraPluginInfo(plugin, pluginInfo, assembly);
         var roles = new List<Type>();
 
@@ -164,7 +152,9 @@ public sealed class MiraPluginManager
         PresetManager.CreateDefaultPreset(info);
         PresetManager.LoadPresets(info);
 
-        return info;
+        registrationTimer.Stop();
+
+        Info($"Registered mod {pluginInfo.Metadata.Name} in {registrationTimer.ElapsedMilliseconds}ms.");
     }
 
     private static void ProcessAssemblyTypes(Assembly assembly, MiraPluginInfo info, BasePlugin basePlugin, IMiraPlugin plugin, List<Type> roles)
@@ -176,9 +166,9 @@ public sealed class MiraPluginManager
 
         var context = new RegistrationContext(info, plugin, basePlugin, roles);
 
-        foreach (var type in assembly.GetTypes())
+        foreach (var type in AccessTools.GetTypesFromAssembly(assembly))
         {
-            if (type.IsDefined<MiraIgnoreAttribute>())
+            if (type.IsDefined<MiraIgnoreAttribute>() || type.IsDefined<HarmonyAttribute>())
                 continue;
 
             foreach (var (logContext, handler) in RegistrationHandlers)

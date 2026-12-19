@@ -12,7 +12,7 @@ namespace MiraAPI.Utilities.Assets;
 /// <param name="bundle">The <see cref="AssetBundle"/> that contains the asset.</param>
 /// <typeparam name="T">The type of the asset to be loaded.</typeparam>
 public class LoadableBundleAsset<T>(string name, AssetBundle bundle) : LoadableAsset<T>
-    where T : UnityEngine.Object
+    where T : UObject
 {
     /// <summary>
     /// Loads the asset from the <see cref="AssetBundle"/>.
@@ -30,5 +30,17 @@ public class LoadableBundleAsset<T>(string name, AssetBundle bundle) : LoadableA
         LoadedAsset = bundle.LoadAsset<T>(name);
 
         return LoadedAsset == null ? throw new InvalidOperationException($"INVALID ASSET: {name}") : LoadedAsset;
+    }
+
+    /// <inheritdoc />
+    public override bool UnloadAsset()
+    {
+        if (LoadedAsset == null)
+        {
+            return false;
+        }
+
+        LoadedAsset = null;
+        return true;
     }
 }

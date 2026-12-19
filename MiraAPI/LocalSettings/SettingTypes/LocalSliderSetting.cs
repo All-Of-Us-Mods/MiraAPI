@@ -5,8 +5,6 @@ using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.LocalSettings.SettingTypes;
 
@@ -60,13 +58,13 @@ public class LocalSliderSetting(
 
     private SlideBar _slider;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override GameObject CreateOption(ToggleButtonBehaviour toggle, SlideBar slider, Transform parent, ref float offset, ref int order, bool last)
     {
-        var newSlider = Object.Instantiate(slider, parent).GetComponent<SlideBar>();
+        var newSlider = UObject.Instantiate(slider, parent).GetComponent<SlideBar>();
         _slider = newSlider;
         var rollover = newSlider.GetComponent<ButtonRolloverHandler>();
-        newSlider.Title = newSlider.transform.FindChild("Text_TMP").GetComponent<TextMeshPro>(); // Why the hell slider has a title property that is not even assigned???
+        newSlider.Title = newSlider.transform.Find("Text_TMP").GetComponent<TextMeshPro>(); // Why the hell slider has a title property that is not even assigned???
         newSlider.Title.GetComponent<TextTranslatorTMP>().Destroy();
         newSlider.gameObject.SetActive(true);
         newSlider.Bar.color = Tab!.TabAppearance.SliderColor;
@@ -78,18 +76,18 @@ public class LocalSliderSetting(
         newSlider.transform.localPosition = new Vector3(-2.12f, 1.85f - offset, -7);
         newSlider.name = Name;
         newSlider.Range = new FloatRange(-1.5f, 1.5f);
-        newSlider.SetValue(Mathf.InverseLerp(SliderRange.min, SliderRange.max, GetValue()));
+        newSlider.SetValue(MathUtilities.InverseLerp(SliderRange.min, SliderRange.max, GetValue()));
         rollover.OutColor = Tab.TabAppearance.SliderColor;
         rollover.OverColor = Tab.TabAppearance.SliderHoverColor;
         newSlider.Title.transform.localPosition = new Vector3(0.5f, 0, -1f);
         newSlider.Title.horizontalAlignment = DisplayValue ? HorizontalAlignmentOptions.Left : HorizontalAlignmentOptions.Center;
         newSlider.Title.text = GetValueText();
 
-        newSlider.OnValueChange.AddListener((UnityAction)(() =>
+        newSlider.OnValueChange.AddListener((Action)(() =>
         {
             SetValue(RoundValue
-                ? Mathf.Round(Mathf.Lerp(SliderRange.min, SliderRange.max, newSlider.Value))
-                : Mathf.Lerp(SliderRange.min, SliderRange.max, newSlider.Value));
+                ? MathF.Round(MathUtilities.Lerp(SliderRange.min, SliderRange.max, newSlider.Value))
+                : MathUtilities.Lerp(SliderRange.min, SliderRange.max, newSlider.Value));
 
             newSlider.Title.text = GetValueText();
         }));

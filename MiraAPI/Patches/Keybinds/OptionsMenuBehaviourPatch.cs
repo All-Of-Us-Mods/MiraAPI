@@ -18,7 +18,7 @@ public static class OptionsMenuBehaviourPatch
     private static void OpenPostfix(OptionsMenuBehaviour __instance)
     {
         _remapRollover = __instance.GetComponentsInChildren<ButtonRolloverHandler>(true).FirstOrDefault(x => x.name == "Remap Controls");
-        _remapBackground = _remapRollover?.transform.FindChild("Background")?.GetComponent<SpriteRenderer>();
+        if (_remapRollover != null) _remapBackground = _remapRollover.transform.Find("Background").GetComponent<SpriteRenderer>();
         if (_remapBackground != null) _remapBackground.color = Conflicts ? Color.red : Color.white;
     }
 

@@ -23,6 +23,10 @@ namespace MiraAPI.GameOptions;
 /// </summary>
 public static class ModdedOptionsManager
 {
+    private const BindingFlags OptionBindings = MiraPluginManager.DeclaredInstanceMembers | BindingFlags.Static;
+
+    private static readonly Dictionary<(Type Holder, string Property), IBaseModdedOptionList> PropertyToOptionListMap = [];
+    private static readonly Dictionary<(Type Holder, string Property), IModdedOption> PropertyToOptionMap = [];
     private static readonly Dictionary<RuntimeMethodHandle, PropertyOptionAttribute> GetterLookup = [];
     private static readonly Dictionary<RuntimeMethodHandle, PropertyOptionAttribute> SetterLookup = [];
     private static readonly HashSet<PropertyInfo> OptionAttributes = [];
@@ -73,7 +77,7 @@ public static class ModdedOptionsManager
 
     internal static bool RegisterGroup(Type type, in MiraPluginManager.RegistrationContext context)
     {
-        if (!type.IsAssignableTo(typeof(AbstractOptionGroup)))
+        if (type.IsAbstract || !type.IsAssignableTo(typeof(AbstractOptionGroup)))
         {
             return false;
         }
@@ -109,7 +113,7 @@ public static class ModdedOptionsManager
 
         Helpers.SetInstance(typeof(OptionGroupSingleton<>), type, group);
 
-        foreach (var property in type.GetProperties(MiraPluginManager.DeclaredInstanceMembers))
+        foreach (var property in type.GetProperties(OptionBindings))
         {
             var propType = property.PropertyType;
 
@@ -146,9 +150,8 @@ public static class ModdedOptionsManager
         if (!pluginInfo.DebugMode)
             return true;
 
-        foreach (var field in type.GetFields(MiraPluginManager.DeclaredInstanceMembers)
-            .Where(f => !f.IsAutoPropertyBackingField()
-                && (f.FieldType.IsAssignableTo(typeof(IModdedOption)) || f.FieldType.IsAssignableTo(typeof(IBaseModdedOptionList)))))
+        foreach (var field in type.GetFields(OptionBindings)
+            .Where(f => !f.IsAutoPropertyBackingField() && (f.FieldType.IsAssignableTo(OptionType) || f.FieldType.IsAssignableTo(OptionListType))))
         {
             Error($"{field.Name} is a field, not a property. Use properties for options.");
         }
@@ -208,7 +211,7 @@ public static class ModdedOptionsManager
             return;
         }
 
-        var option = attribute.CreateOption(property.GetValue(group), property, group);
+        var option = attribute.CreateOption(property.GetValue(property.GetGetMethod(true)?.IsStatic == true ? null : group), property, group);
 
         if (option == null)
         {
@@ -218,8 +221,8 @@ public static class ModdedOptionsManager
 
         PatchProperty(property, propType, attribute);
 
-        attribute.HolderOption = option;
         attribute.ValueType = propType;
+        attribute.HolderOption = option;
 
         foreach (var attr in attributes)
         {
@@ -257,6 +260,8 @@ public static class ModdedOptionsManager
         {
             RegisterOption(type, optionList.ElementAt(i), group, configName(i), pluginInfo);
         }
+
+        PropertyToOptionListMap.Add((type, property.Name), optionList);
     }
 
     private static void RegisterAttributeOptionList(
@@ -305,11 +310,9 @@ public static class ModdedOptionsManager
 
         var valueType = propType.GetGenericArguments()[0];
 
-        attribute.HolderOptionList = optionList;
         attribute.Value = list;
         attribute.ValueType = valueType;
-
-        ((IModdedArrayBinding)propertyVal).Bind(attribute);
+        attribute.HolderOptionList = optionList;
 
         Func<int, Delegate?>? visibilityFactory = null, getterFactory = null, setterFactory = null, changedFactory = null;
 
@@ -350,6 +353,10 @@ public static class ModdedOptionsManager
 
             RegisterOption(type, option, group, property.Name + (i + 1), pluginInfo);
         }
+
+        ((IModdedArrayBinding)propertyVal).Bind(attribute);
+
+        PropertyToOptionListMap.Add((type, property.Name), optionList);
     }
 
     private static void RegisterOption(
@@ -364,8 +371,10 @@ public static class ModdedOptionsManager
         option.ParentMod = pluginInfo.MiraPlugin;
 
         pluginInfo.InternalOptions.Add(option);
-        ModdedOptions.Add(option.Id, option);
         group.Options.Add(option);
+
+        ModdedOptions.Add(option.Id, option);
+        PropertyToOptionMap.Add((type, propertyName), option);
     }
 
     internal static void SyncAllOptions(int targetId = -1)
@@ -397,8 +406,16 @@ public static class ModdedOptionsManager
                 continue;
             }
 
-            option.ShowNotification = showNotifs;
-            option.HandleNetData(netData.Data);
+            try
+            {
+                option.ShowNotification = showNotifs;
+                option.HandleNetData(netData.Data);
+            }
+            catch (Exception e)
+            {
+                option.ShowNotification = true;
+                Error(e);
+            }
         }
 
         foreach (var plugin in MiraPluginManager.Instance.RegisteredPlugins)
@@ -414,13 +431,68 @@ public static class ModdedOptionsManager
     }
 
     /// <summary>
+    /// Gets a <see cref="StringNames"/> value associated to the option of the provided property name that is found in <typeparamref name="T"/>.<br/>
+    /// Use only for attribute options. Explicitly defined options should be used as they are.
+    /// </summary>
+    /// <typeparam name="T">The container option type.</typeparam>
+    /// <param name="propertyName">The name of the property that defines the option.</param>
+    /// <returns>The option's string name, or StringNames.None if not found.</returns>
+    public static StringNames GetStringName<T>(string propertyName)
+        where T : AbstractOptionGroup
+    {
+        return GetOption<T, IModdedOption>(propertyName)?.StringName ?? StringNames.None;
+    }
+
+    /// <summary>
+    /// Gets a <see cref="IModdedOption"/> associated to the provided property name that is found in <typeparamref name="TGroup"/>.<br/>
+    /// Use only for attribute options. Explicitly defined options should be used as they are.
+    /// </summary>
+    /// <typeparam name="TGroup">The container option type.</typeparam>
+    /// <typeparam name="TOption">The option type.</typeparam>
+    /// <param name="propertyName">The name of the property that defines the option.</param>
+    /// <returns>The option, if found.</returns>
+    public static TOption? GetOption<TGroup, TOption>(string propertyName)
+        where TGroup : AbstractOptionGroup
+        where TOption : IModdedOption
+    {
+        var type = typeof(TGroup);
+
+        if (PropertyToOptionMap.TryGetValue((type, propertyName), out var option))
+            return (TOption)option;
+
+        Error($"Could not find an option with property name {propertyName} in {type.Name}");
+        return default;
+    }
+
+    /// <summary>
+    /// Gets a <see cref="IBaseModdedOptionList"/> associated to the provided property name that is found in <typeparamref name="TGroup"/>.<br/>
+    /// Use only for attribute lists. Explicitly defined lists should be used as they are.
+    /// </summary>
+    /// <typeparam name="TGroup">The container option type.</typeparam>
+    /// <typeparam name="TList">The option list type.</typeparam>
+    /// <param name="propertyName">The name of the property that defines the option list.</param>
+    /// <returns>The option list, if found.</returns>
+    public static TList? GetOptionList<TGroup, TList>(string propertyName)
+        where TGroup : AbstractOptionGroup
+        where TList : IBaseModdedOptionList
+    {
+        var type = typeof(TGroup);
+
+        if (PropertyToOptionListMap.TryGetValue((type, propertyName), out var optionList))
+            return (TList)optionList;
+
+        Error($"Could not find an option list with property name {propertyName} in {type.Name}");
+        return default;
+    }
+
+    /// <summary>
     /// Patches the setter of a property to update the value of the option.
     /// </summary>
     /// <param name="__originalMethod">The original setter method.</param>
     /// <param name="value">The new object value.</param>
     [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention.")]
     [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Read above.")]
-    [Obsolete("Use PropertySetterPatch<T> instead. This will be removed in a future version.")]
+    [Obsolete("Use PropertySetterPatch<T> instead. This will be removed in a future version.", true)]
     public static void PropertySetterPatch(MethodBase __originalMethod, object value)
     {
         if (!SetterLookup.TryGetValue(__originalMethod.MethodHandle, out var attribute))
@@ -460,9 +532,9 @@ public static class ModdedOptionsManager
     /// <param name="__originalMethod">The original getter method.</param>
     /// <param name="__result">The result of the property getter.</param>
     /// <returns><see langword="false"/> so the original getter gets skipped.</returns>
-    [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention")]
+    [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention.")]
     [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Read above.")]
-    [Obsolete("Use PropertyGetterPatch<T> instead. This will be removed in a future version.")]
+    [Obsolete("Use PropertyGetterPatch<T> instead. This will be removed in a future version.", true)]
     public static bool PropertyGetterPatch(MethodBase __originalMethod, ref object __result)
     {
         if (!GetterLookup.TryGetValue(__originalMethod.MethodHandle, out var attribute))
@@ -479,7 +551,7 @@ public static class ModdedOptionsManager
     /// <param name="__originalMethod">The original getter method.</param>
     /// <param name="__result">The result of the property getter.</param>
     /// <returns><see langword="false"/> so the original getter gets skipped.</returns>
-    [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention")]
+    [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention.")]
     [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Read above.")]
     public static bool PropertyGetterPatch<T>(MethodBase __originalMethod, ref T __result)
     {

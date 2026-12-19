@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml;
 using AmongUs.Data;
+using BepInEx;
 using MiraAPI.Utilities;
 using Reactor.Localization.Utilities;
 using UnityEngine;
@@ -16,7 +18,9 @@ namespace MiraAPI.Translation;
 /// </summary>
 public static class MiraLocaleManager
 {
+    private const string StringNamesPrefix = "StringNames";
     private const string LangDirectory = "mira_languages";
+    private const string VanillaPrefix = "@vanilla:";
     private const string RefPrefix = "@ref:";
     private const int MaxDepth = 10;
 
@@ -35,8 +39,10 @@ public static class MiraLocaleManager
     /// <summary>
     /// Gets a dictionary mapping registered string keys to their corresponding <see cref="StringNames"/> enum values.
     /// </summary>
-    public static readonly Dictionary<string, StringNames> RegisteredStringNames = [];
+    public static readonly Dictionary<string, StringNames> RegisteredStringNames = new(StringComparer.Ordinal);
     internal static readonly Dictionary<StringNames, string> StringNamesLookup = [];
+
+    private static readonly Dictionary<string, StringNames> VanillaKeyMap = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Gets a dictionary mapping <see cref="MiraLanguage"/> values to their standard language codes.
@@ -73,7 +79,7 @@ public static class MiraLocaleManager
         { MiraLanguage.Hebrew, "heb" },
     };
     private static readonly Dictionary<string, MiraLanguage> ReverseLangLookup =
-        LangList.ToDictionary(x => x.Value, x => x.Key);
+        LangList.ToDictionary(x => x.Value, x => x.Key, StringComparer.Ordinal);
 
     /// <summary>
     /// Gets a dictionary mapping <see cref="MiraLanguage"/> values to their standard language codes.
@@ -101,7 +107,7 @@ public static class MiraLocaleManager
     }
 
     /// <inheritdoc cref="Register(string, string, Assembly)"/>
-    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.")]
+    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.", true)]
     public static void Register(string modGuid)
     {
         LoadInternalStrings(Assembly.GetCallingAssembly(), modGuid);
@@ -114,7 +120,7 @@ public static class MiraLocaleManager
     }
 
     /// <inheritdoc cref="Register(string, string, Assembly)"/>
-    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.")]
+    [Obsolete("Pass typeof(YourPlugin).Assembly directly to Register for better performance. This will be removed in a future version.", true)]
     public static void Register(string modGuid, string internalName)
     {
         LoadInternalStrings(Assembly.GetCallingAssembly(), internalName, modGuid);
@@ -147,6 +153,9 @@ public static class MiraLocaleManager
     /// <returns>A <see cref="string"/> based on the key provided.</returns>
     public static string Get(MiraLanguage language, string key, string fallback = "")
     {
+        if (VanillaKeyMap.TryGetValue(key, out var stringName) && TranslationController.InstanceExists)
+            return TranslationController.Instance.GetString(stringName);
+
         var text = Locale.GetValueOrDefault(language)?.GetValueOrDefault(key);
 
         if (language != MiraLanguage.English)
@@ -173,14 +182,7 @@ public static class MiraLocaleManager
         return GetParsed(CurrentLanguage, key, parseList, string.IsNullOrEmpty(fallback) ? key : fallback);
     }
 
-    /// <summary>
-    /// Translates a key into the current language.
-    /// </summary>
-    /// <param name="language">The specific language to prioritize.</param>
-    /// <param name="key">The string id to find.</param>
-    /// <param name="parseList">List of keys to change into other text.</param>
-    /// <param name="fallback">Fallback string to use if no translation is found.</param>
-    /// <returns>A <see cref="string"/> based on the key provided.</returns>
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
     public static string GetParsed(
         MiraLanguage language,
         string key,
@@ -219,6 +221,49 @@ public static class MiraLocaleManager
         }
 
         return text;
+    }
+
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        MiraLanguage language,
+        string key,
+        string fallback,
+        params object[] parseList)
+    {
+        var text = Get(language, key, fallback);
+
+        if (parseList == null || parseList.Length == 0)
+        {
+            return text;
+        }
+
+        return string.Format(CultureInfo.InvariantCulture, text, parseList);
+    }
+
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        MiraLanguage language,
+        string key,
+        params object[] parseList)
+    {
+        return GetParsed(language, key, string.Empty, parseList);
+    }
+
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        string key,
+        string fallback,
+        params object[] parseList)
+    {
+        return GetParsed(CurrentLanguage, key, fallback, parseList);
+    }
+
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        string key,
+        params object[] parseList)
+    {
+        return GetParsed(CurrentLanguage, key, string.Empty, parseList);
     }
 
     /// <summary>
@@ -256,6 +301,11 @@ public static class MiraLocaleManager
             return stringName;
         }
 
+        if (VanillaKeyMap.TryGetValue(name, out stringName))
+        {
+            return stringName;
+        }
+
         var newString = CustomStringName.CreateAndRegister(name);
         RegisteredStringNames.Add(name, newString);
         StringNamesLookup.Add(newString, name);
@@ -263,13 +313,22 @@ public static class MiraLocaleManager
     }
 
     /// <summary>
+    /// Attempts to get a <see cref="StringNames"/> value associated with the provided translation id.
+    /// </summary>
+    /// <param name="name">The id to fetch the name for.</param>
+    /// <param name="stringName">If the method returns true, contains the fetched string names value.</param>
+    /// <returns>true if the translation id had an associated string name; otherwise false.</returns>
+    public static bool TryGetStringName(string name, out StringNames stringName)
+        => RegisteredStringNames.TryGetValue(name, out stringName) || VanillaKeyMap.TryGetValue(name, out stringName);
+
+    /// <summary>
     /// Loads external locale XML files by checking predefined directories, including the plugin path, BepInEx root, game root, and registered mod directories.
     /// </summary>
     public static void LoadExternalLocale()
     {
-        CheckExternalDirectory("mira.api", BepInEx.Paths.PluginPath);
-        CheckExternalDirectory("mira.api", BepInEx.Paths.BepInExRootPath);
-        CheckExternalDirectory("mira.api", BepInEx.Paths.GameRootPath);
+        CheckExternalDirectory("mira.api", Paths.PluginPath);
+        CheckExternalDirectory("mira.api", Paths.BepInExRootPath);
+        CheckExternalDirectory("mira.api", Paths.GameRootPath);
         foreach (var mod in RegisteredModIds)
         {
             CheckExternalDirectory(mod, GetModLangDir(mod));
@@ -296,7 +355,7 @@ public static class MiraLocaleManager
 
             try
             {
-                Locale.TryAdd(lang, []);
+                Locale.TryAdd(lang, new(StringComparer.Ordinal));
                 using var fileStream = File.OpenRead(filePath);
                 ParseXmlFile(fileStream, lang, false);
             }
@@ -332,7 +391,7 @@ public static class MiraLocaleManager
 
             try
             {
-                Locale.TryAdd(lang, []);
+                Locale.TryAdd(lang, new(StringComparer.Ordinal));
                 ParseXmlFile(resourceStream, lang, true);
                 atLeastOneLoaded = true;
             }
@@ -378,7 +437,7 @@ public static class MiraLocaleManager
         var dict = Locale[language];
         var total = 0;
 
-        var pendingRefs = new Dictionary<string, string>();
+        var pendingRefs = new Dictionary<string, string>(StringComparer.Ordinal);
 
         try
         {
@@ -399,6 +458,23 @@ public static class MiraLocaleManager
                 if (value.StartsWith(RefPrefix, StringComparison.Ordinal))
                 {
                     pendingRefs[name] = value[RefPrefix.Length..];
+                }
+                else if (value.StartsWith(VanillaPrefix, StringComparison.Ordinal))
+                {
+                    var enumString = value[VanillaPrefix.Length..];
+
+                    if (enumString.StartsWith(StringNamesPrefix, StringComparison.Ordinal))
+                        enumString = enumString[StringNamesPrefix.Length..];
+
+                    if (Enum.TryParse<StringNames>(enumString, true, out var stringName))
+                    {
+                        VanillaKeyMap[name] = stringName;
+                        total++;
+                    }
+                    else
+                    {
+                        Error($"Failed to parse vanilla StringNames enum: {enumString}");
+                    }
                 }
                 else
                 {

@@ -102,11 +102,11 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void InitializeUi()
     {
         // Disable game settings label
-        Gsm.transform.FindChild("GameSettingsLabel").gameObject.SetActive(false);
+        Gsm.transform.Find("GameSettingsLabel").gameObject.SetActive(false);
 
         // Create mod name text
-        var helpThing = Gsm.transform.FindChild("What Is This?");
-        var tmpText = Instantiate(helpThing.transform.FindChild("InfoText"), helpThing.parent).gameObject;
+        var helpThing = Gsm.transform.Find("What Is This?");
+        var tmpText = Instantiate(helpThing.transform.Find("InfoText"), helpThing.parent).gameObject;
 
         Destroy(tmpText.GetComponent<TextTranslatorTMP>());
         tmpText.name = "SelectedMod";
@@ -122,26 +122,26 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         var nextButton = Instantiate(Gsm.BackButton, Gsm.BackButton.transform.parent).gameObject;
         nextButton.transform.localPosition = new Vector3(-2.2663f, 1.5272f, -25f);
         nextButton.name = "RightArrowButton";
-        nextButton.transform.FindChild("Inactive").GetComponent<SpriteRenderer>().sprite =
+        nextButton.transform.Find("Inactive").GetComponent<SpriteRenderer>().sprite =
             MiraAssets.NextButton.LoadAsset();
-        nextButton.transform.FindChild("Active").GetComponent<SpriteRenderer>().sprite =
+        nextButton.transform.Find("Active").GetComponent<SpriteRenderer>().sprite =
             MiraAssets.NextButtonActive.LoadAsset();
         nextButton.GetComponent<CloseButtonConsoleBehaviour>().DestroyImmediate();
 
         var nextPassiveButton = nextButton.GetComponent<PassiveButton>();
         nextPassiveButton.OnClick = new Button.ButtonClickedEvent();
-        nextPassiveButton.OnClick.AddListener((UnityAction)NextMod);
+        nextPassiveButton.OnClick.AddListener((Action)NextMod);
 
         var previousButton = Instantiate(nextButton, Gsm.BackButton.transform.parent).gameObject;
         previousButton.transform.localPosition = new Vector3(-4.4209f, 1.5272f, -25f);
         previousButton.name = "LeftArrowButton";
         previousButton.GetComponent<CloseButtonConsoleBehaviour>().Destroy();
-        previousButton.transform.FindChild("Active").GetComponent<SpriteRenderer>().flipX =
-            previousButton.transform.FindChild("Inactive").GetComponent<SpriteRenderer>().flipX = true;
+        previousButton.transform.Find("Active").GetComponent<SpriteRenderer>().flipX =
+            previousButton.transform.Find("Inactive").GetComponent<SpriteRenderer>().flipX = true;
 
         var prevPassiveButton = previousButton.GetComponent<PassiveButton>();
         prevPassiveButton.OnClick = new Button.ButtonClickedEvent();
-        prevPassiveButton.OnClick.AddListener((UnityAction)PreviousMod);
+        prevPassiveButton.OnClick.AddListener((Action)PreviousMod);
 
         // Create menu buttons
         _largeButtons[(int)MenuButton.Roles] = Gsm.RoleSettingsButton;
@@ -157,17 +157,9 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         mBtn.buttonText.GetComponent<TextTranslatorTMP>().Destroy();
         mBtn.buttonText.text = "Modifiers".Translate();
         mBtn.OnClick = new Button.ButtonClickedEvent();
-        mBtn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.Modifiers, false);
-            }));
+        mBtn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.Modifiers, false)));
         mBtn.OnMouseOver = new UnityEvent();
-        mBtn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.Modifiers, true);
-            }));
+        mBtn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.Modifiers, true)));
 
         // first custom menu
         var c1Btn = Instantiate(mBtn, mBtn.transform.parent);
@@ -175,34 +167,18 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         c1Btn.name = "CustomOneButton";
         c1Btn.buttonText.GetComponent<TextTranslatorTMP>().Destroy();
         c1Btn.OnClick = new Button.ButtonClickedEvent();
-        c1Btn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomOne, false);
-            }));
+        c1Btn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomOne, false)));
         c1Btn.OnMouseOver = new UnityEvent();
-        c1Btn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomOne, true);
-            }));
+        c1Btn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomOne, true)));
 
         // second custom menu
         var c2Btn = Instantiate(c1Btn, c1Btn.transform.parent);
         _largeButtons[MenuButton.CustomTwo] = c2Btn;
         c2Btn.name = "CustomTwoButton";
         c2Btn.OnClick = new Button.ButtonClickedEvent();
-        c2Btn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomTwo, false);
-            }));
+        c2Btn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomTwo, false)));
         c2Btn.OnMouseOver = new UnityEvent();
-        c2Btn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomTwo, true);
-            }));
+        c2Btn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomTwo, true)));
 
         // small roles button
         var smRolesBtn = Instantiate(
@@ -211,20 +187,15 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         _smallButtons[MenuButton.Roles] = smRolesBtn;
         smRolesBtn.name = "SmallRolesButton";
         smRolesBtn.OnClick = new Button.ButtonClickedEvent();
-        smRolesBtn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.Roles, false);
-            }));
+        smRolesBtn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.Roles, false)));
         smRolesBtn.OnMouseOver = new UnityEvent();
-        smRolesBtn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.Roles, true);
-            }));
+        smRolesBtn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.Roles, true)));
 
         var roleText = smRolesBtn.buttonText;
         roleText.text = "Roles".Translate();
+        roleText.fontSizeMax = 5.45f;
+        roleText.autoSizeTextContainer = true;
+        roleText.rectTransform.sizeDelta = new Vector2(1.6f, 0.63f);
         roleText.GetComponent<TextTranslatorTMP>().Destroy();
         roleText.alignment = TextAlignmentOptions.Center;
         roleText.transform.parent.localPosition = new Vector3(
@@ -251,17 +222,9 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         smModBtn.name = "SmallModifiersButton";
         smModBtn.buttonText.text = "Modifiers".Translate();
         smModBtn.OnClick = new Button.ButtonClickedEvent();
-        smModBtn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.Modifiers, false);
-            }));
+        smModBtn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.Modifiers, false)));
         smModBtn.OnMouseOver = new UnityEvent();
-        smModBtn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.Modifiers, true);
-            }));
+        smModBtn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.Modifiers, true)));
 
         // small c1 button
         var smC1Btn = Instantiate(smModBtn, smModBtn.transform.parent);
@@ -269,17 +232,9 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         smC1Btn.name = "SmallCustomOneButton";
         smC1Btn.buttonText.text = "MiraApi.CustomCategory1".Translate();
         smC1Btn.OnClick = new Button.ButtonClickedEvent();
-        smC1Btn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomOne, false);
-            }));
+        smC1Btn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomOne, false)));
         smC1Btn.OnMouseOver = new UnityEvent();
-        smC1Btn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomOne, true);
-            }));
+        smC1Btn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomOne, true)));
 
         // small c2 button
         var smC2Btn = Instantiate(smModBtn, smModBtn.transform.parent);
@@ -287,17 +242,9 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         smC2Btn.name = "SmallCustomTwoButton";
         smC2Btn.buttonText.text = "MiraApi.CustomCategory2".Translate();
         smC2Btn.OnClick = new Button.ButtonClickedEvent();
-        smC2Btn.OnClick.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomTwo, false);
-            }));
+        smC2Btn.OnClick.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomTwo, false)));
         smC2Btn.OnMouseOver = new UnityEvent();
-        smC2Btn.OnMouseOver.AddListener(
-            (UnityAction)(() =>
-            {
-                Gsm.ChangeTab((int)MenuCategory.CustomTwo, true);
-            }));
+        smC2Btn.OnMouseOver.AddListener((Action)(() => Gsm.ChangeTab((int)MenuCategory.CustomTwo, true)));
     }
 
     private void InitializeContainers()
@@ -424,121 +371,120 @@ public class MenuState(IntPtr cppPtr) : MonoBehaviour(cppPtr)
             Gsm.GameSettingsButton.gameObject.SetActive(true);
             Gsm.RoleSettingsButton.gameObject.SetActive(
                 CustomGameModeManager.ActiveMode != null && CustomGameModeManager.ActiveMode.ShowNormalRoleSettings);
+            return;
+        }
+
+        var hasOptions =
+            CurrentMod.InternalOptionGroups.Exists(g =>
+                g.OptionableType == null && g.ParentMenu == MenuCategory.Game);
+        var customRoles = CurrentMod.InternalRoles.Values.OfType<ICustomRole>();
+        var hasRoles = customRoles.Any(x => x.VisibleInSettings());
+        var hasModifiers = CurrentMod.InternalOptionGroups.Exists(g =>
+            g.OptionableType?.IsAssignableTo(typeof(BaseModifier)) == true
+            || g.ParentMenu == MenuCategory.Modifiers);
+        var hasC1 = CurrentMod.InternalOptionGroups.Exists(g => g.ParentMenu == MenuCategory.CustomOne);
+        var hasC2 = CurrentMod.InternalOptionGroups.Exists(g => g.ParentMenu == MenuCategory.CustomTwo);
+        const float leftPos = -3.65f;
+        const float rightPos = -2.27f;
+
+        var smallRolesModifiers = hasRoles && hasModifiers && (hasC1 || hasC2);
+        var smallC1C2 = hasC1 && hasC2;
+
+        Info("hasOptions: " + hasOptions);
+        Info("hasRoles: " + hasRoles);
+        Info("hasModifiers: " + hasModifiers);
+        Info("hasC1: " + hasC1);
+        Info("hasC2: " + hasC2);
+        Info("smallC1C2: " + smallC1C2);
+        Info("smallRolesModifiers: " + smallRolesModifiers);
+
+        var position = Gsm.GameSettingsButton.transform.localPosition;
+
+        // If this mod has game options, enable the game settings button
+        if (hasOptions)
+        {
+            Gsm.GameSettingsButton.gameObject.SetActive(true);
+            position.y -= 0.637f;
         }
         else
         {
-            var hasOptions =
-                CurrentMod.InternalOptionGroups.Exists(g =>
-                    g.OptionableType == null && g.ParentMenu == MenuCategory.Game);
-            var customRoles = CurrentMod.InternalRoles.Values.OfType<ICustomRole>();
-            var hasRoles = customRoles.Any(x => x.VisibleInSettings.Invoke());
-            var hasModifiers = CurrentMod.InternalOptionGroups.Exists(g =>
-                g.OptionableType?.IsAssignableTo(typeof(BaseModifier)) == true
-                || g.ParentMenu == MenuCategory.Modifiers);
-            var hasC1 = CurrentMod.InternalOptionGroups.Exists(g => g.ParentMenu == MenuCategory.CustomOne);
-            var hasC2 = CurrentMod.InternalOptionGroups.Exists(g => g.ParentMenu == MenuCategory.CustomTwo);
-            const float leftPos = -3.65f;
-            const float rightPos = -2.27f;
+            Gsm.GameSettingsButton.gameObject.SetActive(false);
+        }
 
-            var smallRolesModifiers = hasRoles && hasModifiers && (hasC1 || hasC2);
-            var smallC1C2 = hasC1 && hasC2;
+        // If we should use small roles/modifiers buttons, enable them and position them accordingly
+        if (smallRolesModifiers)
+        {
+            _smallButtons[MenuButton.Roles].gameObject.SetActive(true);
+            _smallButtons[MenuButton.Roles].transform.localPosition = new Vector3(leftPos, position.y, position.z);
+            _smallButtons[MenuButton.Modifiers].gameObject.SetActive(true);
+            _smallButtons[MenuButton.Modifiers].transform.localPosition =
+                new Vector3(rightPos, position.y, position.z);
+            position.y -= 0.637f;
+        }
 
-            Info("hasOptions: " + hasOptions);
-            Info("hasRoles: " + hasRoles);
-            Info("hasModifiers: " + hasModifiers);
-            Info("hasC1: " + hasC1);
-            Info("hasC2: " + hasC2);
-            Info("smallC1C2: " + smallC1C2);
-            Info("smallRolesModifiers: " + smallRolesModifiers);
+        // If we should use large roles button, enable and position, otherwise disable
+        if (hasRoles && !smallRolesModifiers)
+        {
+            _largeButtons[MenuButton.Roles].gameObject.SetActive(true);
+            _largeButtons[MenuButton.Roles].transform.localPosition = position;
+            position.y -= 0.637f;
+        }
+        else
+        {
+            _largeButtons[MenuButton.Roles].gameObject.SetActive(false);
+        }
 
-            var position = Gsm.GameSettingsButton.transform.localPosition;
+        // If we should use large modifiers button, enable and position, otherwise disable
+        if (hasModifiers && !smallRolesModifiers)
+        {
+            _largeButtons[MenuButton.Modifiers].gameObject.SetActive(true);
+            _largeButtons[MenuButton.Modifiers].transform.localPosition = position;
+            position.y -= 0.637f;
+        }
+        else
+        {
+            _largeButtons[MenuButton.Modifiers].gameObject.SetActive(false);
+        }
 
-            // If this mod has game options, enable the game settings button
-            if (hasOptions)
-            {
-                Gsm.GameSettingsButton.gameObject.SetActive(true);
-                position.y -= 0.637f;
-            }
-            else
-            {
-                Gsm.GameSettingsButton.gameObject.SetActive(false);
-            }
+        // if we should use small custom buttons, enable and position accordingly
+        if (smallC1C2)
+        {
+            _smallButtons[MenuButton.CustomOne].gameObject.SetActive(true);
+            _smallButtons[MenuButton.CustomOne].transform.localPosition =
+                new Vector3(leftPos, position.y, position.z);
+            _smallButtons[MenuButton.CustomOne].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameOne.Translate();
 
-            // If we should use small roles/modifiers buttons, enable them and position them accordingly
-            if (smallRolesModifiers)
-            {
-                _smallButtons[MenuButton.Roles].gameObject.SetActive(true);
-                _smallButtons[MenuButton.Roles].transform.localPosition = new Vector3(leftPos, position.y, position.z);
-                _smallButtons[MenuButton.Modifiers].gameObject.SetActive(true);
-                _smallButtons[MenuButton.Modifiers].transform.localPosition =
-                    new Vector3(rightPos, position.y, position.z);
-                position.y -= 0.637f;
-            }
+            _smallButtons[MenuButton.CustomTwo].gameObject.SetActive(true);
+            _smallButtons[MenuButton.CustomTwo].transform.localPosition =
+                new Vector3(rightPos, position.y, position.z);
+            _smallButtons[MenuButton.CustomTwo].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameTwo.Translate();
+            position.y -= 0.637f;
+        }
 
-            // If we should use large roles button, enable and position, otherwise disable
-            if (hasRoles && !smallRolesModifiers)
-            {
-                _largeButtons[MenuButton.Roles].gameObject.SetActive(true);
-                _largeButtons[MenuButton.Roles].transform.localPosition = position;
-                position.y -= 0.637f;
-            }
-            else
-            {
-                _largeButtons[MenuButton.Roles].gameObject.SetActive(false);
-            }
+        // C1 only
+        if (hasC1 && !smallC1C2)
+        {
+            _largeButtons[MenuButton.CustomOne].gameObject.SetActive(true);
+            _largeButtons[MenuButton.CustomOne].transform.localPosition = position;
+            _largeButtons[MenuButton.CustomOne].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameOne.Translate();
+            position.y -= 0.637f;
+        }
+        else
+        {
+            _largeButtons[MenuButton.CustomOne].gameObject.SetActive(false);
+        }
 
-            // If we should use large modifiers button, enable and position, otherwise disable
-            if (hasModifiers && !smallRolesModifiers)
-            {
-                _largeButtons[MenuButton.Modifiers].gameObject.SetActive(true);
-                _largeButtons[MenuButton.Modifiers].transform.localPosition = position;
-                position.y -= 0.637f;
-            }
-            else
-            {
-                _largeButtons[MenuButton.Modifiers].gameObject.SetActive(false);
-            }
-
-            // if we should use small custom buttons, enable and position accordingly
-            if (smallC1C2)
-            {
-                _smallButtons[MenuButton.CustomOne].gameObject.SetActive(true);
-                _smallButtons[MenuButton.CustomOne].transform.localPosition =
-                    new Vector3(leftPos, position.y, position.z);
-                _smallButtons[MenuButton.CustomOne].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameOne.Translate();
-
-                _smallButtons[MenuButton.CustomTwo].gameObject.SetActive(true);
-                _smallButtons[MenuButton.CustomTwo].transform.localPosition =
-                    new Vector3(rightPos, position.y, position.z);
-                _smallButtons[MenuButton.CustomTwo].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameTwo.Translate();
-                position.y -= 0.637f;
-            }
-
-            // C1 only
-            if (hasC1 && !smallC1C2)
-            {
-                _largeButtons[MenuButton.CustomOne].gameObject.SetActive(true);
-                _largeButtons[MenuButton.CustomOne].transform.localPosition = position;
-                _largeButtons[MenuButton.CustomOne].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameOne.Translate();
-                position.y -= 0.637f;
-            }
-            else
-            {
-                _largeButtons[MenuButton.CustomOne].gameObject.SetActive(false);
-            }
-
-            // C2 only
-            if (hasC2 && !smallC1C2)
-            {
-                _largeButtons[MenuButton.CustomTwo].gameObject.SetActive(true);
-                _largeButtons[MenuButton.CustomTwo].transform.localPosition = position;
-                _largeButtons[MenuButton.CustomTwo].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameTwo.Translate();
-                position.y -= 0.637f;
-            }
-            else
-            {
-                _largeButtons[MenuButton.CustomTwo].gameObject.SetActive(false);
-            }
+        // C2 only
+        if (hasC2 && !smallC1C2)
+        {
+            _largeButtons[MenuButton.CustomTwo].gameObject.SetActive(true);
+            _largeButtons[MenuButton.CustomTwo].transform.localPosition = position;
+            _largeButtons[MenuButton.CustomTwo].buttonText.text = CurrentMod.MiraPlugin.CustomOptionMenuNameTwo.Translate();
+            position.y -= 0.637f;
+        }
+        else
+        {
+            _largeButtons[MenuButton.CustomTwo].gameObject.SetActive(false);
         }
     }
 

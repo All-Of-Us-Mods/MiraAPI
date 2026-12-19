@@ -1,9 +1,8 @@
+using System;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.MeetingAbilities;
 
@@ -108,15 +107,15 @@ public abstract class MeetingActionButton
     /// <param name="parent">The parent of the button.</param>
     public virtual void CreateButton(Transform parent)
     {
-        if (Button)
+        if (Button || !AmongUsClient.Instance)
         {
             return;
         }
 
-        Timer = AmongUsClient.Instance?.NetworkMode == NetworkModes.FreePlay ? 0 : InitialCooldown;
+        Timer = AmongUsClient.Instance.NetworkMode == NetworkModes.FreePlay ? 0 : InitialCooldown;
         TimerPaused = false;
 
-        Button = Object.Instantiate(MeetingHud.Instance.MeetingAbilityButton, parent);
+        Button = UObject.Instantiate(MeetingHud.Instance.MeetingAbilityButton, parent);
         Button.name = Name + "Button";
         Button.OverrideText(Name.ToUpperInvariant());
 
@@ -136,7 +135,7 @@ public abstract class MeetingActionButton
 
         var pb = Button.GetComponent<PassiveButton>();
         pb.OnClick = new Button.ButtonClickedEvent();
-        pb.OnClick.AddListener((UnityAction)(() =>
+        pb.OnClick.AddListener((Action)(() =>
         {
             ClickHandler();
         }));
@@ -149,7 +148,7 @@ public abstract class MeetingActionButton
     /// <param name="color">The new <see cref="Color"/>.</param>
     public virtual void SetTextOutline(Color color)
     {
-        Button?.buttonLabelText.SetOutlineColor(color);
+        if (Button) Button!.buttonLabelText.SetOutlineColor(color);
     }
 
     /// <summary>
@@ -170,7 +169,7 @@ public abstract class MeetingActionButton
     /// <param name="name">The new name to override with.</param>
     public virtual void OverrideName(string name)
     {
-        Button?.OverrideText(name);
+        if (Button) Button!.OverrideText(name);
     }
 
     /// <summary>
@@ -179,7 +178,7 @@ public abstract class MeetingActionButton
     /// <param name="time">The time you want to set to.</param>
     public virtual void SetTimer(float time)
     {
-        Timer = Mathf.Clamp(time, -1, float.MaxValue);
+        Timer = Math.Clamp(time, -1, float.MaxValue);
     }
 
     /// <summary>
@@ -215,13 +214,13 @@ public abstract class MeetingActionButton
     /// <param name="amount">The amount you want to set to.</param>
     public virtual void SetUses(int amount)
     {
-        UsesLeft = Mathf.Clamp(amount, 0, int.MaxValue);
-        Button?.SetUsesRemaining(UsesLeft);
+        UsesLeft = Math.Clamp(amount, 0, int.MaxValue);
 
-        if (Button != null)
-        {
-            Button.usesRemainingSprite.color = UsesLeft == 0 ? Color.red : Color.white;
-        }
+        if (Button == null)
+            return;
+
+        Button.SetUsesRemaining(UsesLeft);
+        Button.usesRemainingSprite.color = UsesLeft == 0 ? Color.red : Color.white;
     }
 
     /// <summary>
@@ -301,7 +300,7 @@ public abstract class MeetingActionButton
         if (LimitedUses)
         {
             UsesLeft--;
-            Button?.SetUsesRemaining(UsesLeft);
+            if (Button) Button!.SetUsesRemaining(UsesLeft);
         }
 
         Timer = Cooldown;

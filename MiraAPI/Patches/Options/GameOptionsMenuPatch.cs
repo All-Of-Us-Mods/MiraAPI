@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+// using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
 using MiraAPI.GameModes;
 using MiraAPI.GameOptions;
+// using MiraAPI.GameOptions.Components;
 using MiraAPI.Modifiers;
 using MiraAPI.Presets;
 using MiraAPI.Translation;
@@ -16,7 +18,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Patches.Options;
 
@@ -31,6 +32,23 @@ internal static class GameOptionsMenuPatch
     private static readonly Dictionary<AbstractGameMode, List<CategoryHeaderMasked>> GameModeHeaders = [];
     private static TextMeshPro _gamemodeDescription = null!;
     private static SpriteRenderer _modIcon = null!;
+
+    // [SuppressMessage("Critical Code Smell", "S2223:Non-constant static fields should not be visible", Justification = "Internal code.")]
+    // [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
+    // internal static FlagsOption FlagOptionOrigin = null!;
+
+    // private static void CreateOption(StringOption stringOption)
+    // {
+    //     var baseOption = UObject.Instantiate(stringOption).DontUnload().DontDestroy();
+    //     var optionGO = baseOption.gameObject;
+    //     optionGO.SetActive(false);
+
+    //     baseOption.MinusBtn.gameObject.DestroyImmediate();
+    //     baseOption.DestroyImmediate();
+
+    //     FlagOptionOrigin = optionGO.AddComponent<FlagsOption>();
+    //     FlagOptionOrigin.name = "GameOption_Flag";
+    // }
 
     [HarmonyPrefix]
     [HarmonyPatch(nameof(GameOptionsMenu.Initialize))]
@@ -93,7 +111,7 @@ internal static class GameOptionsMenuPatch
             _gamemodeDescription.transform.localPosition = new Vector3(0.3f, 0, -0.01f);
             _gamemodeDescription.horizontalAlignment = HorizontalAlignmentOptions.Left;
             var texture = icon.LoadAsset().texture;
-            var scale = Mathf.Min(128f / texture.width, 128f / texture.height);
+            var scale = Math.Min(128f / texture.width, 128f / texture.height);
 
             var newSprite = Sprite.Create(
                 texture,
@@ -142,34 +160,36 @@ internal static class GameOptionsMenuPatch
 
         foreach (var pair in GameModeGroups)
         {
-            if (pair.Value.Count != 0)
+            if (pair.Value.Count == 0)
             {
-                if (gameMode == pair.Key)
-                {
-                    foreach (var opt in GameModeHeaders[gameMode])
-                    {
-                        num -= 0.63f;
-                        opt.gameObject.SetActive(true);
-                    }
+                continue;
+            }
 
-                    foreach (var opt in GameModeOptions[gameMode])
-                    {
-                        opt.gameObject.SetActive(true);
-                        instance.Children.Add(opt);
-                        num -= 0.45f;
-                    }
+            if (gameMode == pair.Key)
+            {
+                foreach (var opt in GameModeHeaders[gameMode])
+                {
+                    num -= 0.63f;
+                    opt.gameObject.SetActive(true);
                 }
-                else
-                {
-                    foreach (var opt in GameModeHeaders[pair.Key])
-                    {
-                        opt.gameObject.SetActive(false);
-                    }
 
-                    foreach (var opt in GameModeOptions[pair.Key])
-                    {
-                        opt.gameObject.SetActive(false);
-                    }
+                foreach (var opt in GameModeOptions[gameMode])
+                {
+                    opt.gameObject.SetActive(true);
+                    instance.Children.Add(opt);
+                    num -= 0.45f;
+                }
+            }
+            else
+            {
+                foreach (var opt in GameModeHeaders[pair.Key])
+                {
+                    opt.gameObject.SetActive(false);
+                }
+
+                foreach (var opt in GameModeOptions[pair.Key])
+                {
+                    opt.gameObject.SetActive(false);
                 }
             }
         }
@@ -203,49 +223,6 @@ internal static class GameOptionsMenuPatch
             CustomGameModeManager.ActiveMode.ShowNormalRoleSettings);
     }
 
-    internal static List<KeyValuePair<string, string>> GetActiveGameSettingsRows(Func<bool, string> formatBool)
-    {
-        var menu = GameSettingMenu.Instance ? GameSettingMenu.Instance.GameSettingsTab : null;
-        if (!menu || menu!.Children == null)
-        {
-            return [];
-        }
-
-        var rows = new List<KeyValuePair<string, string>>();
-        foreach (var option in menu.Children)
-        {
-            if (!option || !option.gameObject.activeInHierarchy ||
-                option == menu.MapPicker ||
-                option == GameModeOption.OptionBehaviour ||
-                !option.Data)
-            {
-                continue;
-            }
-
-            var title = option switch
-            {
-                ToggleOption toggle => toggle.TitleText.text,
-                NumberOption number => number.TitleText.text,
-                StringOption str => str.TitleText.text,
-                PlayerOption player => player.TitleText.text,
-                _ => TranslationController.Instance.GetString(option.Data.Title),
-            };
-
-            var value = option switch
-            {
-                ToggleOption toggle => formatBool(toggle.GetBool()),
-                NumberOption number => number.ValueText.text,
-                StringOption str => str.ValueText.text,
-                PlayerOption player => player.ValueText.text,
-                _ => option.Data.GetValueString(option.GetFloat()),
-            };
-
-            rows.Add(new KeyValuePair<string, string>(title, value));
-        }
-
-        return rows;
-    }
-
     private static void CreateSettings(GameOptionsMenu instance, Transform container)
     {
         VanillaHeaders.Clear();
@@ -257,14 +234,14 @@ internal static class GameOptionsMenuPatch
 
         var num = 0.713f;
 
-        var gmCategory = Object.Instantiate(instance.categoryHeaderOrigin, container);
+        var gmCategory = UObject.Instantiate(instance.categoryHeaderOrigin, container);
         gmCategory.SetHeader(GameModeOption.CustomName, 20);
         gmCategory.transform.localScale = Vector3.one * 0.63f;
         gmCategory.transform.localPosition = new Vector3(-0.903f, num, -2f);
 
         num -= 0.63f;
 
-        GameModeOption.OptionBehaviour = Object.Instantiate(instance.stringOptionOrigin, container);
+        GameModeOption.OptionBehaviour = UObject.Instantiate(instance.stringOptionOrigin, container);
         GameModeOption.OptionBehaviour.transform.localPosition = new Vector3(0.952f, num, -2f);
         GameModeOption.OptionBehaviour.SetClickMask(instance.ButtonClickMask);
 
@@ -296,7 +273,7 @@ internal static class GameOptionsMenuPatch
             layer = container.gameObject.layer,
         }.transform;
 
-        var gamemodeBg = Object.Instantiate(GameModeOption.OptionBehaviour.transform.GetChild(0).gameObject, modeInfoHolder);
+        var gamemodeBg = UObject.Instantiate(GameModeOption.OptionBehaviour.transform.GetChild(0).gameObject, modeInfoHolder);
         gamemodeBg.transform.localPosition = Vector3.zero;
         gamemodeBg.transform.localScale = new Vector3(1.35f, 0.85f, 1);
         gamemodeBg.name = "Background";
@@ -315,7 +292,7 @@ internal static class GameOptionsMenuPatch
         _modIcon.sprite = MiraAssets.BlankSprite.LoadAsset();
         _modIcon.material = gamemodeBg.GetComponent<SpriteRenderer>().material;
 
-        var gamemodeTextObj = Object.Instantiate(GameModeOption.OptionBehaviour.transform.GetChild(1).gameObject, modeInfoHolder);
+        var gamemodeTextObj = UObject.Instantiate(GameModeOption.OptionBehaviour.transform.GetChild(1).gameObject, modeInfoHolder);
         gamemodeTextObj.transform.localPosition = new Vector3(0.3f, 0, -0.01f);
         gamemodeTextObj.transform.localScale = new Vector3(2.12f, 2.12f, 1);
         _gamemodeDescription = gamemodeTextObj.GetComponentInChildren<TextMeshPro>();
@@ -327,7 +304,7 @@ internal static class GameOptionsMenuPatch
         additionalVanillaScrollNum = 0f;
         foreach (var rulesCategory in GameManager.Instance.GameSettingsList.AllCategories)
         {
-            var categoryHeaderMasked = Object.Instantiate(instance.categoryHeaderOrigin, container);
+            var categoryHeaderMasked = UObject.Instantiate(instance.categoryHeaderOrigin, container);
             categoryHeaderMasked.SetHeader(rulesCategory.CategoryName, 20);
             categoryHeaderMasked.transform.localScale = Vector3.one * 0.63f;
             categoryHeaderMasked.transform.localPosition = new Vector3(-0.903f, num, -2f);
@@ -338,10 +315,10 @@ internal static class GameOptionsMenuPatch
             {
                 OptionBehaviour? optionBehaviour = baseGameSetting.Type switch
                 {
-                    OptionTypes.Checkbox => Object.Instantiate(instance.checkboxOrigin, container),
-                    OptionTypes.String => Object.Instantiate(instance.stringOptionOrigin, container),
-                    OptionTypes.Float or OptionTypes.Int => Object.Instantiate(instance.numberOptionOrigin, container),
-                    OptionTypes.Player => Object.Instantiate(instance.playerOptionOrigin, container),
+                    OptionTypes.Checkbox => UObject.Instantiate(instance.checkboxOrigin, container),
+                    OptionTypes.String => UObject.Instantiate(instance.stringOptionOrigin, container),
+                    OptionTypes.Float or OptionTypes.Int => UObject.Instantiate(instance.numberOptionOrigin, container),
+                    OptionTypes.Player => UObject.Instantiate(instance.playerOptionOrigin, container),
                     _ => null,
                 };
 
@@ -368,9 +345,11 @@ internal static class GameOptionsMenuPatch
             instance.Children.Add(optionBehaviour);
         }
 
+        Il2CppSystem.Action<OptionBehaviour> changed = (Action<OptionBehaviour>)instance.ValueChanged;
+
         foreach (var optionBehaviour in instance.Children)
         {
-            optionBehaviour.OnValueChanged = new Action<OptionBehaviour>(instance.ValueChanged);
+            optionBehaviour.OnValueChanged = changed;
         }
 
         foreach (var mode in CustomGameModeManager.IdToModeMap.Values)
@@ -460,9 +439,55 @@ internal static class GameOptionsMenuPatch
         __instance.scrollBar.SetYBoundsMax(-num - 1.65f);
     }
 
+    private static void ApplyOptionStyling(OptionBehaviour newOpt, AbstractOptionGroup group, Collider2D buttonClickMask)
+    {
+        newOpt.SetClickMask(buttonClickMask);
+
+        foreach (var renderer in newOpt.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            renderer.material.SetInt(PlayerMaterial.MaskLayer, 20);
+
+            if (group.GroupColor == MiraApiPlugin.DefaultHeaderColor)
+                continue;
+
+            renderer.color = group.GroupColor.FindAlternateColor();
+
+            if (!renderer.transform.parent.TryGetComponent<GameOptionButton>(out var btn))
+                continue;
+
+            btn.interactableColor = group.GroupColor.FindAlternateColor();
+            btn.interactableHoveredColor = Color.white;
+        }
+
+        foreach (var textMeshPro in newOpt.GetComponentsInChildren<TextMeshPro>(true))
+        {
+            if (group.GroupColor != MiraApiPlugin.DefaultHeaderColor)
+            {
+                textMeshPro.color = group.GroupColor;
+            }
+
+            textMeshPro.fontMaterial.SetFloat(ShaderID.StencilComp, 3f);
+            textMeshPro.fontMaterial.SetFloat(ShaderID.Stencil, 20);
+        }
+
+        if (newOpt is not ToggleOption toggle)
+            return;
+
+        toggle.CheckMark.sprite = MiraAssets.Checkmark.LoadAsset();
+        toggle.CheckMark.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
+            ? group.GroupColor
+            : MiraAssets.AcceptedTeal;
+
+        var rend = toggle.CheckMark.transform.parent.Find("ActiveSprite").GetComponent<SpriteRenderer>();
+        rend.sprite = MiraAssets.CheckmarkBox.LoadAsset();
+        rend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
+            ? group.GroupColor
+            : MiraAssets.AcceptedTeal;
+    }
+
     private static void CreateGroup(GameOptionsMenu menu, AbstractOptionGroup group, Transform container, ref float num, ref List<OptionBehaviour> optionBehaviours, ref List<CategoryHeaderMasked> categoryHeaders)
     {
-        var categoryHeaderMasked = Object.Instantiate(menu.categoryHeaderOrigin, container);
+        var categoryHeaderMasked = UObject.Instantiate(menu.categoryHeaderOrigin, container);
         categoryHeaderMasked.transform.localPosition = new Vector3(-0.903f, num + 1, -2f);
         categoryHeaderMasked.transform.localScale = Vector3.one * 0.63f;
         categoryHeaders.Add(categoryHeaderMasked);
@@ -489,6 +514,9 @@ internal static class GameOptionsMenuPatch
         group.Header = categoryHeaderMasked;
         categoryHeaderMasked.transform.localPosition += Vector3.down;
 
+        // if (!FlagOptionOrigin)
+        //     CreateOption(menu.stringOptionOrigin);
+
         var options = group.Options.Select(opt => opt.CreateOption(
             menu.checkboxOrigin,
             menu.numberOptionOrigin,
@@ -498,49 +526,7 @@ internal static class GameOptionsMenuPatch
 
         foreach (var newOpt in options)
         {
-            newOpt.SetClickMask(menu.ButtonClickMask);
-            var componentsInChildren = newOpt.GetComponentsInChildren<SpriteRenderer>(true);
-
-            foreach (var renderer in componentsInChildren)
-            {
-                if (group.GroupColor != MiraApiPlugin.DefaultHeaderColor)
-                {
-                    renderer.color = group.GroupColor.FindAlternateColor();
-
-                    if (renderer.transform.parent.TryGetComponent<GameOptionButton>(out var btn))
-                    {
-                        btn.interactableColor = group.GroupColor.FindAlternateColor();
-                        btn.interactableHoveredColor = Color.white;
-                    }
-                }
-
-                renderer.material.SetInt(PlayerMaterial.MaskLayer, 20);
-            }
-
-            foreach (var textMeshPro in newOpt.GetComponentsInChildren<TextMeshPro>(true))
-            {
-                if (group.GroupColor != MiraApiPlugin.DefaultHeaderColor)
-                {
-                    textMeshPro.color = group.GroupColor;
-                }
-
-                textMeshPro.fontMaterial.SetFloat(ShaderID.StencilComp, 3f);
-                textMeshPro.fontMaterial.SetFloat(ShaderID.Stencil, 20);
-            }
-
-            if (newOpt is ToggleOption toggle)
-            {
-                toggle.CheckMark.sprite = MiraAssets.Checkmark.LoadAsset();
-                toggle.CheckMark.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
-                    ? group.GroupColor
-                    : MiraAssets.AcceptedTeal;
-                var rend = toggle.CheckMark.transform.parent.FindChild("ActiveSprite")
-                    .GetComponent<SpriteRenderer>();
-                rend.sprite = MiraAssets.CheckmarkBox.LoadAsset();
-                rend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
-                    ? group.GroupColor
-                    : MiraAssets.AcceptedTeal;
-            }
+            ApplyOptionStyling(newOpt, group, menu.ButtonClickMask);
 
             optionBehaviours.Add(newOpt);
             newOpt.transform.localPosition = new Vector3(0.952f, num, -2f);
@@ -553,28 +539,28 @@ internal static class GameOptionsMenuPatch
 
     internal static void UpdateGroup(AbstractOptionGroup? group, ref float num)
     {
-        if (group is null || !group.Ready || group.Options.Count == 0 || group.Header == null)
+        if (group is null || !group.Ready || group.Options.Count == 0 || !group.Header)
         {
             return;
         }
 
-        if (!group.GroupVisible.Invoke())
+        if (!group.GroupVisible())
         {
-            if (group.Header != null && group.Header.gameObject != null)
-                group.Header.gameObject.SetActive(false);
+            if (group.Header)
+                group.Header!.gameObject.SetActive(false);
+
             foreach (var option in group.Options)
             {
-                if (option.OptionBehaviour != null && option.OptionBehaviour.gameObject != null)
-                    option.OptionBehaviour.gameObject.SetActive(false);
+                if (option.OptionBehaviour)
+                    option.OptionBehaviour!.gameObject.SetActive(false);
             }
 
             return;
         }
 
-        if (group.Header != null)
+        if (group.Header)
         {
-            if (group.Header.gameObject != null)
-                group.Header.gameObject.SetActive(true);
+            group.Header!.gameObject.SetActive(true);
             group.Header.transform.localScale = Vector3.one * 0.63f;
             group.Header.transform.localPosition = new Vector3(-0.903f, num, -2f);
         }
@@ -585,27 +571,20 @@ internal static class GameOptionsMenuPatch
         {
             var newOpt = opt.OptionBehaviour;
 
-            if (!newOpt || newOpt == null)
+            if (!newOpt)
             {
                 continue;
             }
 
-            if (!opt.Visible.Invoke())
+            if (!opt.Visible() || group.AllOptionsHidden)
             {
-                newOpt.gameObject.SetActive(false);
+                newOpt!.gameObject.SetActive(false);
                 continue;
             }
 
-            if (!group.AllOptionsHidden)
-            {
-                newOpt.gameObject.SetActive(true);
-                newOpt.transform.localPosition = new Vector3(0.952f, num, -2f);
-                num -= 0.45f;
-            }
-            else
-            {
-                newOpt.gameObject.SetActive(false);
-            }
+            newOpt!.gameObject.SetActive(true);
+            newOpt.transform.localPosition = new Vector3(0.952f, num, -2f);
+            num -= 0.45f;
         }
     }
 
@@ -707,11 +686,7 @@ internal static class GameOptionsMenuPatch
         group.Ready = false;
         if (group.Header == null || !group.Header)
         {
-            var categoryHeaderMasked = Object.Instantiate(
-                menu.categoryHeaderOrigin,
-                Vector3.zero,
-                Quaternion.identity,
-                container);
+            var categoryHeaderMasked = UObject.Instantiate(menu.categoryHeaderOrigin, container);
 
             categoryHeaderMasked.SetHeader(MiraLocaleManager.GetOrCreateLocaleString(group.GroupName), 20);
             categoryHeaderMasked.Background.color = group.GroupColor;
@@ -731,7 +706,7 @@ internal static class GameOptionsMenuPatch
 
             categoryHeaderMasked.gameObject.SetActive(false);
 
-            var newText = Object.Instantiate(categoryHeaderMasked.Title, categoryHeaderMasked.transform);
+            var newText = UObject.Instantiate(categoryHeaderMasked.Title, categoryHeaderMasked.transform);
             newText.text = $"<size=70%>({"MiraApi.GameSetting.Global.ClickToClose".Translate()})</size>";
             newText.transform.localPosition = new Vector3(2.6249f, -0.165f, 0f);
             newText.GetComponent<TextTranslatorTMP>().Destroy();
@@ -744,18 +719,20 @@ internal static class GameOptionsMenuPatch
             headerBtn.ClickSound = menu.BackButton.GetComponent<PassiveButton>().ClickSound;
             headerBtn.OnMouseOver = new UnityEvent();
             headerBtn.OnMouseOut = new UnityEvent();
-            headerBtn.OnClick.AddListener(
-                (UnityAction)(() =>
-                {
-                    group.AllOptionsHidden = !group.AllOptionsHidden;
-                    newText.text = group.AllOptionsHidden
-                        ? $"<size=70%>({"MiraApi.GameSetting.Global.ClickToOpen".Translate()})</size>"
-                        : $"<size=70%>({"MiraApi.GameSetting.Global.ClickToClose".Translate()})</size>";
-                }));
+            headerBtn.OnClick.AddListener((Action)(() =>
+            {
+                group.AllOptionsHidden = !group.AllOptionsHidden;
+                newText.text = group.AllOptionsHidden
+                    ? $"<size=70%>({"MiraApi.GameSetting.Global.ClickToOpen".Translate()})</size>"
+                    : $"<size=70%>({"MiraApi.GameSetting.Global.ClickToClose".Translate()})</size>";
+            }));
             headerBtn.SetButtonEnableState(true);
 
             group.Header = categoryHeaderMasked;
         }
+
+        // if (!FlagOptionOrigin)
+        //     CreateOption(menu.stringOptionOrigin);
 
         var options = group.Options.Where(opt => opt.OptionBehaviour == null || !opt.OptionBehaviour)
             .Select(opt => opt.CreateOption(
@@ -767,48 +744,7 @@ internal static class GameOptionsMenuPatch
 
         yield return options.CoLoopWithBudget(newOpt =>
         {
-            newOpt.SetClickMask(menu.ButtonClickMask);
-
-            SpriteRenderer[] componentsInChildren = newOpt.GetComponentsInChildren<SpriteRenderer>(true);
-            foreach (var renderer in componentsInChildren)
-            {
-                if (group.GroupColor != MiraApiPlugin.DefaultHeaderColor)
-                {
-                    renderer.color = group.GroupColor.FindAlternateColor();
-                    if (renderer.transform.parent.TryGetComponent<GameOptionButton>(out var btn))
-                    {
-                        btn.interactableColor = group.GroupColor.FindAlternateColor();
-                        btn.interactableHoveredColor = Color.white;
-                    }
-                }
-
-                renderer.material.SetInt(PlayerMaterial.MaskLayer, 20);
-            }
-
-            foreach (var textMeshPro in newOpt.GetComponentsInChildren<TextMeshPro>(true))
-            {
-                if (group.GroupColor != MiraApiPlugin.DefaultHeaderColor)
-                {
-                    textMeshPro.color = group.GroupColor;
-                }
-
-                textMeshPro.fontMaterial.SetFloat(ShaderID.StencilComp, 3f);
-                textMeshPro.fontMaterial.SetFloat(ShaderID.Stencil, 20);
-            }
-
-            if (newOpt is ToggleOption toggle)
-            {
-                toggle.CheckMark.sprite = MiraAssets.Checkmark.LoadAsset();
-                toggle.CheckMark.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
-                    ? group.GroupColor
-                    : MiraAssets.AcceptedTeal;
-                var rend = toggle.CheckMark.transform.parent.FindChild("ActiveSprite")
-                    .GetComponent<SpriteRenderer>();
-                rend.sprite = MiraAssets.CheckmarkBox.LoadAsset();
-                rend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
-                    ? group.GroupColor
-                    : MiraAssets.AcceptedTeal;
-            }
+            ApplyOptionStyling(newOpt, group, menu.ButtonClickMask);
 
             menu.Children.Add(newOpt);
             if (defaultPreset != null && defaultPreset.IsOptionInPreset(newOpt) &&
@@ -837,26 +773,20 @@ internal static class GameOptionsMenuPatch
                 passiveButton.OnClick = new Button.ButtonClickedEvent();
                 passiveButton.ClickSound = menu.BackButton.GetComponent<PassiveButton>().ClickSound;
                 passiveButton.OnMouseOver = new UnityEvent();
-                passiveButton.OnMouseOver.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        resetRend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
-                            ? group.GroupColor
-                            : MiraAssets.AcceptedTeal;
-                    }));
+                passiveButton.OnMouseOver.AddListener((Action)(() =>
+                {
+                    resetRend.color = group.GroupColor != MiraApiPlugin.DefaultHeaderColor
+                        ? group.GroupColor
+                        : MiraAssets.AcceptedTeal;
+                }));
                 passiveButton.OnMouseOut = new UnityEvent();
-                passiveButton.OnMouseOut.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        resetRend.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)
-                            ? Color.white
-                            : group.GroupColor.FindAlternateColor();
-                    }));
-                passiveButton.OnClick.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        defaultPreset.ResetOption(newOpt);
-                    }));
+                passiveButton.OnMouseOut.AddListener((Action)(() =>
+                {
+                    resetRend.color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor)
+                        ? Color.white
+                        : group.GroupColor.FindAlternateColor();
+                }));
+                passiveButton.OnClick.AddListener((Action)(() => defaultPreset.ResetOption(newOpt)));
             }
 
             newOpt.Initialize();
@@ -866,7 +796,7 @@ internal static class GameOptionsMenuPatch
             {
                 newOpt.SetAsPlayer();
             }
-        }).WrapToIl2Cpp();
+        });
         group.Ready = true;
     }
 }

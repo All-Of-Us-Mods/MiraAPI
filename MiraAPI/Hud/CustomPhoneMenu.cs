@@ -9,7 +9,6 @@ using Reactor.Utilities.Attributes;
 using Reactor.Utilities.Extensions;
 using UnityEngine;
 using UnityEngine.Events;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Hud;
 
@@ -160,7 +159,7 @@ public abstract class CustomPhoneMenu : ICustomMenu
     /// <summary>
     /// Gets the transform of the menu's Phone UI.
     /// </summary>
-    public Transform PhoneUI => transform.FindChild("PhoneUI");
+    public Transform PhoneUI => transform.Find("PhoneUI");
 
     /// <summary>
     /// Gets the z-axis depth that the menu is instantiated at.
@@ -196,7 +195,7 @@ public abstract class CustomPhoneMenu : ICustomMenu
         var shapeShifterRole = RoleManager.Instance.GetRole(RoleTypes.Shapeshifter);
 
         var ogMenu = shapeShifterRole.TryCast<ShapeshifterRole>()!.ShapeshifterMenu;
-        var newMenu = Object.Instantiate(ogMenu);
+        var newMenu = UObject.Instantiate(ogMenu);
         var component = newMenu.gameObject.AddComponent<CustomPhoneMenuComponent>();
         var customMenu = new TMenu
         {
@@ -212,7 +211,7 @@ public abstract class CustomPhoneMenu : ICustomMenu
 
         var back = customMenu.backButton.GetComponent<PassiveButton>();
         back.OnClick.RemoveAllListeners();
-        back.OnClick.AddListener((UnityAction)customMenu.Close);
+        back.OnClick.AddListener((Action)customMenu.Close);
 
         component.CloseSound = newMenu.CloseSound;
         component.logger = newMenu.logger;
@@ -251,7 +250,7 @@ public abstract class CustomPhoneMenu : ICustomMenu
             var index = currentEntries + i;
             var entry = list[i];
 
-            var shapeshifterPanel = Object.Instantiate(panelPrefab, transform);
+            var shapeshifterPanel = UObject.Instantiate(panelPrefab, transform);
             shapeshifterPanel.transform.localPosition = new Vector3(0f, 0f, -1f);
             entryPanelConfig(shapeshifterPanel, index, entry);
 
@@ -260,22 +259,22 @@ public abstract class CustomPhoneMenu : ICustomMenu
             MenuEntries.Add(menuEntry);
 
             var button = shapeshifterPanel.Button;
-            var nameplate = shapeshifterPanel.transform.FindChild("Nameplate");
-            var highlight = nameplate.FindChild("Highlight").GetComponent<SpriteRenderer>();
+            var nameplate = shapeshifterPanel.transform.Find("Nameplate");
+            var highlight = nameplate.Find("Highlight").GetComponent<SpriteRenderer>();
             var icon = highlight.transform.GetChild(0).GetComponent<SpriteRenderer>();
 
             if (onMouseOverAction != null)
             {
                 button.OnMouseOver.RemoveAllListeners();
                 button.OnMouseOver = new UnityEvent();
-                button.OnMouseOver.AddListener((UnityAction)(() => onMouseOverAction(highlight, icon, IsEntrySelected(menuEntry))));
+                button.OnMouseOver.AddListener((Action)(() => onMouseOverAction(highlight, icon, IsEntrySelected(menuEntry))));
             }
 
             if (onMouseOutAction != null)
             {
                 button.OnMouseOut.RemoveAllListeners();
                 button.OnMouseOut = new UnityEvent();
-                button.OnMouseOut.AddListener((UnityAction)(() => onMouseOutAction(highlight, icon, IsEntrySelected(menuEntry))));
+                button.OnMouseOut.AddListener((Action)(() => onMouseOutAction(highlight, icon, IsEntrySelected(menuEntry))));
             }
         }
     }
@@ -317,8 +316,8 @@ public abstract class CustomPhoneMenu : ICustomMenu
     {
         ShapeshifterPanel panel = menuEntry.Panel;
 
-        var nameplate = panel.transform.FindChild("Nameplate");
-        var highlight = nameplate.FindChild("Highlight").GetComponent<SpriteRenderer>();
+        var nameplate = panel.transform.Find("Nameplate");
+        var highlight = nameplate.Find("Highlight").GetComponent<SpriteRenderer>();
         var icon = highlight.transform.GetChild(0).GetComponent<SpriteRenderer>();
         if (sprite != null)
         {

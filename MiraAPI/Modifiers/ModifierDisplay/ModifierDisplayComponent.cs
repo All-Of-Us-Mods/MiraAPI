@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -6,12 +7,12 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.LocalSettings;
 using MiraAPI.Translation;
+using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Attributes;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MiraAPI.Modifiers.ModifierDisplay;
@@ -65,7 +66,7 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
 
         _toggleButton = transform.GetChild(1).GetComponent<PassiveButton>();
         _toggleButton.OnClick = new Button.ButtonClickedEvent();
-        _toggleButton.OnClick.AddListener((UnityAction)(() =>
+        _toggleButton.OnClick.AddListener((Action)(() =>
         {
             IsOpen = !IsOpen;
             _children.gameObject.SetActive(!_children.gameObject.activeSelf);
@@ -85,14 +86,14 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
         _toggleBtnText.fontMaterial = _pageText.fontMaterial = _nextButton.buttonText.fontMaterial = _backButton.buttonText.fontMaterial = HudManager.Instance.TaskPanel.taskText.fontMaterial;
 
         _nextButton.OnClick = new Button.ButtonClickedEvent();
-        _nextButton.OnClick.AddListener((UnityAction)(() =>
+        _nextButton.OnClick.AddListener((Action)(() =>
         {
             _currentPage++;
             UpdatePage();
         }));
 
         _backButton.OnClick = new Button.ButtonClickedEvent();
-        _backButton.OnClick.AddListener((UnityAction)(() =>
+        _backButton.OnClick.AddListener((Action)(() =>
         {
             _currentPage--;
             UpdatePage();
@@ -164,8 +165,8 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
 
     private void UpdatePage()
     {
-        var totalPages = Mathf.CeilToInt((float)_modifiers.Count / ItemsPerPage);
-        _currentPage = Mathf.Clamp(_currentPage, 0, Mathf.Max(0, totalPages - 1));
+        var totalPages = MathUtilities.CeilToInt((float)_modifiers.Count / ItemsPerPage);
+        _currentPage = Math.Clamp(_currentPage, 0, Math.Max(0, totalPages - 1));
 
         if (_modifiers.Count <= ItemsPerPage)
         {
@@ -177,7 +178,7 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
         _pagination.gameObject.SetActive(true);
         if (_pageText != null)
         {
-            _pageText.text = $"{MiraLocaleManager.Get("MiraApi.ModifierDisplay.Page", "Page")} {_currentPage + 1}/{Mathf.Max(totalPages, 1)}";
+            _pageText.text = $"{MiraLocaleManager.Get("MiraApi.ModifierDisplay.Page", "Page")} {_currentPage + 1}/{Math.Max(totalPages, 1)}";
         }
 
         _nextButton.gameObject.SetActive(true);
@@ -185,7 +186,7 @@ public class ModifierDisplayComponent(nint cppPtr) : MonoBehaviour(cppPtr)
 
         _modifiers.Do(x => x.Value.gameObject.SetActive(false));
         var start = _currentPage * ItemsPerPage;
-        var end = Mathf.Min(start + ItemsPerPage, _modifiers.Count);
+        var end = Math.Min(start + ItemsPerPage, _modifiers.Count);
         var modifiers = _modifiers.ToArray();
 
         for (var i = start; i < end; i++)

@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using BepInEx.Configuration;
@@ -12,9 +13,7 @@ using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Patches.Options;
 
@@ -92,7 +91,7 @@ internal static class GamePresetsTabPatches
                     continue;
                 }
 
-                var button = Object.Instantiate(prefab, presetHolder.transform);
+                var button = UObject.Instantiate(prefab, presetHolder.transform);
                 button.buttonText.text = preset.Name;
                 if (button.buttonText.TryGetComponent<TextTranslatorTMP>(out var tmp))
                 {
@@ -102,11 +101,7 @@ internal static class GamePresetsTabPatches
                 button.buttonText.alignment = TextAlignmentOptions.Center;
 
                 button.OnClick = new Button.ButtonClickedEvent();
-                button.OnClick.AddListener(
-                    (UnityAction)(() =>
-                    {
-                        preset.LoadPreset();
-                    }));
+                button.OnClick.AddListener((Action)preset.LoadPreset);
                 button.gameObject.SetActive(true);
                 preset.PresetButton = button.gameObject;
             }
@@ -172,8 +167,8 @@ internal static class GamePresetsTabPatches
 
         if (!_newDivider)
         {
-            var oldDiv = presetTab.transform.FindChild("DividerImage");
-            _newDivider = Object.Instantiate(oldDiv.gameObject, oldDiv.transform.parent);
+            var oldDiv = presetTab.transform.Find("DividerImage");
+            _newDivider = UObject.Instantiate(oldDiv.gameObject, oldDiv.transform.parent);
             _newDivider.transform.localPosition = new Vector3(1.85f, 0.13f, 0f);
             _newDivider.transform.localScale = new Vector3(1.13f, 1, 1);
             _newDivider.transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 90));
@@ -182,7 +177,7 @@ internal static class GamePresetsTabPatches
         PassiveButton saveButton;
         if (!_saveButton)
         {
-            saveButton = Object.Instantiate(prefab, presetTab.transform);
+            saveButton = UObject.Instantiate(prefab, presetTab.transform);
             _saveButton = saveButton.gameObject;
             _saveButton.name = "SaveButton";
             _saveButton.transform.localPosition = new Vector3(3.2f, 1.7f, -2);
@@ -200,51 +195,49 @@ internal static class GamePresetsTabPatches
             Helpers.DivideSize(saveButton.gameObject, 2f);
 
             saveButton.OnClick = new Button.ButtonClickedEvent();
-            saveButton.OnClick.AddListener(
-                (UnityAction)(() =>
+            saveButton.OnClick.AddListener((Action)(() =>
+            {
+                if (MenuState.Instance.CurrentModIdx == 0)
+                {
+                    return;
+                }
+
+                SavePresetPopup.CreatePopup(name =>
                 {
                     if (MenuState.Instance.CurrentModIdx == 0)
                     {
                         return;
                     }
 
-                    SavePresetPopup.CreatePopup(
-                        name =>
-                        {
-                            if (MenuState.Instance.CurrentModIdx == 0)
-                            {
-                                return;
-                            }
+                    if (name == string.Empty)
+                    {
+                        return;
+                    }
 
-                            if (name == string.Empty)
-                            {
-                                return;
-                            }
+                    var presetFile = new ConfigFile(
+                        Path.Combine(
+                            PresetManager.PresetDirectory,
+                            MenuState.Instance.CurrentMod.PluginId,
+                            $"{name}.cfg"),
+                        false)
+                    {
+                        SaveOnConfigSet = false,
+                    };
 
-                            var presetFile = new ConfigFile(
-                                Path.Combine(
-                                    PresetManager.PresetDirectory,
-                                    MenuState.Instance.CurrentMod.PluginId,
-                                    $"{name}.cfg"),
-                                false)
-                            {
-                                SaveOnConfigSet = false,
-                            };
+                    foreach (var option in MenuState.Instance.CurrentMod.InternalOptions.Where(x => x.IncludeInPreset))
+                    {
+                        option.SaveToPreset(presetFile);
+                    }
 
-                            foreach (var option in MenuState.Instance.CurrentMod.InternalOptions.Where(x => x.IncludeInPreset))
-                            {
-                                option.SaveToPreset(presetFile);
-                            }
+                    foreach (var role in MenuState.Instance.CurrentMod.InternalRoles.Values.OfType<ICustomRole>().Where(x => !x.Configuration.HideSettings))
+                    {
+                        role.SaveToPreset(presetFile);
+                    }
 
-                            foreach (var role in MenuState.Instance.CurrentMod.InternalRoles.Values.OfType<ICustomRole>().Where(x => !x.Configuration.HideSettings))
-                            {
-                                role.SaveToPreset(presetFile);
-                            }
-
-                            presetFile.Save();
-                            Refresh();
-                        });
-                }));
+                    presetFile.Save();
+                    Refresh();
+                });
+            }));
         }
 
         saveButton = _saveButton.GetComponent<PassiveButton>();
@@ -252,7 +245,7 @@ internal static class GamePresetsTabPatches
         PassiveButton refreshButton;
         if (!_refreshButton)
         {
-            refreshButton = Object.Instantiate(saveButton, presetTab.transform);
+            refreshButton = UObject.Instantiate(saveButton, presetTab.transform);
             _refreshButton = refreshButton.gameObject;
             _refreshButton.name = "RefreshButton";
             _refreshButton.transform.localPosition = new Vector3(2.85f, 1.1f, -2);
@@ -270,38 +263,37 @@ internal static class GamePresetsTabPatches
             refreshButton.buttonText.gameObject.Destroy();
 
             refreshButton.OnClick = new Button.ButtonClickedEvent();
-            refreshButton.OnClick.AddListener((UnityAction)Refresh);
+            refreshButton.OnClick.AddListener((Action)Refresh);
         }
 
         refreshButton = _refreshButton.GetComponent<PassiveButton>();
 
         if (!_folderButton)
         {
-            var openFolderButton = Object.Instantiate(refreshButton, presetTab.transform);
+            var openFolderButton = UObject.Instantiate(refreshButton, presetTab.transform);
             _folderButton = openFolderButton.gameObject;
             _folderButton.name = "OpenFolderButton";
             _folderButton.transform.localPosition = new Vector3(3.55f, 1.1f, -2);
 
-            var folderRend = openFolderButton.transform.FindChild("Sprite").GetComponent<SpriteRenderer>();
+            var folderRend = openFolderButton.transform.Find("Sprite").GetComponent<SpriteRenderer>();
             folderRend.sprite = MiraAssets.FolderIcon.LoadAsset();
             folderRend.transform.localScale = new Vector3(0.4f, 0.4f, 1);
 
             openFolderButton.OnClick = new Button.ButtonClickedEvent();
-            openFolderButton.OnClick.AddListener(
-                (UnityAction)(() =>
-                {
-                    var directory = Path.Combine(
-                        PresetManager.PresetDirectory,
-                        MenuState.Instance.CurrentMod.PluginId);
-                    Directory.CreateDirectory(directory);
-                    Process.Start(
-                        new ProcessStartInfo
-                        {
-                            FileName = directory,
-                            UseShellExecute = true,
-                            Verb = "open",
-                        });
-                }));
+            openFolderButton.OnClick.AddListener((Action)(() =>
+            {
+                var directory = Path.Combine(
+                    PresetManager.PresetDirectory,
+                    MenuState.Instance.CurrentMod.PluginId);
+                Directory.CreateDirectory(directory);
+                Process.Start(
+                    new ProcessStartInfo
+                    {
+                        FileName = directory,
+                        UseShellExecute = true,
+                        Verb = "open",
+                    });
+            }));
         }
 
         _saveButton.SetActive(false);

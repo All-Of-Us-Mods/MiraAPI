@@ -11,9 +11,7 @@ using Reactor.Utilities;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Hud;
 
@@ -67,7 +65,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
     {
         var customMenu = CustomPhoneMenu.Create<TMenu>(onMouseOut, onMouseOver);
 
-        var nextButton = Object.Instantiate(customMenu.backButton, customMenu.transform).gameObject;
+        var nextButton = UObject.Instantiate(customMenu.backButton, customMenu.transform).gameObject;
         nextButton.transform.localPosition = new Vector3(1.85f, -2.185f, customMenu.MenuDepth);
         nextButton.transform.localScale = new Vector3(0.65f, 0.65f, 1);
         nextButton.name = "RightArrowButton";
@@ -76,15 +74,15 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
 
         var passiveButton = nextButton.GetComponent<PassiveButton>();
         passiveButton.OnClick = new Button.ButtonClickedEvent();
-        passiveButton.OnClick.AddListener((UnityAction)customMenu.NextPage);
+        passiveButton.OnClick.AddListener((Action)customMenu.NextPage);
 
-        var backButton = Object.Instantiate(nextButton, customMenu.transform).gameObject;
+        var backButton = UObject.Instantiate(nextButton, customMenu.transform).gameObject;
         backButton.transform.localPosition = new Vector3(-1.85f, -2.185f, customMenu.MenuDepth);
         backButton.name = "LeftArrowButton";
         backButton.GetComponent<CloseButtonConsoleBehaviour>().Destroy();
         backButton.GetComponent<SpriteRenderer>().flipX = true;
         var prevPassive = backButton.GetComponent<PassiveButton>();
-        prevPassive.OnClick.AddListener((UnityAction)customMenu.PreviousPage);
+        prevPassive.OnClick.AddListener((Action)customMenu.PreviousPage);
 
         customMenu.PhoneUI.GetChild(0).GetComponent<SpriteRenderer>().material =
             PlayerControl.LocalPlayer.cosmetics.currentBodySprite.BodySprite.material;
@@ -121,7 +119,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
 
     private static int GetTotalPages(int itemCount)
     {
-        return Mathf.Max(1, Mathf.CeilToInt(itemCount / (float)ItemsPerPage));
+        return Math.Max(1, MathUtilities.CeilToInt(itemCount / (float)ItemsPerPage));
     }
 
     private void RefreshControllerOverlay(CppCollections.List<UiElement> list)
@@ -135,7 +133,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
     private IEnumerator CoRestoreFocus()
     {
         yield return null;
-        searchTextbox?.GiveFocus();
+        if (searchTextbox) searchTextbox!.GiveFocus();
     }
 
     private void NextPage()
@@ -168,9 +166,9 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
         }
 
         var filtered = GetFilteredEntries();
-        noResultsText?.gameObject.SetActive(filtered.Count == 0 && !string.IsNullOrWhiteSpace(searchText));
+        if (noResultsText) noResultsText!.gameObject.SetActive(filtered.Count == 0 && !string.IsNullOrWhiteSpace(searchText));
         var totalPages = GetTotalPages(filtered.Count);
-        currentPage = Mathf.Clamp(currentPage, 0, totalPages - 1);
+        currentPage = Math.Clamp(currentPage, 0, totalPages - 1);
 
         var list = filtered.Skip(currentPage * ItemsPerPage).Take(ItemsPerPage).ToList();
         var list2 = new CppCollections.List<UiElement>();
@@ -208,7 +206,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
         }
 
         var searchRoot = PrefabTextbox.transform.parent != null ? PrefabTextbox.transform.parent.gameObject : PrefabTextbox.gameObject;
-        var searchObj = Object.Instantiate(searchRoot, transform);
+        var searchObj = UObject.Instantiate(searchRoot, transform);
         searchObj.name = $"{Name}SearchBar";
 
         foreach (var aspect in searchObj.GetComponentsInChildren<AspectPosition>(true))
@@ -225,7 +223,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
         try
         {
             var placeholder = searchTextbox.transform.parent.GetChild(2).GetComponent<TextMeshPro>();
-            placeholder?.gameObject.SetActive(false);
+            if (placeholder) placeholder.gameObject.SetActive(false);
         }
         catch
         {
@@ -249,7 +247,9 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
         searchObj.transform.localPosition += new Vector3(deltaX, deltaY, 0f);
         searchBounds = CalcSpriteBoundsInParentSpace(transform, searchObj);
 
-        var wikiClickSound = HudManager.Instance?.MapButton?.ClickSound;
+        var wikiClickSound = HudManager.InstanceExists && HudManager.Instance.MapButton
+            ? HudManager.Instance.MapButton.ClickSound
+            : null;
 
         var searchFocusButton = searchTextbox.gameObject.GetOrAddComponent<PassiveButton>();
         if (wikiClickSound != null)
@@ -258,14 +258,11 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
         }
 
         searchFocusButton.OnClick.RemoveAllListeners();
-        searchFocusButton.OnClick.AddListener((UnityAction)(Action)(() =>
-        {
-            searchTextbox.GiveFocus();
-        }));
+        searchFocusButton.OnClick.AddListener((Action)searchTextbox.GiveFocus);
 
         searchTextbox.SetText(string.Empty);
         searchTextbox.OnChange.RemoveAllListeners();
-        searchTextbox.OnChange.AddListener((UnityAction)(Action)(() =>
+        searchTextbox.OnChange.AddListener((Action)(() =>
         {
             searchText = searchTextbox.outputText.text ?? string.Empty;
             currentPage = 0;
@@ -278,7 +275,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
             }
         }));
 
-        var label = Object.Instantiate(HudManager.Instance?.TaskPanel.taskText, transform);
+        var label = UObject.Instantiate(HudManager.Instance.TaskPanel.taskText, transform);
         if (label != null)
         {
             label.name = $"{Name}SearchLabel";
@@ -295,7 +292,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
             }
         }
 
-        noResultsText = Object.Instantiate(HudManager.Instance?.TaskPanel.taskText, transform);
+        noResultsText = UObject.Instantiate(HudManager.Instance.TaskPanel.taskText, transform);
         if (noResultsText != null)
         {
             noResultsText.name = $"{Name}NoResultsText";
@@ -313,13 +310,16 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
         var clearButtonX = searchBounds.max.x + 0.2f;
         var clearButtonY = searchBounds.center.y;
 
-        var clearObj = Object.Instantiate(backButton.gameObject, transform);
+        var clearObj = UObject.Instantiate(backButton.gameObject, transform);
         clearObj.name = "ClearSearchButton";
         clearObj.transform.localScale = new Vector3(0.35f, 0.35f, 1f);
         clearObj.transform.localPosition = new Vector3(clearButtonX, clearButtonY, -1f);
 
-        clearObj.GetComponent<CloseButtonConsoleBehaviour>()?.DestroyImmediate();
-        clearObj.GetComponent<AspectPosition>()?.DestroyImmediate();
+        if (clearObj.TryGetComponent<CloseButtonConsoleBehaviour>(out var comp1))
+            comp1.DestroyImmediate();
+
+        if (clearObj.TryGetComponent<AspectPosition>(out var comp2))
+            comp2.DestroyImmediate();
 
         var clearSearchButton = clearObj.GetComponent<PassiveButton>();
         if (clearSearchButton == null)
@@ -334,7 +334,7 @@ public abstract class CustomPaginableMenu : CustomPhoneMenu<CustomPaginableMenu.
 
         clearSearchButton.OnClick.RemoveAllListeners();
         clearSearchButton.OnClick = new Button.ButtonClickedEvent();
-        clearSearchButton.OnClick.AddListener((UnityAction)(() =>
+        clearSearchButton.OnClick.AddListener((Action)(() =>
         {
             if (searchTextbox == null)
             {

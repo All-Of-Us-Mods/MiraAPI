@@ -12,7 +12,7 @@ namespace MiraAPI.Utilities.Assets;
 /// <typeparam name="T">The type of the asset to be loaded.</typeparam>
 /// <param name="key">The asset key.</param>
 public class LoadableAddressableAssets<T>(string key)
-    where T : UnityEngine.Object
+    where T : UObject
 {
     private readonly Action<LoadableAddressableAssets<T>>? _gcAction;
 
@@ -73,5 +73,25 @@ public class LoadableAddressableAssets<T>(string key)
         GC.EndNoGCRegion();
 
         return loaded!;
+    }
+
+    /// <summary>
+    /// Unloads the loaded addressable assets.
+    /// </summary>
+    /// <returns>True if the assets were unloaded, false otherwise.</returns>
+    public bool UnloadAssets()
+    {
+        if (LoadedAssets == null)
+        {
+            return false;
+        }
+
+        foreach (var asset in LoadedAssets)
+        {
+            Addressables.Release(asset);
+        }
+
+        LoadedAssets = null;
+        return true;
     }
 }

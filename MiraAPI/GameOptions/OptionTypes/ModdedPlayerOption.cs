@@ -4,7 +4,6 @@ using System.Linq;
 using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.GameOptions.OptionTypes;
 
@@ -49,17 +48,13 @@ public class ModdedPlayerOption : ModdedOption<int>
         Data = data;
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedPlayerOption"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="allowNone">Whether the option includes a none option. If None is selected, value can return -1.</param>
+    /// <inheritdoc cref="ModdedPlayerOption(string, string, bool)"/>
     public ModdedPlayerOption(string title, bool allowNone = true)
         : this(string.Empty, title, allowNone)
     {
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override OptionBehaviour CreateOption(
         ToggleOption toggleOpt,
         NumberOption numberOpt,
@@ -67,9 +62,13 @@ public class ModdedPlayerOption : ModdedOption<int>
         PlayerOption playerOpt,
         Transform container)
     {
+        var oldPlayer = GetPlayerValue();
         Values = GetFilteredPlayers();
 
-        var playerOption = Object.Instantiate(playerOpt, container);
+        var newIndex = oldPlayer ? Values.IndexOf(oldPlayer!) : -1;
+        Value = newIndex >= 0 ? newIndex : (AllowNone ? -1 : 0);
+
+        var playerOption = UObject.Instantiate(playerOpt, container);
         playerOption.name = $"{ParentMod!.OptionsTitleText}.PlayerOption.{Title}";
 
         playerOption.SetUpFromData(Data, 20);
@@ -78,7 +77,7 @@ public class ModdedPlayerOption : ModdedOption<int>
         playerOption.Title = StringName;
         playerOption.Values = Values.ToIl2CppList();
         playerOption.Value = Value;
-        playerOption.playerIndex = Values.FindIndex(p => p.PlayerId == Value);
+        playerOption.playerIndex = Value;
         playerOption.OnValueChanged = (Action<OptionBehaviour>)ValueChanged;
 
         playerOption.SetValueText();
@@ -116,31 +115,31 @@ public class ModdedPlayerOption : ModdedOption<int>
         return (uint)Value >= (uint)Values.Count ? null : Values[Value];
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override float GetFloatData()
     {
         return Value;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override NetData GetNetData()
     {
-        return new NetData(Id, BitConverter.GetBytes(Value));
+        return new NetData(Id, BitConverter.GetBytes(_value));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void HandleNetData(byte[] data)
     {
         SetValue(BitConverter.ToInt32(data));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override int GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
         return optionBehaviour.GetInt();
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void OnValueChanged(int newValue)
     {
         if (OptionBehaviour && OptionBehaviour is PlayerOption opt)
@@ -149,12 +148,12 @@ public class ModdedPlayerOption : ModdedOption<int>
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override string GetDisplayValue()
     {
         var player = GetPlayerValue();
-        return !player
-            ? TranslationController.Instance.GetString(StringNames.None)
-            : player!.PlayerName;
+        return player
+            ? player!.PlayerName
+            : TranslationController.Instance.GetString(StringNames.None);
     }
 }

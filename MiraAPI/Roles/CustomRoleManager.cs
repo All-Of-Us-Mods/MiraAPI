@@ -15,7 +15,6 @@ using Reactor.Networking.Rpc;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.Roles;
 
@@ -121,7 +120,7 @@ public static class CustomRoleManager
 
     internal static bool RegisterRole(Type type, in MiraPluginManager.RegistrationContext context)
     {
-        if (!(typeof(RoleBehaviour).IsAssignableFrom(type) && typeof(ICustomRole).IsAssignableFrom(type)))
+        if (type.IsAbstract || !(typeof(RoleBehaviour).IsAssignableFrom(type) && typeof(ICustomRole).IsAssignableFrom(type)))
         {
             return false;
         }
@@ -203,7 +202,7 @@ public static class CustomRoleManager
         }
 
         var useTaskHint = customRole.Configuration.RoleHintType is RoleHintType.TaskHint;
-        var overridesTaskText = customRole.GetType().GetMethod("SpawnTaskHeader")?.DeclaringType == customRole.GetType();
+        var overridesTaskText = roleType.GetMethod("SpawnTaskHeader")?.DeclaringType == roleType;
 
         if (useTaskHint && !overridesTaskText)
         {
@@ -253,8 +252,8 @@ public static class CustomRoleManager
 
     internal static TaskPanelBehaviour CreateRoleTab(ICustomRole role)
     {
-        var ogPanel = HudManager.Instance.TaskStuff.transform.FindChild("TaskPanel").GetComponent<TaskPanelBehaviour>();
-        var clonePanel = Object.Instantiate(ogPanel.gameObject, ogPanel.transform.parent);
+        var ogPanel = HudManager.Instance.TaskStuff.transform.Find("TaskPanel").GetComponent<TaskPanelBehaviour>();
+        var clonePanel = UObject.Instantiate(ogPanel.gameObject, ogPanel.transform.parent);
         clonePanel.name = "RolePanel";
 
         var newPanel = clonePanel.GetComponent<TaskPanelBehaviour>();
@@ -272,7 +271,7 @@ public static class CustomRoleManager
     internal static void UpdateRoleTab(TaskPanelBehaviour panel, ICustomRole role)
     {
         var tabText = panel.tab.GetComponentInChildren<TextMeshPro>();
-        var ogPanel = HudManager.Instance.TaskStuff.transform.FindChild("TaskPanel").GetComponent<TaskPanelBehaviour>();
+        var ogPanel = HudManager.Instance.TaskStuff.transform.Find("TaskPanel").GetComponent<TaskPanelBehaviour>();
         if (tabText.text != role.RoleName)
         {
             tabText.text = role.RoleName;

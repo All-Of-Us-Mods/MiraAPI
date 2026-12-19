@@ -2,7 +2,6 @@
 using MiraAPI.Networking;
 using MiraAPI.Translation;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.GameOptions.OptionTypes;
 
@@ -43,46 +42,28 @@ public class ModdedToggleOption : ModdedOption<bool>
         Data = data;
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedToggleOption"/> class.
-    /// </summary>
-    /// <param name="groupPrefix">The translation ID prefix of the group containing this option.</param>
-    /// <param name="title">The option title.</param>
-    /// <param name="defaultValue">The default value.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedToggleOption(string, string, bool, string, string, bool)"/>
     public ModdedToggleOption(string groupPrefix, string title, bool defaultValue, bool includeInPreset = true)
         : this(groupPrefix, title, defaultValue, "On", "Off", includeInPreset)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedToggleOption"/> class.
-    /// </summary>
-    /// <param name="title">The option title.</param>
-    /// <param name="defaultValue">The default value.</param>
-    /// <param name="on">What the option displays when toggled on.</param>
-    /// <param name="off">What the option displays when toggled off.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedToggleOption(string, string, bool, string, string, bool)"/>
     public ModdedToggleOption(string title, bool defaultValue, string on, string off, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, on, off, includeInPreset)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedToggleOption"/> class.
-    /// </summary>
-    /// <param name="title">The option title.</param>
-    /// <param name="defaultValue">The default value.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedToggleOption(string, string, bool, string, string, bool)"/>
     public ModdedToggleOption(string title, bool defaultValue, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, includeInPreset)
     {
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override OptionBehaviour CreateOption(ToggleOption toggleOpt, NumberOption numberOpt, StringOption stringOpt, PlayerOption playerOpt, Transform container)
     {
-        var toggleOption = Object.Instantiate(toggleOpt, container);
+        var toggleOption = UObject.Instantiate(toggleOpt, container);
         toggleOption.name = $"{ParentMod!.OptionsTitleText}.ToggleOption.{Title}";
 
         toggleOption.SetUpFromData(Data, 20);
@@ -97,7 +78,7 @@ public class ModdedToggleOption : ModdedOption<bool>
         return toggleOption;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override string GetDisplayValue()
     {
         return Value
@@ -109,31 +90,31 @@ public class ModdedToggleOption : ModdedOption<bool>
                 : OffValue.Translate());
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override float GetFloatData()
     {
         return Value ? 1 : 0;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override NetData GetNetData()
     {
-        return new NetData(Id, BitConverter.GetBytes(Value));
+        return new NetData(Id, BitConverter.GetBytes(_value));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void HandleNetData(byte[] data)
     {
         SetValue(BitConverter.ToBoolean(data));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override bool GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
         return optionBehaviour.GetBool();
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void OnValueChanged(bool newValue)
     {
         if (OptionBehaviour && OptionBehaviour is ToggleOption toggleOpt)

@@ -73,7 +73,7 @@ public class HideAndSeekMode : AbstractGameMode
 
     private static int ImpostorPlayerID()
     {
-        return OptionGroupSingleton<HnsImpostorOptions>.Instance.SelectedSeeker.Value;
+        return OptionGroupSingleton<HnsImpostorOptions>.Instance.SelectedSeeker;
     }
 
     private static bool HasImpostorPlayerID()
@@ -372,7 +372,7 @@ public class HideAndSeekMode : AbstractGameMode
             component.Play(anim);
             while (hideTimer > 0f)
             {
-                introCutscene.HideAndSeekTimerText.text = Mathf.RoundToInt(hideTimer).ToString(CultureInfo.InvariantCulture);
+                introCutscene.HideAndSeekTimerText.text = MathUtilities.RoundToInt(hideTimer).ToString(CultureInfo.InvariantCulture);
                 hideTimer -= Time.deltaTime;
                 yield return null;
             }
@@ -404,7 +404,7 @@ public class HideAndSeekMode : AbstractGameMode
         ShipStatus.Instance.StartSFX();
         HnsMusicHandler.Instance.OnGameStart();
         HnsDangerMeter.Instance.OnGameStart();
-        UnityEngine.Object.Destroy(introCutscene.gameObject);
+        UObject.Destroy(introCutscene.gameObject);
     }
 
     /// <inheritdoc/>
@@ -516,11 +516,11 @@ public class HideAndSeekMode : AbstractGameMode
         instance.closedPosition = new Vector3(xPos, yPos, instance.closedPosition.z);
         instance.openPosition = new Vector3(instance.openPosition.x, yPos, instance.openPosition.z);
         instance.timer = instance.open
-            ? Mathf.Min(1f, instance.timer + (Time.deltaTime / instance.animationTimeSeconds))
-            : Mathf.Max(0f, instance.timer - (Time.deltaTime / instance.animationTimeSeconds));
+            ? Math.Min(1f, instance.timer + (Time.deltaTime / instance.animationTimeSeconds))
+            : Math.Max(0f, instance.timer - (Time.deltaTime / instance.animationTimeSeconds));
 
         Vector3 relativePos = new(
-            Mathf.SmoothStep(instance.closedPosition.x, instance.openPosition.x, instance.timer),
+            MathUtilities.SmoothStep(instance.closedPosition.x, instance.openPosition.x, instance.timer),
             yPos,
             instance.openPosition.z);
         instance.transform.localPosition =
@@ -536,7 +536,7 @@ public class HideAndSeekMode : AbstractGameMode
         HudManager.Instance.NotifyOfDeath();
         var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
         deadPlayerCount++;
-        var item = UnityEngine.Object.Instantiate(popup, HudManager.Instance.transform.parent);
+        var item = UObject.Instantiate(popup, HudManager.Instance.transform.parent);
         item.Show(player, deadPlayerCount);
     }
 }

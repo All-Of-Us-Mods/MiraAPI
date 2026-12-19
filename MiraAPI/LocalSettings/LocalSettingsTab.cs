@@ -9,8 +9,6 @@ using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.LocalSettings;
 
@@ -127,8 +125,8 @@ public abstract class LocalSettingsTab(ConfigFile config)
     /// <returns>The created tab <see cref="GameObject"/>.</returns>
     public virtual GameObject CreateTab(OptionsMenuBehaviour instance)
     {
-        var genTab = instance.transform.FindChild("GeneralTab");
-        var tab = Object.Instantiate(genTab.gameObject, instance.transform);
+        var genTab = instance.transform.Find("GeneralTab");
+        var tab = UObject.Instantiate(genTab.gameObject, instance.transform);
         tab.name = $"{TabName}Tab";
         tab.transform.DestroyChildren();
         tab.gameObject.SetActive(false);
@@ -145,7 +143,7 @@ public abstract class LocalSettingsTab(ConfigFile config)
             TabButton.Content = tab.gameObject;
         }
 
-        Dictionary<string, List<ILocalSetting>> entriesByGroup = [];
+        Dictionary<string, List<ILocalSetting>> entriesByGroup = new(StringComparer.Ordinal);
 
         foreach (var entry in Settings)
         {
@@ -164,9 +162,9 @@ public abstract class LocalSettingsTab(ConfigFile config)
         var contentOrder = 1;
         var contentIndex = 1;
 
-        var generalLabel = genTab.FindChild("ControlGroup").FindChild("ControlText_TMP").gameObject;
-        var toggle = genTab.FindChild("ChatGroup").FindChild("CensorChatButton").GetComponent<ToggleButtonBehaviour>();
-        var slider = genTab.FindChild("SoundGroup").FindChild("SFXSlider").GetComponent<SlideBar>();
+        var generalLabel = genTab.Find("ControlGroup").Find("ControlText_TMP").gameObject;
+        var toggle = genTab.Find("ChatGroup").Find("CensorChatButton").GetComponent<ToggleButtonBehaviour>();
+        var slider = genTab.Find("SoundGroup").Find("SFXSlider").GetComponent<SlideBar>();
 
         foreach (var pair in entriesByGroup)
         {
@@ -216,7 +214,7 @@ public abstract class LocalSettingsTab(ConfigFile config)
         const float extraPadding = 0.25f;
         var itemRange = (Settings.Count + Buttons.Count) * 0.5f - visibleHeight;
         var offsetRange = contentOffset - visibleHeight + extraPadding;
-        maxScroll = Mathf.Max(0f, itemRange, offsetRange);
+        maxScroll = MathUtilities.Max(0f, itemRange, offsetRange);
         return tab;
     }
 
@@ -247,14 +245,14 @@ public abstract class LocalSettingsTab(ConfigFile config)
     /// <returns>The created button <see cref="GameObject"/>.</returns>
     public virtual GameObject CreateTabButton(OptionsMenuBehaviour instance, ref int tabIdx, ref float offset)
     {
-        var tabButtonObject = Object.Instantiate(instance.Tabs[0], instance.transform);
+        var tabButtonObject = UObject.Instantiate(instance.Tabs[0], instance.transform);
         tabButtonObject.name = $"{TabName} Button";
         tabButtonObject.transform.localPosition = new Vector3(2.4f, 2.1f - offset, 5.5f);
         tabButtonObject.transform.localScale = new Vector3(1.25f, 1.25f, 1);
         tabButtonObject.Button.color = TabAppearance.TabButtonColor;
         TabButton = tabButtonObject;
 
-        var tabButtonText = tabButtonObject.transform.FindChild("Text_TMP").GetComponent<TextMeshPro>();
+        var tabButtonText = tabButtonObject.transform.Find("Text_TMP").GetComponent<TextMeshPro>();
         tabButtonText.GetComponent<TextTranslatorTMP>().Destroy(); // i hate text translators
         tabButtonText.transform.localPosition = new Vector3(0.078f, 0, 0);
         tabButtonText.transform.localScale = new Vector3(0.9f, 0.9f);
@@ -281,8 +279,8 @@ public abstract class LocalSettingsTab(ConfigFile config)
 
         var tabIndex = tabIdx; // Local copies of the tab variables so we can use them in the lambdas
         var tabOffset = offset;
-        tabButton.OnClick.AddListener((UnityAction)(() => instance.OpenTabGroup(tabIndex + 10)));
-        tabButton.OnMouseOver.AddListener((UnityAction)(() =>
+        tabButton.OnClick.AddListener((Action)(() => instance.OpenTabGroup(tabIndex + 10)));
+        tabButton.OnMouseOver.AddListener((Action)(() =>
         {
             tabButton.transform.localPosition = new Vector3(3.55f, 2.1f - tabOffset, 5.5f);
             tabButtonText.gameObject.SetActive(true);
@@ -290,9 +288,9 @@ public abstract class LocalSettingsTab(ConfigFile config)
             tabButtonText.maxVisibleCharacters = int.MaxValue;
             tabButtonText.text = TabName.Translate();
             tabButtonText.alignment = TextAlignmentOptions.Left;
-            tabButtonRend?.gameObject.SetActive(!TabAppearance.HideIconOnHover);
+            if (tabButtonRend) tabButtonRend!.gameObject.SetActive(!TabAppearance.HideIconOnHover);
         }));
-        tabButton.OnMouseOut.AddListener((UnityAction)(() =>
+        tabButton.OnMouseOut.AddListener((Action)(() =>
         {
             if (!tabButtonObject.Content.gameObject.activeSelf)
             {
@@ -319,7 +317,7 @@ public abstract class LocalSettingsTab(ConfigFile config)
 
     private void CreateLabel(GameObject template, Transform parent, string text, ref float offset)
     {
-        var label = Object.Instantiate(template, parent);
+        var label = UObject.Instantiate(template, parent);
         label.transform.localPosition = new Vector3(0, 1.85f - offset);
         label.GetComponent<TextTranslatorTMP>().Destroy();
         label.name = text;
@@ -344,7 +342,7 @@ public abstract class LocalSettingsTab(ConfigFile config)
         var sb = new StringBuilder();
         var nextIsWord = true;
 
-        foreach (char c in name)
+        foreach (var c in name)
         {
             if (c == ' ')
             {

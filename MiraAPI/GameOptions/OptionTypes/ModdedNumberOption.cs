@@ -4,7 +4,6 @@ using BepInEx.Configuration;
 using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace MiraAPI.GameOptions.OptionTypes;
 
@@ -74,13 +73,14 @@ public class ModdedNumberOption : ModdedOption<float>
     /// <param name="min">The minimum value.</param>
     /// <param name="max">The maximum value.</param>
     /// <param name="increment">The increment.</param>
-    /// <param name="zeroBehavior">Determines what is shown for zero.</param>
-    /// <param name="negativeBehavior">Determines what is shown for negative 1.</param>
+    /// <param name="zeroBehavior">Determines what is shown for 0.</param>
+    /// <param name="negativeBehavior">Determines what is shown for -1.</param>
     /// <param name="suffixType">The suffix type.</param>
+    /// <param name="valueType">The type of the value. Must be either int or float.</param>
     /// <param name="formatString">Optional format string for the option screen.</param>
     /// <param name="halfIncrements">Whether increments can be split in half.</param>
     /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
-    public ModdedNumberOption(
+    internal ModdedNumberOption(
         string groupPrefix,
         string title,
         float defaultValue,
@@ -90,10 +90,11 @@ public class ModdedNumberOption : ModdedOption<float>
         string zeroBehavior,
         string negativeBehavior,
         MiraNumberSuffixes suffixType,
+        Type valueType,
         string? formatString = null,
         bool halfIncrements = false,
         bool includeInPreset = true)
-        : base(groupPrefix, title, defaultValue, includeInPreset)
+        : base(groupPrefix, title, Math.Clamp(defaultValue, min, max), includeInPreset)
     {
         Min = min;
         Max = max;
@@ -102,14 +103,12 @@ public class ModdedNumberOption : ModdedOption<float>
         ZeroWordValue = zeroBehavior;
         ShiftIncrement = halfIncrements;
         NegativeWordValue = negativeBehavior;
-        IsInt = defaultValue.IsInteger() &&
+        IsInt = valueType == typeof(int) &&
+                DefaultValue.IsInteger() &&
                 Increment.IsInteger() &&
-                Value.IsInteger() &&
                 Min.IsInteger() &&
                 Max.IsInteger();
         FormatString = formatString ?? (IsInt ? "0" : "0.0");
-
-        Value = Mathf.Clamp(defaultValue, min, max);
 
         if (IsInt)
         {
@@ -141,20 +140,28 @@ public class ModdedNumberOption : ModdedOption<float>
         }
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedNumberOption"/> class.
-    /// </summary>
-    /// <param name="groupPrefix">The translation ID prefix of the group containing this option.</param>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="defaultValue">The default value as a float.</param>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <param name="increment">The increment.</param>
-    /// <param name="suffixType">The suffix type.</param>
-    /// <param name="formatString">Optional format string for the option screen.</param>
-    /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, string, string, MiraNumberSuffixes, Type, string, bool, bool)"/>
     public ModdedNumberOption(
+        string groupPrefix,
+        string title,
+        float defaultValue,
+        float min,
+        float max,
+        float increment,
+        string zeroBehavior,
+        string negativeBehavior,
+        MiraNumberSuffixes suffixType,
+        string? formatString = null,
+        bool halfIncrements = false,
+        bool includeInPreset = true)
+        : this(groupPrefix, title, defaultValue, min, max, increment, zeroBehavior, negativeBehavior, suffixType, typeof(float), formatString, halfIncrements, includeInPreset)
+    {
+    }
+
+    /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, string, string, MiraNumberSuffixes, string, bool, bool)"/>
+    /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
+    public ModdedNumberOption(
+#pragma warning disable CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do) (Justification: Inherited.)
         string groupPrefix,
         string title,
         float defaultValue,
@@ -165,24 +172,12 @@ public class ModdedNumberOption : ModdedOption<float>
         string? formatString = null,
         bool zeroInfinity = false,
         bool includeInPreset = true)
+#pragma warning restore CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do)
         : this(groupPrefix, title, defaultValue, min, max, increment, zeroInfinity ? "∞" : "#", "#", suffixType, formatString, increment == 1f, includeInPreset)
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedNumberOption"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="defaultValue">The default value as a float.</param>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <param name="increment">The increment.</param>
-    /// <param name="zeroBehavior">Determines what is shown for zero.</param>
-    /// <param name="negativeBehavior">Determines what is shown for negative 1.</param>
-    /// <param name="suffixType">The suffix type.</param>
-    /// <param name="formatString">Optional format string for the option screen.</param>
-    /// <param name="halfIncrements">Whether increments can be split in half.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, string, string, MiraNumberSuffixes, string, bool, bool)"/>
     public ModdedNumberOption(
         string title,
         float defaultValue,
@@ -199,18 +194,7 @@ public class ModdedNumberOption : ModdedOption<float>
     {
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ModdedNumberOption"/> class.
-    /// </summary>
-    /// <param name="title">The title of the option.</param>
-    /// <param name="defaultValue">The default value as a float.</param>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <param name="increment">The increment.</param>
-    /// <param name="suffixType">The suffix type.</param>
-    /// <param name="formatString">Optional format string for the option screen.</param>
-    /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
-    /// <param name="includeInPreset">Whether to include this option in the preset or not.</param>
+    /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, MiraNumberSuffixes, string, bool, bool)"/>
     public ModdedNumberOption(
         string title,
         float defaultValue,
@@ -225,7 +209,7 @@ public class ModdedNumberOption : ModdedOption<float>
     {
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override OptionBehaviour CreateOption(
         ToggleOption toggleOpt,
         NumberOption numberOpt,
@@ -233,7 +217,7 @@ public class ModdedNumberOption : ModdedOption<float>
         PlayerOption playerOpt,
         Transform container)
     {
-        var numberOption = Object.Instantiate(numberOpt, container);
+        var numberOption = UObject.Instantiate(numberOpt, container);
         numberOption.name = $"{ParentMod!.OptionsTitleText}.NumberOption.{Title}";
 
         numberOption.SetUpFromData(Data, 20);
@@ -260,7 +244,7 @@ public class ModdedNumberOption : ModdedOption<float>
         return numberOption;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override string GetDisplayValue()
     {
         if (this is { NegativeWordValue: not "#", Value: -1 })
@@ -276,49 +260,49 @@ public class ModdedNumberOption : ModdedOption<float>
         return TrailingZeroRegex.Replace(Data.GetValueString(Value), string.Empty);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override float GetFloatData()
     {
         return Value;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override NetData GetNetData()
     {
-        return new NetData(Id, BitConverter.GetBytes(Value));
+        return new NetData(Id, BitConverter.GetBytes(_value));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override void HandleNetData(byte[] data)
     {
         SetValue(BitConverter.ToSingle(data));
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public override float GetValueFromOptionBehaviour(OptionBehaviour optionBehaviour)
     {
-        return Mathf.Clamp(optionBehaviour.GetFloat(), Min, Max);
+        return Math.Clamp(optionBehaviour.GetFloat(), Min, Max);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void OnValueChanged(float newValue)
     {
         if (OptionBehaviour && OptionBehaviour is NumberOption opt)
         {
-            opt.Value = Value;
+            opt.Value = newValue;
         }
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override float ModifyValue(float newValue, float oldValue)
     {
         return Math.Clamp(newValue, Min, Max);
     }
 
-    /// <inheritdoc />
-    protected internal override ConfigDescription? CreateDescription()
+    /// <inheritdoc/>
+    protected override ConfigDescription? CreateDescription()
     {
-        return new(string.Empty, new AcceptableValueRange<float>(Min, Max));
+        return new(string.Empty, new SafeAcceptableValueRange<float>(Min, Max));
     }
 
     /// <summary>
@@ -328,6 +312,6 @@ public class ModdedNumberOption : ModdedOption<float>
     /// <returns>Integer value.</returns>
     public static implicit operator int(ModdedNumberOption option)
     {
-        return (int)MathF.Round(option.Value, MidpointRounding.AwayFromZero);
+        return MathUtilities.RoundToInt(option.Value);
     }
 }
