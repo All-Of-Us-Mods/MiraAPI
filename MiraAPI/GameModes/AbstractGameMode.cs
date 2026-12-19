@@ -75,6 +75,11 @@ public abstract class AbstractGameMode : IOptionable
     public virtual bool ShowNormalRoleSettings => true;
 
     /// <summary>
+    /// Gets a value indicating whether roles bound to <see cref="ClassicMode"/> are also allowed in this game mode.
+    /// </summary>
+    public virtual bool AllowClassicRoles => false;
+
+    /// <summary>
     /// Gets a value indicating the default kill cooldown for impostors in this mode.
     /// </summary>
     public virtual float DefaultImpostorKillCooldown => GameOptionsManager.Instance.CurrentGameOptions.GetFloat(FloatOptionNames.KillCooldown);
