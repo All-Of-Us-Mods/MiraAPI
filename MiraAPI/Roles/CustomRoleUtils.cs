@@ -17,6 +17,30 @@ namespace MiraAPI.Roles;
 public static class CustomRoleUtils
 {
     /// <summary>
+    /// Determines whether a role's <see cref="CustomRoleConfiguration.AssociatedGameMode"/> allows it in the currently active game mode.
+    /// </summary>
+    /// <param name="role">The custom role to check.</param>
+    /// <param name="activeMode">The game mode to test against, usually <c>CustomGameModeManager.ActiveMode</c>.</param>
+    /// <returns>
+    /// <see langword="true"/> when the role belongs to <paramref name="activeMode"/>, or when that mode sets <see cref="AbstractGameMode.AllowClassicRoles"/> and the role is bound to <see cref="ClassicMode"/>.
+    /// </returns>
+    public static bool IsRoleAllowedInCurrentMode(ICustomRole role, AbstractGameMode? activeMode)
+    {
+        if (activeMode == null)
+        {
+            return false;
+        }
+
+        var associatedMode = role.Configuration.AssociatedGameMode;
+        if (associatedMode.IsInstanceOfType(activeMode))
+        {
+            return true;
+        }
+
+        return activeMode.AllowClassicRoles && associatedMode == typeof(ClassicMode);
+    }
+
+    /// <summary>
     /// Determines whether the specified <see cref="RoleBehaviour"/> can spawn in general, accounting for gamemodes and everything else.
     /// </summary>
     /// <param name="role">The <see cref="RoleBehaviour"/> you would like to check for.</param>
@@ -24,7 +48,7 @@ public static class CustomRoleUtils
     public static bool CanSpawnOnCurrentMode(RoleBehaviour role)
     {
         return role is ICustomRole custom
-            ? custom.CanSpawnOnCurrentMode() && custom.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode)
+            ? custom.CanSpawnOnCurrentMode() && IsRoleAllowedInCurrentMode(custom, CustomGameModeManager.ActiveMode)
             : (CustomGameModeManager.ActiveMode is HideAndSeekMode
                 ? role.Role is RoleTypes.Engineer or RoleTypes.Impostor
                 : !role.IsRoleBlacklisted());

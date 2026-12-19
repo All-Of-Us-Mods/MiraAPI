@@ -72,6 +72,6 @@ public abstract class GameModifier : BaseModifier
     /// <returns><see langword="true"/> if the modifier is able to spawn, otherwise <see langword="false"/>.</returns>
     public virtual bool CanSpawnOnCurrentMode()
     {
-        return CustomGameModeManager.IsClassic() && !GameManager.Instance.IsHideAndSeek();
+        return (CustomGameModeManager.IsClassic() || CustomGameModeManager.ActiveMode?.AllowClassicRoles == true) && !GameManager.Instance.IsHideAndSeek();
     }
 }

@@ -10,4 +10,5 @@ public class ExampleMode : AbstractGameMode
     public override string Description => "An example gamemode.";
     public override LoadableAsset<Sprite>? Icon => ExampleAssets.ExampleButton;
     public override Color Color => Color.red;
+    public override bool AllowClassicRoles => true;
 }
