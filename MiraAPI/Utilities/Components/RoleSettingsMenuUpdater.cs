@@ -23,25 +23,41 @@ public sealed class RoleSettingsMenuUpdater(nint cppPtr) : MonoBehaviour(cppPtr)
     private void FixedUpdate()
     {
         if (MenuState.Instance.CurrentModIdx == 0) return;
-        if (menu == null || RoleSettingMenuPatches.CurrentRole == null || RoleSettingMenuPatches.CurrentRoleOptions == null) return;
+        if (menu == null || RoleSettingMenuPatches.CurrentRole == null || RoleSettingMenuPatches.CurrentRoleGroups == null) return;
 
         var hasImage = RoleSettingMenuPatches.CurrentRole.RoleScreenshot != null;
+        var x = hasImage ? 2.17f : 1.1f;
         var num = hasImage ? -0.872f : -1;
-        foreach (var opt in RoleSettingMenuPatches.CurrentRoleOptions)
+        foreach (var group in RoleSettingMenuPatches.CurrentRoleGroups)
         {
-            var behaviour = opt.OptionBehaviour;
-
-            if (behaviour == null) continue;
-
-            if (!opt.Visible())
+            if (RoleSettingMenuPatches.CurrentRoleHeaders.TryGetValue(group, out var header) && header != null)
             {
-                behaviour.gameObject.SetActive(false);
-                continue;
+                var anyVisible = group.Options.Exists(o => o.Visible());
+                header.gameObject.SetActive(anyVisible);
+                if (anyVisible)
+                {
+                    num += -0.15f;
+                    header.transform.localPosition = new Vector3(x + 0.35f, num + 0.2f, -2f);
+                    num += -0.4f;
+                }
             }
 
-            behaviour.transform.localPosition = new Vector3(hasImage ? 2.17f : 1.1f, num, -2f);
-            behaviour.gameObject.SetActive(true);
-            num += -0.45f;
+            foreach (var opt in group.Options)
+            {
+                var behaviour = opt.OptionBehaviour;
+
+                if (behaviour == null) continue;
+
+                if (!opt.Visible())
+                {
+                    behaviour.gameObject.SetActive(false);
+                    continue;
+                }
+
+                behaviour.transform.localPosition = new Vector3(x, num, -2f);
+                behaviour.gameObject.SetActive(true);
+                num += -0.45f;
+            }
         }
 
         menu.scrollBar.SetYBoundsMax(-num - 3);
