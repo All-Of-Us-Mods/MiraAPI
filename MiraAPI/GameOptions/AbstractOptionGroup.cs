@@ -53,6 +53,11 @@ public abstract class AbstractOptionGroup
     public virtual Type? OptionableType => null;
 
     /// <summary>
+    /// Gets additional optionable types that share this option group.
+    /// </summary>
+    public virtual IReadOnlyList<Type> SharedWith => [];
+
+    /// <summary>
     /// Gets a value indicating which menu the group is in.
     /// </summary>
     public virtual MenuCategory ParentMenu => MenuCategory.Game;

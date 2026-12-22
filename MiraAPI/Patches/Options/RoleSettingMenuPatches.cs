@@ -507,7 +507,8 @@ public static class RoleSettingMenuPatches
         var type = role.GetType();
         var groups = GetRoleGroups(type)
             .Where(x => x.GroupVisible())
-            .OrderBy(x => x.GroupPriority)
+            .OrderBy(x => x.OptionableType == type ? 0 : 1)
+            .ThenBy(x => x.GroupPriority)
             .ToArray();
         var filteredOptions = groups.SelectMany(x => x.Options).ToArray();
 
@@ -556,7 +557,7 @@ public static class RoleSettingMenuPatches
     {
         return MiraPluginManager.Instance.RegisteredPlugins
             .SelectMany(x => x.InternalOptionGroups)
-            .Where(x => x.OptionableType == roleType);
+            .Where(x => x.OptionableType == roleType || x.SharedWith.Contains(roleType));
     }
 
     private static void ClearGroupHeaders(RolesSettingsMenu menu)
