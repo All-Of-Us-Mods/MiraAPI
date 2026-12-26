@@ -19,13 +19,13 @@ public class LoadableAssetWrapper<T> : LoadableAsset<T>
         LoadedAsset = asset.DontDestroy();
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override T? LoadAssetInternal()
     {
         throw new InvalidOperationException("The asset could not be loaded!");
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void ReleaseAsset()
     {
         // Does nothing

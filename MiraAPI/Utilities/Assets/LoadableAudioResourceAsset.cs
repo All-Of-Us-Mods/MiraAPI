@@ -31,7 +31,7 @@ public class LoadableAudioResourceAsset : LoadableEmbeddedAsset<AudioClip>
     {
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override AudioClip? LoadAssetInternal()
     {
         return AudioTools.LoadAudioFromResources(Path, Assembly);

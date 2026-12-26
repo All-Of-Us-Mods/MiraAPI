@@ -25,7 +25,7 @@ public class LoadableAddressableAsset<T>(string uid) : LoadableAsset<T>
         _gcAction = garbageCollection;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override T? LoadAssetInternal()
     {
         var remoteReference = new AssetReference(uid);
@@ -42,7 +42,7 @@ public class LoadableAddressableAsset<T>(string uid) : LoadableAsset<T>
         });
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void ReleaseAsset()
     {
         Addressables.Release(LoadedAsset);

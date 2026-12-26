@@ -13,7 +13,7 @@ namespace MiraAPI.Utilities.Assets;
 public class LoadableBundleAsset<T>(string name, AssetBundle bundle) : LoadableAsset<T>
     where T : UObject
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override T? LoadAssetInternal()
     {
         var asset = bundle.LoadAsset<T>(name);
@@ -24,7 +24,7 @@ public class LoadableBundleAsset<T>(string name, AssetBundle bundle) : LoadableA
         return asset;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void ReleaseAsset()
     {
         // Does nothing

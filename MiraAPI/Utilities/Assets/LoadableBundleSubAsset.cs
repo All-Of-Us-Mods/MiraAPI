@@ -10,7 +10,7 @@ namespace MiraAPI.Utilities.Assets;
 /// <param name="assetHolder">The <see cref="LoadableBundleSubAssetHolder"/> that contains the asset.</param>
 public class LoadableBundleSubAsset(string name, LoadableBundleSubAssetHolder assetHolder) : LoadableAsset<Sprite>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override Sprite? LoadAssetInternal()
     {
         assetHolder.TryInit();
@@ -23,7 +23,7 @@ public class LoadableBundleSubAsset(string name, LoadableBundleSubAssetHolder as
         return loadedAsset;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override void ReleaseAsset()
     {
         // Does nothing

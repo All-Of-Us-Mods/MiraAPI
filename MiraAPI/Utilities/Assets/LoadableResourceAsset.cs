@@ -37,7 +37,7 @@ public class LoadableResourceAsset : LoadableEmbeddedAsset<Sprite>
         _pixelsPerUnit = pixelsPerUnit;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     protected override Sprite? LoadAssetInternal()
     {
         return SpriteTools.LoadSpriteFromPath(Path, Assembly, _pixelsPerUnit);
