@@ -50,14 +50,19 @@ public interface IModdedOption
     BaseGameSetting Data { get; }
 
     /// <summary>
-    /// Gets the <see cref="global::OptionBehaviour"/> object of the option.
+    /// Gets or sets the <see cref="global::OptionBehaviour"/> object of the option.
     /// </summary>
-    OptionBehaviour? OptionBehaviour { get; }
+    OptionBehaviour? OptionBehaviour { get; set; }
 
     /// <summary>
     /// Gets or sets the visibility function for the option.
     /// </summary>
     Func<bool> Visible { get; set; }
+
+    /// <summary>
+    /// Gets or sets the role types that also show this option.
+    /// </summary>
+    IReadOnlyList<Type> SharedWith { get; set; }
 
     /// <summary>
     /// Gets or sets a getter event for the option, allowing for dynamic values based on external circumstances.
