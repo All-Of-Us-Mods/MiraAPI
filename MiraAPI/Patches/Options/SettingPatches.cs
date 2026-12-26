@@ -27,7 +27,7 @@ public static class SettingPatches
         ref string __result,
         [HarmonyArgument(0)] float value)
     {
-        return SetResult(ref __result, value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString, __instance.ZeroIsInfinity, __instance);
+        return SetResult(ref __result, value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString, __instance);
     }
 
     /// <summary>
@@ -44,31 +44,23 @@ public static class SettingPatches
         ref string __result,
         [HarmonyArgument(0)] float value)
     {
-        return SetResult(ref __result, value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString, __instance.ZeroIsInfinity, __instance);
+        return SetResult(ref __result, value, (MiraNumberSuffixes)__instance.SuffixType, __instance.FormatString, __instance);
     }
 
-    private static bool SetResult(ref string __result, float value, MiraNumberSuffixes suffix, string formatString, bool zeroIsInfinity, BaseGameSetting setting)
+    private static bool SetResult(ref string __result, float value, MiraNumberSuffixes suffix, string formatString, BaseGameSetting setting)
     {
         var custom = ModdedOptionsManager.ModdedOptions.Values.FirstOrDefault(opt => opt.Data == setting);
 
-        if (custom is ModdedNumberOption moddedNumberOption)
+        if (custom is not ModdedNumberOption moddedNumberOption)
+            return true;
+
+        if (moddedNumberOption.NegativeWordValue != "#" && Math.Abs(value + 1f) < 0.0001f)
         {
-            if (moddedNumberOption.NegativeWordValue != "#" && (int)value == -1)
-            {
-                __result = $"<b>{moddedNumberOption.NegativeWordValue}</b>";
-            }
-            else if (moddedNumberOption.ZeroWordValue != "#" && Math.Abs(value) < 0.0001f)
-            {
-                __result = $"<b>{moddedNumberOption.ZeroWordValue}</b>";
-            }
-            else
-            {
-                __result = Helpers.FormatValue(value, suffix, formatString);
-            }
+            __result = $"<b>{moddedNumberOption.NegativeWordValue}</b>";
         }
-        else if (zeroIsInfinity && Math.Abs(value) < 0.0001f)
+        else if (moddedNumberOption.ZeroWordValue != "#" && Math.Abs(value) < 0.0001f)
         {
-            __result = "<b>∞</b>";
+            __result = $"<b>{moddedNumberOption.ZeroWordValue}</b>";
         }
         else
         {

@@ -1377,4 +1377,34 @@ public static class Helpers
                        underlyingType == typeof(long);
         }
     }
+
+    internal static T RunInNoGcRegion<T>(Func<T> action, long totalSize = 4096)
+    {
+        var inNoGc = GC.TryStartNoGCRegion(totalSize, true);
+
+        if (!inNoGc)
+            Error($"Could not start NoGCRegion of size {totalSize} bytes, there is the possibility of injected unmanaged classes being garbage collected as per BepInEx/Il2CppInterop/issues/40");
+
+        try
+        {
+            return action();
+        }
+        finally
+        {
+            if (inNoGc)
+                TryEndNoGCRegion();
+        }
+    }
+
+    internal static void TryEndNoGCRegion()
+    {
+        try
+        {
+            GC.EndNoGCRegion();
+        }
+        catch (InvalidOperationException)
+        {
+            // Region already ended early, calling it just resets whatever internal state for a future region
+        }
+    }
 }

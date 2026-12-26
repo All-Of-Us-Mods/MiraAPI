@@ -13,6 +13,8 @@ namespace MiraAPI.Utilities.Assets;
 /// <param name="bundle">The <see cref="AssetBundle"/> that contains the assets.</param>
 public class LoadableBundleSubAssetHolder(string[] names, AssetBundle bundle)
 {
+    private readonly Dictionary<string, Sprite> _spriteLookup = [];
+
     /// <summary>
     /// Gets the sprites contained within the asset.
     /// </summary>
@@ -47,17 +49,26 @@ public class LoadableBundleSubAssetHolder(string[] names, AssetBundle bundle)
 
             foreach (var obj in loadedAssets)
             {
-                var img = obj.TryCast<Sprite>();
-
-                if (img == null)
+                if (!obj.TryCast<Sprite>(out var img))
                     continue;
 
                 img.DontDestroy().DontUnload();
                 newSprites.Add(img);
+                _spriteLookup.TryAdd(img.name, img);
             }
         }
 
         SubSprites = [.. newSprites];
+    }
+
+    /// <summary>
+    /// Attempts to search and return a contained sprite by name.
+    /// </summary>
+    /// <param name="name">The name of the sprite to look for.</param>
+    /// <returns>The sprite, if found, otherwise null.</returns>
+    public Sprite? GetSprite(string name)
+    {
+        return _spriteLookup.GetValueOrDefault(name);
     }
 
     /// <summary>
@@ -77,6 +88,7 @@ public class LoadableBundleSubAssetHolder(string[] names, AssetBundle bundle)
         }
 
         SubSprites = [];
+        _spriteLookup.Clear();
         return true;
     }
 }

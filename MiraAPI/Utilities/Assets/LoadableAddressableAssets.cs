@@ -47,7 +47,7 @@ public class LoadableAddressableAssets<T>(string key)
     /// Loads the asset from addressables.
     /// </summary>
     /// <returns>The asset.</returns>
-    /// <exception cref="Exception">The asset did not load properly.</exception>
+    /// <exception cref="InvalidOperationException">The asset did not load properly.</exception>
     public ReadOnlyCollection<T> LoadAssets()
     {
         if (LoadedAssets != null)
@@ -57,22 +57,17 @@ public class LoadableAddressableAssets<T>(string key)
 
         var locations = Addressables.LoadResourceLocationsAsync(key).WaitForCompletion();
 
-        if (!GC.TryStartNoGCRegion(4096, true)) Error("Could not start NoGCRegion of size 4kb, there is the possibility of injected unmanaged classes being garbage collected as per BepInEx/Il2CppInterop/issues/40");
-
-        var assetsIList = Addressables.LoadAssetsAsync<T>(locations, null, false).WaitForCompletion();
-        if (assetsIList == null)
+        return Helpers.RunInNoGcRegion(() =>
         {
-            GC.EndNoGCRegion();
-            throw new InvalidOperationException($"INVALID ASSET/s: {key}");
-        }
+            var assetsIList = Addressables.LoadAssetsAsync<T>(locations, null, false).WaitForCompletion()
+                ?? throw new InvalidOperationException($"INVALID ASSET/s: {key}");
 
-        var assetsList = new CppCollections.List<T>(assetsIList.Pointer);
-        LoadedAssets = assetsList.ToArray().ToList();
+            var assetsList = new CppCollections.List<T>(assetsIList.Pointer);
+            LoadedAssets = assetsList.ToArray().ToList();
 
-        _gcAction?.Invoke(this);
-        GC.EndNoGCRegion();
-
-        return loaded!;
+            _gcAction?.Invoke(this);
+            return loaded!;
+        });
     }
 
     /// <summary>

@@ -25,45 +25,26 @@ public class LoadableAddressableAsset<T>(string uid) : LoadableAsset<T>
         _gcAction = garbageCollection;
     }
 
-    /// <summary>
-    /// Loads the asset from addressables.
-    /// </summary>
-    /// <returns>The asset.</returns>
-    /// <exception cref="Exception">The asset did not load properly.</exception>
-    public override T LoadAsset()
+    /// <inheritdoc />
+    protected override T? LoadAssetInternal()
     {
-        if (LoadedAsset != null)
-        {
-            return LoadedAsset;
-        }
-
         var remoteReference = new AssetReference(uid);
-
-        if (!GC.TryStartNoGCRegion(4096, true)) Error("Could not start NoGCRegion of size 4kb, there is the possibility of injected unmanaged classes being garbage collected as per BepInEx/Il2CppInterop/issues/40");
-
-        LoadedAsset = remoteReference.LoadAssetAsync<T>().WaitForCompletion();
-        if (LoadedAsset == null)
+        return Helpers.RunInNoGcRegion(() =>
         {
-            GC.EndNoGCRegion();
-            throw new InvalidOperationException($"INVALID ASSET: {uid}");
-        }
+            var asset = remoteReference.LoadAssetAsync<T>().WaitForCompletion();
 
-        _gcAction?.Invoke(this);
-        GC.EndNoGCRegion();
+            if (!asset)
+                throw new InvalidOperationException($"INVALID ASSET: {uid}");
 
-        return LoadedAsset;
+            LoadedAsset = asset;
+            _gcAction?.Invoke(this);
+            return asset;
+        });
     }
 
     /// <inheritdoc />
-    public override bool UnloadAsset()
+    protected override void ReleaseAsset()
     {
-        if (LoadedAsset == null)
-        {
-            return false;
-        }
-
         Addressables.Release(LoadedAsset);
-        LoadedAsset = null;
-        return true;
     }
 }
