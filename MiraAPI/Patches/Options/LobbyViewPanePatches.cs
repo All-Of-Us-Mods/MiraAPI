@@ -605,8 +605,8 @@ public static class LobbyViewPanePatches
             .Where(x => !x.IsCustomRole() &&
                         GameOptionsManager.Instance.CurrentGameOptions.RoleOptions.GetNumPerGame(x.Role) > 0)
             .Select(x => (Role: x, Options: RoleSettingMenuPatches.GetRoleGroups(x)
-                .Where(y => y.GroupVisible())
-                .OrderBy(y => y.GroupPriority)
+                .Where(y => y.Group.GroupVisible())
+                .OrderBy(y => y.Group.GroupPriority)
                 .SelectMany(y => y.Options)
                 .Where(y => y.Visible())
                 .ToList()))

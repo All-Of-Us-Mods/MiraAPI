@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using MiraAPI.Patches.Options;
 using Reactor.Utilities.Attributes;
 using UnityEngine;
@@ -20,19 +21,26 @@ public sealed class RoleSettingsMenuUpdater(nint cppPtr) : MonoBehaviour(cppPtr)
         menu = GetComponent<RolesSettingsMenu>();
     }
 
+    private void OnDisable()
+    {
+        RoleSettingMenuPatches.RestoreRoleOptions();
+    }
+
     private void FixedUpdate()
     {
         if (menu == null || RoleSettingMenuPatches.CurrentRole == null || RoleSettingMenuPatches.CurrentRoleGroups == null) return;
+
+        RoleSettingMenuPatches.LinkRoleOptions();
 
         var hasImage = RoleSettingMenuPatches.CurrentRole.RoleScreenshot != null;
         var end = RoleSettingMenuPatches.VanillaOptionsEnd;
         var x = end?.x ?? (hasImage ? 2.17f : 1.1f);
         var num = end?.y ?? (hasImage ? -0.872f : -1);
-        foreach (var group in RoleSettingMenuPatches.CurrentRoleGroups)
+        foreach (var (group, options) in RoleSettingMenuPatches.CurrentRoleGroups)
         {
             if (RoleSettingMenuPatches.CurrentRoleHeaders.TryGetValue(group, out var header) && header != null)
             {
-                var anyVisible = group.Options.Exists(o => o.Visible());
+                var anyVisible = options.Any(o => o.Visible());
                 header.gameObject.SetActive(anyVisible);
                 if (anyVisible)
                 {
@@ -42,7 +50,7 @@ public sealed class RoleSettingsMenuUpdater(nint cppPtr) : MonoBehaviour(cppPtr)
                 }
             }
 
-            foreach (var opt in group.Options)
+            foreach (var opt in options)
             {
                 var behaviour = opt.OptionBehaviour;
 

@@ -33,9 +33,10 @@ public static class RoleSettingMenuPatches
     private static readonly Dictionary<RoleOptionsGroup, bool> RoleGroupHidden = [];
 
     internal static RoleBehaviour? CurrentRole;
-    internal static AbstractOptionGroup[]? CurrentRoleGroups;
+    internal static (AbstractOptionGroup Group, IModdedOption[] Options)[]? CurrentRoleGroups;
     internal static readonly Dictionary<AbstractOptionGroup, CategoryHeaderMasked> CurrentRoleHeaders = [];
     internal static Vector2? VanillaOptionsEnd;
+    private static readonly Dictionary<IModdedOption, (OptionBehaviour Role, OptionBehaviour? Original)> BorrowedOptions = [];
 
     private const string RoleGroupHeaderName = "RoleGroupHeader";
 
@@ -59,6 +60,7 @@ public static class RoleSettingMenuPatches
     {
         CurrentRole = null;
         CurrentRoleGroups = null;
+        ClearGroupHeaders(roleMenu);
 
         roleMenu.QuotaTabSelectables.Clear();
         roleMenu.roleChances.Clear();
@@ -507,12 +509,15 @@ public static class RoleSettingMenuPatches
 
         var type = role.GetType();
         var groups = GetRoleGroups(type)
-            .Where(x => x.GroupVisible())
-            .OrderBy(x => x.OptionableType == type ? 0 : 1)
-            .ThenBy(x => x.GroupPriority)
+            .Where(x => x.Group.GroupVisible())
+            .OrderBy(x => x.Group.OptionableType == type ? 0 : 1)
+            .ThenBy(x => x.Group.GroupPriority)
             .ToArray();
 
-        CreateRoleGroupOptions(__instance, groups, groups.Skip(1));
+        CreateRoleGroupOptions(
+            __instance,
+            groups,
+            groups.Where((x, i) => i > 0 || x.Group.OptionableType != type).Select(x => x.Group));
     }
 
     private static void AddVanillaRoleOptions(RolesSettingsMenu menu, RoleBehaviour role)
@@ -528,12 +533,12 @@ public static class RoleSettingMenuPatches
         }
 
         var groups = GetRoleGroups(role)
-            .Where(x => x.GroupVisible())
-            .OrderBy(x => x.GroupPriority)
+            .Where(x => x.Group.GroupVisible())
+            .OrderBy(x => x.Group.GroupPriority)
             .ToArray();
 
         CurrentRole = role;
-        CreateRoleGroupOptions(menu, groups, groups);
+        CreateRoleGroupOptions(menu, groups, groups.Select(x => x.Group));
 
         if (groups.Length > 0)
         {
@@ -549,7 +554,7 @@ public static class RoleSettingMenuPatches
 
     private static void CreateRoleGroupOptions(
         RolesSettingsMenu __instance,
-        AbstractOptionGroup[] groups,
+        (AbstractOptionGroup Group, IModdedOption[] Options)[] groups,
         IEnumerable<AbstractOptionGroup> headerGroups)
     {
         foreach (var group in headerGroups)
@@ -559,6 +564,7 @@ public static class RoleSettingMenuPatches
 
         foreach (var option in groups.SelectMany(x => x.Options))
         {
+            var original = option.OptionBehaviour;
             var newOpt = option.CreateOption(
                 __instance.checkboxOrigin,
                 __instance.numberOptionOrigin,
@@ -585,19 +591,18 @@ public static class RoleSettingMenuPatches
 
             newOpt.gameObject.SetActive(false);
             newOpt.Initialize();
+            BorrowedOptions[option] = (newOpt, original);
         }
 
         CurrentRoleGroups = groups;
     }
 
-    internal static IEnumerable<AbstractOptionGroup> GetRoleGroups(Type roleType)
+    internal static IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> GetRoleGroups(Type roleType)
     {
-        return MiraPluginManager.Instance.RegisteredPlugins
-            .SelectMany(x => x.InternalOptionGroups)
-            .Where(x => x.OptionableType == roleType || x.SharedWith.Contains(roleType));
+        return GetRoleGroups(type => type == roleType);
     }
 
-    internal static IEnumerable<AbstractOptionGroup> GetRoleGroups(RoleBehaviour role)
+    internal static IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> GetRoleGroups(RoleBehaviour role)
     {
         if (role.IsCustomRole())
         {
@@ -606,17 +611,67 @@ public static class RoleSettingMenuPatches
 
         var roleName = role.GetIl2CppType().FullName;
 
+        return GetRoleGroups(type => type != null &&
+                                     typeof(RoleBehaviour).IsAssignableFrom(type) &&
+                                     Il2CppType.From(type).FullName == roleName);
+    }
+
+    private static IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> GetRoleGroups(Func<Type?, bool> isRole)
+    {
         return MiraPluginManager.Instance.RegisteredPlugins
             .SelectMany(x => x.InternalOptionGroups)
-            .Where(x => IsVanillaRole(x.OptionableType) || x.SharedWith.Any(IsVanillaRole));
+            .Select(group =>
+            {
+                if (isRole(group.OptionableType) || group.SharedWith.Any(isRole))
+                {
+                    return (Group: group, Options: group.Options.ToArray());
+                }
 
-        bool IsVanillaRole(Type? type) => type != null &&
-                                          typeof(RoleBehaviour).IsAssignableFrom(type) &&
-                                          Il2CppType.From(type).FullName == roleName;
+                return (Group: group, Options: group.Options.Where(x => x.SharedWith.Any(isRole)).ToArray());
+            })
+            .Where(x => x.Options.Length > 0);
+    }
+
+    internal static void LinkRoleOptions()
+    {
+        foreach (var (option, borrowed) in BorrowedOptions)
+        {
+            option.OptionBehaviour = borrowed.Role;
+        }
+    }
+
+    internal static void RestoreRoleOptions()
+    {
+        foreach (var (option, borrowed) in BorrowedOptions)
+        {
+            var original = borrowed.Original;
+            option.OptionBehaviour = original;
+
+            if (original == null)
+            {
+                continue;
+            }
+
+            if (original.TryCast<ToggleOption>() is { } toggle)
+            {
+                toggle.CheckMark.enabled = option.GetFloatData() > 0;
+            }
+            else if (original.TryCast<NumberOption>() is { } number)
+            {
+                number.Value = option.GetFloatData();
+            }
+            else if (original.TryCast<StringOption>() is { } text)
+            {
+                text.Value = (int)option.GetFloatData();
+            }
+        }
     }
 
     private static void ClearGroupHeaders(RolesSettingsMenu menu)
     {
+        RestoreRoleOptions();
+        BorrowedOptions.Clear();
+
         foreach (var header in menu.AdvancedRolesSettings.GetComponentsInChildren<CategoryHeaderMasked>(true))
         {
             if (header.name == RoleGroupHeaderName)
@@ -847,7 +902,7 @@ public static class RoleSettingMenuPatches
         }
 
         if (GetRoleGroups(role.GetType())
-                .Any(x => x.GroupVisible() && x.Options.Any(y => y.Visible())))
+                .Any(x => x.Group.GroupVisible() && x.Options.Any(y => y.Visible())))
         {
             var newButton = UObject.Instantiate(roleOptionSetting.buttons[0], roleOptionSetting.transform);
             newButton.name = "ConfigButton";
