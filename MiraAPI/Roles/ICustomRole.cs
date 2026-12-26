@@ -347,7 +347,7 @@ public interface ICustomRole : IOptionable
     /// <returns><see langword="true"/> if the role is able to spawn, otherwise <see langword="false"/>.</returns>
     bool CanSpawnOnCurrentMode()
     {
-        return Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode);
+        return CustomRoleUtils.IsRoleAllowedInCurrentMode(this, CustomGameModeManager.ActiveMode);
     }
 
     /// <summary>

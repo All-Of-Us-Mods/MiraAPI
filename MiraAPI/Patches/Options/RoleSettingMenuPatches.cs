@@ -218,7 +218,7 @@ public static class RoleSettingMenuPatches
                     foreach (var grouping in sortedRoleGroups)
                     {
                         if (!grouping.Any() ||
-                            grouping.All(x => x.Configuration.HideSettings || !x.VisibleInSettings() || !x.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode)))
+                            grouping.All(x => x.Configuration.HideSettings || !x.VisibleInSettings() || !CustomRoleUtils.IsRoleAllowedInCurrentMode(x, CustomGameModeManager.ActiveMode)))
                         {
                             continue;
                         }
