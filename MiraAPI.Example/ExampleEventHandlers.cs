@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using System.Linq;
+using AmongUs.GameOptions;
+using MiraAPI.GameOptions;
 using MiraAPI.Events;
 using MiraAPI.Events.Mira;
 using MiraAPI.Events.Vanilla.Gameplay;
@@ -7,11 +9,12 @@ using MiraAPI.Events.Vanilla.Map;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Events.Vanilla.Meeting.Voting;
 using MiraAPI.Events.Vanilla.Player;
+using MiraAPI.Events.Vanilla.Usables;
 using MiraAPI.Example.Buttons.Freezer;
+using MiraAPI.Example.Options.Roles;
 using MiraAPI.Example.Roles;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
-
 namespace MiraAPI.Example;
 
 [RegisterEventContainer]
@@ -111,5 +114,14 @@ public static class ExampleEventHandlers
     {
         Logger<ExamplePlugin>.Warning("Freeze button cancelled!");
         @event.Button.OverrideName("Freeze Canceled");
+    }
+
+    [RegisterEvent]
+    public static void EngineerEnterVentHandler(EnterVentEvent @event)
+    {
+        if (@event.Player.Data.Role.Role == RoleTypes.Engineer && !OptionGroupSingleton<EngineerOptions>.Instance.CanVent)
+        {
+            @event.Cancel();
+        }
     }
 }
