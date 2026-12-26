@@ -22,12 +22,12 @@ public sealed class RoleSettingsMenuUpdater(nint cppPtr) : MonoBehaviour(cppPtr)
 
     private void FixedUpdate()
     {
-        if (MenuState.Instance.CurrentModIdx == 0) return;
         if (menu == null || RoleSettingMenuPatches.CurrentRole == null || RoleSettingMenuPatches.CurrentRoleGroups == null) return;
 
         var hasImage = RoleSettingMenuPatches.CurrentRole.RoleScreenshot != null;
-        var x = hasImage ? 2.17f : 1.1f;
-        var num = hasImage ? -0.872f : -1;
+        var end = RoleSettingMenuPatches.VanillaOptionsEnd;
+        var x = end?.x ?? (hasImage ? 2.17f : 1.1f);
+        var num = end?.y ?? (hasImage ? -0.872f : -1);
         foreach (var group in RoleSettingMenuPatches.CurrentRoleGroups)
         {
             if (RoleSettingMenuPatches.CurrentRoleHeaders.TryGetValue(group, out var header) && header != null)
@@ -60,6 +60,6 @@ public sealed class RoleSettingsMenuUpdater(nint cppPtr) : MonoBehaviour(cppPtr)
             }
         }
 
-        menu.scrollBar.SetYBoundsMax(-num - 3);
+        menu.scrollBar.SetYBoundsMax(-num - (MenuState.Instance.CurrentModIdx == 0 ? 2f : 3f));
     }
 }
