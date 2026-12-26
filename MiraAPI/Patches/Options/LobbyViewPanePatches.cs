@@ -488,8 +488,7 @@ public static class LobbyViewPanePatches
                 viewSettingsInfoPanelRoleVariant.transform.localScale = Vector3.one;
                 viewSettingsInfoPanelRoleVariant.transform.localPosition = new Vector3(num2, num, -2f);
 
-                var advancedRoleOptions = SelectedMod.InternalOptionGroups
-                    .Where(x => x.OptionableType == customRole.GetType())
+                var advancedRoleOptions = RoleSettingMenuPatches.GetRoleGroups(customRole.GetType())
                     .SelectMany(x => x.Options)
                     .ToList();
 
@@ -627,8 +626,7 @@ public static class LobbyViewPanePatches
         var num = viewPanel.yPosStart;
         var num2 = 1.08f;
 
-        var filteredOptions = SelectedMod.InternalOptionGroups
-            .Where(x => x.OptionableType == roleType)
+        var filteredOptions = RoleSettingMenuPatches.GetRoleGroups(roleType)
             .SelectMany(x => x.Options)
             .ToList();
 
