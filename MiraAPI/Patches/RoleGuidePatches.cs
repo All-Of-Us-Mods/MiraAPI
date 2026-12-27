@@ -2150,7 +2150,6 @@ public static class RoleGuidePatches
         }
         else if (_settingsPage == 0)
         {
-            vanillaEntries.AddRange(BuildVanillaRoleSettingsEntries());
             ShowSettingsRows(vanillaEntries, scrollToTop);
             RepurposeSortButtons(true);
         }
@@ -2210,26 +2209,6 @@ public static class RoleGuidePatches
         }
 
         return entries;
-    }
-
-    private static List<KeyValuePair<string, string>> BuildVanillaRoleSettingsEntries()
-    {
-        var roleOptions = GameOptionsManager.Instance.CurrentGameOptions.RoleOptions;
-        return
-        [
-            .. CustomRoleManager.AllRoles
-                .Where(role => role is not ICustomRole &&
-                               role.Role is not RoleTypes.Crewmate and not RoleTypes.Impostor and
-                               not RoleTypes.CrewmateGhost and not RoleTypes.ImpostorGhost &&
-                               CustomRoleUtils.CanSpawnOnCurrentMode(role))
-                .Select(role => new KeyValuePair<string, string>(
-                    role.NiceName,
-                    string.Format(
-                        CultureInfo.InvariantCulture,
-                        "{0} at {1}%",
-                        roleOptions.GetNumPerGame(role.Role),
-                        roleOptions.GetChancePerGame(role.Role)))),
-        ];
     }
 
     private static void ShowSettingsEntries(
