@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -40,6 +41,9 @@ public static class Helpers
     private const BindingFlags StaticInstanceFlags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
     internal const float MatchInfoGuideBaseScale = 1.3f;
+    private const int WikiColumnLength = 36;
+    private const int WikiMinLineSize = 75;
+    private const int WikiSmallGroupSize = 4;
     private static NumberOption? _advancedSettingsRowPrefab;
 
     /// <summary>
@@ -75,8 +79,8 @@ public static class Helpers
         IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> sections,
         Type? ownType)
     {
-        var headerAdded = false;
-        var builder = new StringBuilder();
+        var left = new List<string>();
+        var right = new List<string>();
         var ordered = sections
             .Where(x => x.Group.GroupVisible())
             .OrderBy(x => x.Group.OptionableType == ownType ? 0 : 1)
@@ -109,22 +113,19 @@ public static class Helpers
 
             allHiddenKeys.UnionWith(summaryGroups.Keys);
 
+            var isExtraGroup = groupHeaderNeeded;
+            var column = isExtraGroup ? new List<string>() : left;
+
             void EnsureHeader()
             {
-                if (!headerAdded)
+                if (!groupHeaderNeeded)
                 {
-                    builder.AppendLine(MiraApiPlugin.Culture, $"\n<size=50%> \n</size><b><color=#29D7B5>{MiraLocaleManager.Get("Options")}</color></b>");
-                    headerAdded = true;
+                    return;
                 }
 
-                if (groupHeaderNeeded)
-                {
-                    var color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor) ? Color.white : group.GroupColor;
-                    builder.AppendLine(
-                        MiraApiPlugin.Culture,
-                        $"<size=50%> \n</size><b><color=#{ColorUtility.ToHtmlStringRGB(color)}>{MiraLocaleManager.Get(group.GroupName, group.GroupName)}</color></b>");
-                    groupHeaderNeeded = false;
-                }
+                var color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor) ? Color.white : group.GroupColor;
+                column.Add($"<b><color=#{ColorUtility.ToHtmlStringRGB(color)}>{MiraLocaleManager.Get(group.GroupName, group.GroupName)}</color></b>");
+                groupHeaderNeeded = false;
             }
 
             foreach (var option in options)
@@ -142,7 +143,7 @@ public static class Helpers
                             continue;
 
                         EnsureHeader();
-                        builder.AppendLine(line);
+                        column.AddRange(line.TrimEnd().Split('\n'));
                     }
                 }
 
@@ -151,13 +152,90 @@ public static class Helpers
 
                 EnsureHeader();
 
-                builder.Append(TranslationController.Instance.GetString(key))
-                    .Append(": ")
-                    .AppendLine(option.GetDisplayValue());
+                column.Add($"{TranslationController.Instance.GetString(key)}: {option.GetDisplayValue()}");
+            }
+
+            if (!isExtraGroup || column.Count == 0)
+            {
+                continue;
+            }
+
+            var isBig = column.Count - 1 > WikiSmallGroupSize;
+            var target = isBig && left.Count > 0 && right.Count <= left.Count ? right : left;
+
+            if (target.Count > 0)
+            {
+                target.Add(string.Empty);
+            }
+
+            target.AddRange(column);
+        }
+
+        if (left.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder();
+        builder.Append("\n<size=50%> \n</size>");
+        left.Insert(0, $"<b><color=#29D7B5>{MiraLocaleManager.Get("Options")}</color></b>");
+
+        if (right.Count > 0)
+        {
+            left = left.SelectMany(WrapColumnLine).Select(ShrinkColumnLine).ToList();
+            right = right.SelectMany(WrapColumnLine).Select(ShrinkColumnLine).ToList();
+        }
+
+        for (var i = 0; i < Math.Max(left.Count, right.Count); i++)
+        {
+            builder.Append(i < left.Count ? left[i] : string.Empty);
+
+            if (i < right.Count && right[i].Length > 0)
+            {
+                builder.Append("<pos=50%>").Append(right[i]);
+            }
+
+            builder.AppendLine();
+        }
+
+        return builder.ToString();
+    }
+
+    private static IEnumerable<string> WrapColumnLine(string line)
+    {
+        if (line.StartsWith("<b>", StringComparison.Ordinal))
+        {
+            yield return line;
+            yield break;
+        }
+
+        var current = string.Empty;
+
+        foreach (var word in line.Split(' '))
+        {
+            var next = current.Length == 0 ? word : $"{current} {word}";
+
+            if (current.Trim().Length > 0 && Regex.Replace(next, "<.*?>", string.Empty).Length > WikiColumnLength * 100 / WikiMinLineSize)
+            {
+                yield return current;
+                current = word;
+            }
+            else
+            {
+                current = next;
             }
         }
 
-        return builder.Length == 0 ? string.Empty : builder.ToString();
+        yield return current;
+    }
+
+    private static string ShrinkColumnLine(string line)
+    {
+        var length = Regex.Replace(line, "<.*?>", string.Empty).Length;
+
+        return length > WikiColumnLength
+            ? $"<size={Math.Max(WikiColumnLength * 100 / length, WikiMinLineSize)}%>{line}</size>"
+            : line;
     }
 
     /// <summary>
