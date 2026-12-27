@@ -13,6 +13,7 @@ using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using MiraAPI.Patches.Options;
 using MiraAPI.Roles;
 using MiraAPI.Translation;
 using MiraAPI.Utilities.Assets;
@@ -60,71 +61,100 @@ public static class Helpers
     /// <returns>The options text of the provided type.</returns>
     public static string GetOptionsText(Type classType)
     {
-        var group = ModdedOptionsManager.Groups.FirstOrDefault(x => x.OptionableType == classType);
+        return BuildOptionsText(RoleSettingMenuPatches.GetRoleGroups(classType), classType);
+    }
 
-        if (group == null)
-        {
-            return string.Empty;
-        }
+    internal static string GetOptionsText(RoleBehaviour role)
+    {
+        return BuildOptionsText(
+            RoleSettingMenuPatches.GetRoleGroups(role),
+            role.IsCustomRole() ? role.GetType() : null);
+    }
 
+    private static string BuildOptionsText(
+        IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> sections,
+        Type? ownType)
+    {
         var headerAdded = false;
-        var options = group.Children;
         var builder = new StringBuilder();
-        var allHiddenKeys = new HashSet<StringNames>();
-        var summaryGroups = new Dictionary<StringNames, WikiSummaryGroup>();
+        var ordered = sections
+            .Where(x => x.Group.GroupVisible())
+            .OrderBy(x => x.Group.OptionableType == ownType ? 0 : 1)
+            .ThenBy(x => x.Group.GroupPriority)
+            .ToArray();
 
-        if (group is IWikiSummaryProvider provider && provider.SummaryGroups != null)
+        for (var i = 0; i < ordered.Length; i++)
         {
-            foreach (var (header, summaryGroup) in provider.SummaryGroups)
+            var (group, options) = ordered[i];
+            var groupHeaderNeeded = i > 0 || ownType == null || group.OptionableType != ownType;
+            var allHiddenKeys = new HashSet<StringNames>();
+            var summaryGroups = new Dictionary<StringNames, WikiSummaryGroup>();
+
+            if (options.Length == group.Options.Count)
             {
-                summaryGroups[header] = summaryGroup;
-                allHiddenKeys.UnionWith(summaryGroup.HiddenKeys);
-            }
-        }
-        else if (group is ISummarizedOptions summariser && summariser.WikiHiddenOptionKeys?.Count is > 0)
-        {
-            summaryGroups[summariser.WikiHiddenOptionKeys.First()] = new(summariser.WikiHiddenOptionKeys, summariser.GetWikiOptionSummaryLines);
-            allHiddenKeys.UnionWith(summariser.WikiHiddenOptionKeys);
-        }
-
-        allHiddenKeys.UnionWith(summaryGroups.Keys);
-
-        void EnsureHeader()
-        {
-            if (headerAdded)
-                return;
-
-            builder.AppendLine(MiraApiPlugin.Culture, $"\n<size=50%> \n</size><b><color=#29D7B5>{MiraLocaleManager.Get("Options")}</color></b>");
-            headerAdded = true;
-        }
-
-        foreach (var option in options)
-        {
-            if (!option.Visible())
-                continue;
-
-            var key = option.StringName;
-
-            if (summaryGroups.TryGetValue(key, out var summaryGroup))
-            {
-                foreach (var line in summaryGroup.SummaryLines())
+                if (group is IWikiSummaryProvider provider && provider.SummaryGroups != null)
                 {
-                    if (string.IsNullOrWhiteSpace(line))
-                        continue;
-
-                    EnsureHeader();
-                    builder.AppendLine(line);
+                    foreach (var (header, summaryGroup) in provider.SummaryGroups)
+                    {
+                        summaryGroups[header] = summaryGroup;
+                        allHiddenKeys.UnionWith(summaryGroup.HiddenKeys);
+                    }
+                }
+                else if (group is ISummarizedOptions summariser && summariser.WikiHiddenOptionKeys?.Count is > 0)
+                {
+                    summaryGroups[summariser.WikiHiddenOptionKeys.First()] = new(summariser.WikiHiddenOptionKeys, summariser.GetWikiOptionSummaryLines);
+                    allHiddenKeys.UnionWith(summariser.WikiHiddenOptionKeys);
                 }
             }
 
-            if (allHiddenKeys.Contains(key))
-                continue;
+            allHiddenKeys.UnionWith(summaryGroups.Keys);
 
-            EnsureHeader();
+            void EnsureHeader()
+            {
+                if (!headerAdded)
+                {
+                    builder.AppendLine(MiraApiPlugin.Culture, $"\n<size=50%> \n</size><b><color=#29D7B5>{MiraLocaleManager.Get("Options")}</color></b>");
+                    headerAdded = true;
+                }
 
-            builder.Append(TranslationController.Instance.GetString(key))
-                .Append(": ")
-                .AppendLine(option.GetDisplayValue());
+                if (groupHeaderNeeded)
+                {
+                    var color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor) ? Color.white : group.GroupColor;
+                    builder.AppendLine(
+                        MiraApiPlugin.Culture,
+                        $"<size=50%> \n</size><b><color=#{ColorUtility.ToHtmlStringRGB(color)}>{MiraLocaleManager.Get(group.GroupName, group.GroupName)}</color></b>");
+                    groupHeaderNeeded = false;
+                }
+            }
+
+            foreach (var option in options)
+            {
+                if (!option.Visible())
+                    continue;
+
+                var key = option.StringName;
+
+                if (summaryGroups.TryGetValue(key, out var summaryGroup))
+                {
+                    foreach (var line in summaryGroup.SummaryLines())
+                    {
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
+
+                        EnsureHeader();
+                        builder.AppendLine(line);
+                    }
+                }
+
+                if (allHiddenKeys.Contains(key))
+                    continue;
+
+                EnsureHeader();
+
+                builder.Append(TranslationController.Instance.GetString(key))
+                    .Append(": ")
+                    .AppendLine(option.GetDisplayValue());
+            }
         }
 
         return builder.Length == 0 ? string.Empty : builder.ToString();

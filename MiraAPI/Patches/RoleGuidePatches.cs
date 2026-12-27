@@ -1837,7 +1837,7 @@ public static class RoleGuidePatches
                 role.Role.ToString(),
                 titleTxt,
                 role.RoleIconColor,
-                description,
+                description + Helpers.GetOptionsText(role),
                 []);
         }
     }
