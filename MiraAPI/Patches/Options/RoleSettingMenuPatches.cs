@@ -618,6 +618,12 @@ public static class RoleSettingMenuPatches
 
     private static IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> GetRoleGroups(Func<Type?, bool> isRole)
     {
+        var sharedOptionSources = MiraPluginManager.Instance.RegisteredPlugins
+            .SelectMany(x => x.InternalOptionGroups)
+            .Where(group => isRole(group.OptionableType))
+            .SelectMany(group => group.SharedOptionSources)
+            .ToHashSet();
+
         return MiraPluginManager.Instance.RegisteredPlugins
             .SelectMany(x => x.InternalOptionGroups)
             .Select(group =>
@@ -627,7 +633,14 @@ public static class RoleSettingMenuPatches
                     return (Group: group, Options: group.Options.ToArray());
                 }
 
-                return (Group: group, Options: group.Options.Where(x => x.SharedWith.Any(isRole)).ToArray());
+                if (group.SharedWith.Any(sharedOptionSources.Contains))
+                {
+                    return (Group: group, Options: group.Options.ToArray());
+                }
+
+                return (Group: group, Options: group.Options
+                    .Where(x => x.SharedWith.Any(type => isRole(type) || sharedOptionSources.Contains(type)))
+                    .ToArray());
             })
             .Where(x => x.Options.Length > 0);
     }

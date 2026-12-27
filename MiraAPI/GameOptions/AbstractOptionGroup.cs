@@ -58,6 +58,11 @@ public abstract class AbstractOptionGroup
     public virtual IReadOnlyList<Type> SharedWith => [];
 
     /// <summary>
+    /// Gets role types whose explicitly shared options should also appear in this group's role settings.
+    /// </summary>
+    public virtual IReadOnlyList<Type> SharedOptionSources => [];
+
+    /// <summary>
     /// Gets a value indicating which menu the group is in.
     /// </summary>
     public virtual MenuCategory ParentMenu => MenuCategory.Game;
