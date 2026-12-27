@@ -354,7 +354,7 @@ public interface ICustomRole : IOptionable
     /// Gets whether the role is forcibly shown or disabled in the wiki screen.
     /// </summary>
     /// <returns><see langword="true"/> if the role is always displayed, otherwise <see langword="false"/> if it is never displayable, or <see langword="null"/> if it is dictated by amount and chance.</returns>
-    bool? ForceShowRoleOnWiki => null;
+    bool? ForceShowRoleOnWiki => CanSpawnOnCurrentMode() ? null : false;
 
     /// <summary>
     /// Gets the information to display in the wiki.

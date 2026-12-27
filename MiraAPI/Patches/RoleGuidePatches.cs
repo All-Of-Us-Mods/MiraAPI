@@ -796,7 +796,9 @@ public static class RoleGuidePatches
         foreach (var roleBehaviour in CustomRoleManager.AllStoredRoleBehaviours.Where(x =>
                      x.Role is not RoleTypes.Crewmate and not RoleTypes.Impostor and
                      not RoleTypes.CrewmateGhost and not RoleTypes.ImpostorGhost &&
-                     CustomRoleUtils.CanSpawnOnCurrentMode(x))
+                     (x is ICustomRole role
+                         ? role.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode)
+                         : CustomRoleUtils.CanSpawnOnCurrentMode(x)))
                      .GroupBy(x => x.Role)
                      .Select(group => group.First()))
         {
