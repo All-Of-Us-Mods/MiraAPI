@@ -796,7 +796,9 @@ public static class RoleGuidePatches
         foreach (var roleBehaviour in CustomRoleManager.AllStoredRoleBehaviours.Where(x =>
                      x.Role is not RoleTypes.Crewmate and not RoleTypes.Impostor and
                      not RoleTypes.CrewmateGhost and not RoleTypes.ImpostorGhost &&
-                     CustomRoleUtils.CanSpawnOnCurrentMode(x))
+                     (x is ICustomRole role
+                         ? role.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode)
+                         : CustomRoleUtils.CanSpawnOnCurrentMode(x)))
                      .GroupBy(x => x.Role)
                      .Select(group => group.First()))
         {
@@ -1849,9 +1851,30 @@ public static class RoleGuidePatches
                 role.Role.ToString(),
                 titleTxt,
                 role.RoleIconColor,
-                description,
+                description + Helpers.GetOptionsText(role, GetVanillaRoleOptionLines(role, instance.GetBoolString)),
                 []);
         }
+    }
+
+    private static List<string> GetVanillaRoleOptionLines(RoleBehaviour role, Func<bool, string> formatBool)
+    {
+        if (role.AllGameSettings == null)
+        {
+            return [];
+        }
+
+        var options = GameOptionsManager.Instance.CurrentGameOptions;
+        var lines = new List<string>();
+        foreach (var setting in role.AllGameSettings)
+        {
+            var value = options.GetValue(setting);
+            var display = setting.Type == OptionTypes.Checkbox
+                ? formatBool(value > 0f)
+                : setting.GetValueString(value);
+            lines.Add($"{TranslationController.Instance.GetString(setting.Title)}: {display}");
+        }
+
+        return lines;
     }
 
     [HarmonyPrefix]

@@ -8,11 +8,13 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using MiraAPI.Patches.Options;
 using MiraAPI.Roles;
 using MiraAPI.Translation;
 using MiraAPI.Utilities.Assets;
@@ -39,6 +41,9 @@ public static class Helpers
     private const BindingFlags StaticInstanceFlags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
     internal const float MatchInfoGuideBaseScale = 1.3f;
+    private const int WikiColumnLength = 36;
+    private const int WikiMinLineSize = 75;
+    private const int WikiSmallGroupSize = 4;
     private static NumberOption? _advancedSettingsRowPrefab;
 
     /// <summary>
@@ -60,74 +65,179 @@ public static class Helpers
     /// <returns>The options text of the provided type.</returns>
     public static string GetOptionsText(Type classType)
     {
-        var group = ModdedOptionsManager.Groups.FirstOrDefault(x => x.OptionableType == classType);
+        return BuildOptionsText(RoleSettingMenuPatches.GetRoleGroups(classType), classType);
+    }
 
-        if (group == null)
+    internal static string GetOptionsText(RoleBehaviour role, IEnumerable<string>? extraLines = null)
+    {
+        return BuildOptionsText(
+            RoleSettingMenuPatches.GetRoleGroups(role),
+            role.IsCustomRole() ? role.GetType() : null,
+            extraLines);
+    }
+
+    private static string BuildOptionsText(
+        IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> sections,
+        Type? ownType,
+        IEnumerable<string>? extraLines = null)
+    {
+        var left = new List<string>(extraLines ?? []);
+        var right = new List<string>();
+        var ordered = sections
+            .Where(x => x.Group.GroupVisible())
+            .OrderBy(x => x.Group.OptionableType == ownType ? 0 : 1)
+            .ThenBy(x => x.Group.GroupPriority)
+            .ToArray();
+
+        for (var i = 0; i < ordered.Length; i++)
+        {
+            var (group, options) = ordered[i];
+            var groupHeaderNeeded = i > 0 || ownType == null || group.OptionableType != ownType;
+            var allHiddenKeys = new HashSet<StringNames>();
+            var summaryGroups = new Dictionary<StringNames, WikiSummaryGroup>();
+
+            if (options.Length == group.Options.Count)
+            {
+                if (group is IWikiSummaryProvider provider && provider.SummaryGroups != null)
+                {
+                    foreach (var (header, summaryGroup) in provider.SummaryGroups)
+                    {
+                        summaryGroups[header] = summaryGroup;
+                        allHiddenKeys.UnionWith(summaryGroup.HiddenKeys);
+                    }
+                }
+                else if (group is ISummarizedOptions summariser && summariser.WikiHiddenOptionKeys?.Count is > 0)
+                {
+                    summaryGroups[summariser.WikiHiddenOptionKeys.First()] = new(summariser.WikiHiddenOptionKeys, summariser.GetWikiOptionSummaryLines);
+                    allHiddenKeys.UnionWith(summariser.WikiHiddenOptionKeys);
+                }
+            }
+
+            allHiddenKeys.UnionWith(summaryGroups.Keys);
+
+            var isExtraGroup = groupHeaderNeeded;
+            var column = isExtraGroup ? new List<string>() : left;
+
+            void EnsureHeader()
+            {
+                if (!groupHeaderNeeded)
+                {
+                    return;
+                }
+
+                var color = group.GroupColor.Equals(MiraApiPlugin.DefaultHeaderColor) ? Color.white : group.GroupColor;
+                column.Add($"<b><color=#{ColorUtility.ToHtmlStringRGB(color)}>{MiraLocaleManager.Get(group.GroupName, group.GroupName)}</color></b>");
+                groupHeaderNeeded = false;
+            }
+
+            foreach (var option in options)
+            {
+                if (!option.Visible())
+                    continue;
+
+                var key = option.StringName;
+
+                if (summaryGroups.TryGetValue(key, out var summaryGroup))
+                {
+                    foreach (var line in summaryGroup.SummaryLines())
+                    {
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
+
+                        EnsureHeader();
+                        column.AddRange(line.TrimEnd().Split('\n'));
+                    }
+                }
+
+                if (allHiddenKeys.Contains(key))
+                    continue;
+
+                EnsureHeader();
+
+                column.Add($"{TranslationController.Instance.GetString(key)}: {option.GetDisplayValue()}");
+            }
+
+            if (!isExtraGroup || column.Count == 0)
+            {
+                continue;
+            }
+
+            var isBig = column.Count - 1 > WikiSmallGroupSize;
+            var target = isBig && left.Count > 0 && right.Count <= left.Count ? right : left;
+
+            if (target.Count > 0)
+            {
+                target.Add(string.Empty);
+            }
+
+            target.AddRange(column);
+        }
+
+        if (left.Count == 0)
         {
             return string.Empty;
         }
 
-        var headerAdded = false;
-        var options = group.Children;
         var builder = new StringBuilder();
-        var allHiddenKeys = new HashSet<StringNames>();
-        var summaryGroups = new Dictionary<StringNames, WikiSummaryGroup>();
+        builder.Append("\n<size=50%> \n</size>");
+        left.Insert(0, $"<b><color=#29D7B5>{MiraLocaleManager.Get("Options")}</color></b>");
 
-        if (group is IWikiSummaryProvider provider && provider.SummaryGroups != null)
+        if (right.Count > 0)
         {
-            foreach (var (header, summaryGroup) in provider.SummaryGroups)
+            left = left.SelectMany(WrapColumnLine).Select(ShrinkColumnLine).ToList();
+            right = right.SelectMany(WrapColumnLine).Select(ShrinkColumnLine).ToList();
+        }
+
+        for (var i = 0; i < Math.Max(left.Count, right.Count); i++)
+        {
+            builder.Append(i < left.Count ? left[i] : string.Empty);
+
+            if (i < right.Count && right[i].Length > 0)
             {
-                summaryGroups[header] = summaryGroup;
-                allHiddenKeys.UnionWith(summaryGroup.HiddenKeys);
-            }
-        }
-        else if (group is ISummarizedOptions summariser && summariser.WikiHiddenOptionKeys?.Count is > 0)
-        {
-            summaryGroups[summariser.WikiHiddenOptionKeys.First()] = new(summariser.WikiHiddenOptionKeys, summariser.GetWikiOptionSummaryLines);
-            allHiddenKeys.UnionWith(summariser.WikiHiddenOptionKeys);
-        }
-
-        allHiddenKeys.UnionWith(summaryGroups.Keys);
-
-        void EnsureHeader()
-        {
-            if (headerAdded)
-                return;
-
-            builder.AppendLine(MiraApiPlugin.Culture, $"\n<size=50%> \n</size><b><color=#29D7B5>{MiraLocaleManager.Get("Options")}</color></b>");
-            headerAdded = true;
-        }
-
-        foreach (var option in options)
-        {
-            if (!option.Visible())
-                continue;
-
-            var key = option.StringName;
-
-            if (summaryGroups.TryGetValue(key, out var summaryGroup))
-            {
-                foreach (var line in summaryGroup.SummaryLines())
-                {
-                    if (string.IsNullOrWhiteSpace(line))
-                        continue;
-
-                    EnsureHeader();
-                    builder.AppendLine(line);
-                }
+                builder.Append("<pos=50%>").Append(right[i]);
             }
 
-            if (allHiddenKeys.Contains(key))
-                continue;
-
-            EnsureHeader();
-
-            builder.Append(TranslationController.Instance.GetString(key))
-                .Append(": ")
-                .AppendLine(option.GetDisplayValue());
+            builder.AppendLine();
         }
 
-        return builder.Length == 0 ? string.Empty : builder.ToString();
+        return builder.ToString();
+    }
+
+    private static IEnumerable<string> WrapColumnLine(string line)
+    {
+        if (line.StartsWith("<b>", StringComparison.Ordinal))
+        {
+            yield return line;
+            yield break;
+        }
+
+        var current = string.Empty;
+
+        foreach (var word in line.Split(' '))
+        {
+            var next = current.Length == 0 ? word : $"{current} {word}";
+
+            if (current.Trim().Length > 0 && Regex.Replace(next, "<.*?>", string.Empty).Length > WikiColumnLength * 100 / WikiMinLineSize)
+            {
+                yield return current;
+                current = word;
+            }
+            else
+            {
+                current = next;
+            }
+        }
+
+        yield return current;
+    }
+
+    private static string ShrinkColumnLine(string line)
+    {
+        var length = Regex.Replace(line, "<.*?>", string.Empty).Length;
+
+        return length > WikiColumnLength
+            ? $"<size={Math.Max(WikiColumnLength * 100 / length, WikiMinLineSize)}%>{line}</size>"
+            : line;
     }
 
     /// <summary>
