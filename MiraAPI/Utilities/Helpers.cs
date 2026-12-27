@@ -68,18 +68,20 @@ public static class Helpers
         return BuildOptionsText(RoleSettingMenuPatches.GetRoleGroups(classType), classType);
     }
 
-    internal static string GetOptionsText(RoleBehaviour role)
+    internal static string GetOptionsText(RoleBehaviour role, IEnumerable<string>? extraLines = null)
     {
         return BuildOptionsText(
             RoleSettingMenuPatches.GetRoleGroups(role),
-            role.IsCustomRole() ? role.GetType() : null);
+            role.IsCustomRole() ? role.GetType() : null,
+            extraLines);
     }
 
     private static string BuildOptionsText(
         IEnumerable<(AbstractOptionGroup Group, IModdedOption[] Options)> sections,
-        Type? ownType)
+        Type? ownType,
+        IEnumerable<string>? extraLines = null)
     {
-        var left = new List<string>();
+        var left = new List<string>(extraLines ?? []);
         var right = new List<string>();
         var ordered = sections
             .Where(x => x.Group.GroupVisible())

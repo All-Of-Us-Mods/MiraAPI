@@ -1837,9 +1837,30 @@ public static class RoleGuidePatches
                 role.Role.ToString(),
                 titleTxt,
                 role.RoleIconColor,
-                description + Helpers.GetOptionsText(role),
+                description + Helpers.GetOptionsText(role, GetVanillaRoleOptionLines(role, instance.GetBoolString)),
                 []);
         }
+    }
+
+    private static List<string> GetVanillaRoleOptionLines(RoleBehaviour role, Func<bool, string> formatBool)
+    {
+        if (role.AllGameSettings == null)
+        {
+            return [];
+        }
+
+        var options = GameOptionsManager.Instance.CurrentGameOptions;
+        var lines = new List<string>();
+        foreach (var setting in role.AllGameSettings)
+        {
+            var value = options.GetValue(setting);
+            var display = setting.Type == OptionTypes.Checkbox
+                ? formatBool(value > 0f)
+                : setting.GetValueString(value);
+            lines.Add($"{TranslationController.Instance.GetString(setting.Title)}: {display}");
+        }
+
+        return lines;
     }
 
     [HarmonyPrefix]
