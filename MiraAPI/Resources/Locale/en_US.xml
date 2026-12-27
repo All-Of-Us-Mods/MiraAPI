@@ -61,7 +61,7 @@
     <string name="MiraApi.Wiki.PlayersTab">Player List</string>
     <string name="MiraApi.Wiki.SettingsTab">Game Settings</string>
     <string name="MiraApi.Wiki.SearchPlaceholder">Search...</string>
-    <string name="MiraApi.Wiki.FilterLabel">Filter</string>
+    <string name="MiraApi.Wiki.FilterLabel">Focus</string>
     <string name="MiraApi.Wiki.GroupingLabel">Grouping</string>
     <string name="MiraApi.Wiki.OrderLabel">Order</string>
     <string name="MiraApi.Wiki.VanillaSettings">Vanilla</string>

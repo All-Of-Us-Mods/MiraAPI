@@ -1191,7 +1191,7 @@ public static class RoleGuidePatches
         foreach (var entry in entries)
         {
             ComputeCounts(entry);
-            entry.Visible = entry.CanShow && MatchesSearch(entry, searchText);
+            entry.Visible = MatchesSearch(entry, searchText);
             if (!entry.Panel)
             {
                 continue;
@@ -1200,9 +1200,14 @@ public static class RoleGuidePatches
             dynamic entryType = entry.Modifier != null ? entry.Modifier : entry.Role!;
             var text = GetPanelCountText(entryType, entry.Amount, entry.Chance, entry.ModId);
             SetPanelCount(entry.Panel!, text);
-            if (!entry.Visible && entry.Panel!.gameObject.activeSelf)
+            if (entry.Panel!.gameObject.activeSelf != entry.Visible)
             {
-                entry.Panel.gameObject.SetActive(false);
+                entry.Panel.gameObject.SetActive(entry.Visible);
+            }
+            else
+            {
+                entry.Panel.roleCount.alpha = entry.Panel.roleDescription.alpha = entry.Panel.roleName.alpha =
+                    entry.CanShow ? 1f : 0.5f;
             }
         }
 
@@ -1355,10 +1360,15 @@ public static class RoleGuidePatches
 
         foreach (var entry in entries)
         {
-            entry.Visible = entry.CanShow && MatchesSearch(entry, searchText);
+            entry.Visible = MatchesSearch(entry, searchText);
             if (entry.Panel!.gameObject.activeSelf != entry.Visible)
             {
                 entry.Panel.gameObject.SetActive(entry.Visible);
+            }
+            else
+            {
+                entry.Panel.roleCount.alpha = entry.Panel.roleDescription.alpha = entry.Panel.roleName.alpha =
+                    entry.CanShow ? 1f : 0.5f;
             }
         }
 
