@@ -1122,6 +1122,8 @@ public static class RoleGuidePatches
         SetupPanelButton(panel, () => OpenAdvancedWiki(entry));
         panel.gameObject.SetActive(false);
         entry.Panel = panel;
+        entry.Panel.roleCount.alpha = entry.Panel.roleDescription.alpha = entry.Panel.roleName.alpha =
+            entry.CanShow ? 1f : 0.5f;
     }
 
     private static void OpenAdvancedWiki(DetailedPanel entry)
