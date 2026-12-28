@@ -26,8 +26,8 @@ public static class KillAnimationMurderEventPatch
             return;
         }
 
-        var source = wrapper.GetParameter<PlayerControl>("source");
-        var target = wrapper.GetParameter<PlayerControl>("target");
+        var source = wrapper.GetParameter<PlayerControl>("source")!;
+        var target = wrapper.GetParameter<PlayerControl>("target")!;
 
         var afterMurderEvent = new AfterMurderEvent(source, target, Helpers.GetBodyById(target.PlayerId));
         afterMurderEvent.InvokeEvent();

@@ -161,7 +161,6 @@ public class ModdedNumberOption : ModdedOption<float>
     /// <inheritdoc cref="ModdedNumberOption(string, string, float, float, float, float, string, string, MiraNumberSuffixes, string, bool, bool)"/>
     /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
     public ModdedNumberOption(
-#pragma warning disable CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do) (Justification: Inherited.)
         string groupPrefix,
         string title,
         float defaultValue,
@@ -172,7 +171,6 @@ public class ModdedNumberOption : ModdedOption<float>
         string? formatString = null,
         bool zeroInfinity = false,
         bool includeInPreset = true)
-#pragma warning restore CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do)
         : this(groupPrefix, title, defaultValue, min, max, increment, zeroInfinity ? "∞" : "#", "#", suffixType, formatString, increment == 1f, includeInPreset)
     {
     }

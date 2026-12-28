@@ -29,7 +29,7 @@ internal static class AmongUsClientSyncPatch
             return;
 
         var wrapper = new StateMachineWrapper<AmongUsClient>(__instance);
-        var clientData = wrapper.GetParameter<ClientData>("clientData");
+        var clientData = wrapper.GetParameter<ClientData>("clientData")!;
         var joinEvent = new PlayerJoinEvent(clientData);
         joinEvent.InvokeEvent();
 

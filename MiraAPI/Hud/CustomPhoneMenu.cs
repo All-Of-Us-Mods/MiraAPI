@@ -85,7 +85,6 @@ public interface ICustomMenu<TMenu> : ICustomMenu
 [SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Unity Convention.")]
 [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
 [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1307:Accessible fields should begin with upper-case letter", Justification = "Read above.")]
-[SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "Proxy for Unity properties.")]
 public abstract class CustomPhoneMenu : ICustomMenu
 {
     /// <summary>

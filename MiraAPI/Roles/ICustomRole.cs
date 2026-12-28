@@ -96,7 +96,7 @@ public interface ICustomRole : IOptionable
     /// <summary>
     /// Gets a value indicating whether to exclude the "amount" from the displayed amount text within the role guide.
     /// </summary>
-    public virtual bool ShowRoleAsUnique => Configuration.MaxRoleCount == 1;
+    bool ShowRoleAsUnique => Configuration.MaxRoleCount == 1;
 
     /// <summary>
     /// Gets the displayed amount and chance of the role. Used in the role guide.
@@ -106,7 +106,7 @@ public interface ICustomRole : IOptionable
     /// <param name="chance">The chance of the role.</param>
     /// <param name="source">The mod source of the role.</param>
     /// <returns>The <see cref="string"/> result.</returns>
-    public virtual string GetAmountText(int amount, int chance, string source)
+    string GetAmountText(int amount, int chance, string source)
     {
         if (amount == 0)
         {

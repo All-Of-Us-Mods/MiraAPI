@@ -101,8 +101,6 @@ public sealed class MiraHudHelper(nint cppPtr) : MonoBehaviour(cppPtr)
         StartCoroutine(MiraApiSettings.CoResizeSettingsUI().WrapToIl2Cpp());
     }
 
-    [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Unity script method.")]
-    [SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Read above.")]
     private void FixedUpdate()
     {
         if (!HudManager.InstanceExists || !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data)

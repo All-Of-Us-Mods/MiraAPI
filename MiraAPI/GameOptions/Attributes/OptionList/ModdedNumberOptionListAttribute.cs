@@ -48,7 +48,6 @@ public class ModdedNumberOptionListAttribute(
     /// <inheritdoc cref="ModdedNumberOptionListAttribute(string, float, float, float, string, string, MiraNumberSuffixes, string, bool)"/>
     /// <param name="zeroInfinity">Whether zero is infinity or not.</param>
     public ModdedNumberOptionListAttribute(
-#pragma warning disable CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do) (Justification: Inherited.)
         string? title,
         float min,
         float max,
@@ -56,7 +55,6 @@ public class ModdedNumberOptionListAttribute(
         MiraNumberSuffixes suffixType = MiraNumberSuffixes.None,
         string? formatString = null,
         bool zeroInfinity = false)
-#pragma warning restore CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do)
         : this(title, min, max, increment, zeroInfinity ? "∞" : "#", "#", suffixType, formatString, increment == 1f)
     {
     }

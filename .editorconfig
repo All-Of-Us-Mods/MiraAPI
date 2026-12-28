@@ -137,3 +137,9 @@ dotnet_diagnostic.SA1005.severity = none
 
 # SA1515: Single-line comment should be preceded by blank line
 dotnet_diagnostic.SA1515.severity = none
+
+# CS1573: Parameter has no matching param tag in the XML comment (but other parameters do)
+dotnet_diagnostic.CS1573.severity = none
+
+# CA1822: Mark members as static
+dotnet_diagnostic.CA1822.severity = none

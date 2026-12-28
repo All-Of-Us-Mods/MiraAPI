@@ -8,7 +8,7 @@ internal static class MeetingVoteAreaVisibility
     private static readonly Dictionary<Renderer, bool> OriginalRendererStates = [];
     private static readonly HashSet<int> ActiveOwners = [];
 
-    internal static void HideNameplates(Object owner)
+    internal static void HideNameplates(UObject owner)
     {
         var meetingHud = MeetingHud.Instance;
         if (!owner ||
@@ -48,14 +48,12 @@ internal static class MeetingVoteAreaVisibility
         }
     }
 
-    internal static void Restore(Object owner)
+    internal static void Restore(UObject owner)
     {
-        if (!owner || !ActiveOwners.Remove(owner.GetInstanceID()) || ActiveOwners.Count > 0)
+        if (owner && ActiveOwners.Remove(owner.GetInstanceID()) && ActiveOwners.Count <= 0)
         {
-            return;
+            RestoreAll();
         }
-
-        RestoreAll();
     }
 
     internal static void RestoreAll()

@@ -30,15 +30,16 @@ namespace MiraAPI.Patches.Options;
 [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:Fields should be private", Justification = "Read above.")]
 public static class RoleSettingMenuPatches
 {
-    private static readonly Dictionary<RoleOptionsGroup, bool> RoleGroupHidden = [];
+    private const string RoleGroupHeaderName = "RoleGroupHeader";
 
+    internal static readonly Dictionary<AbstractOptionGroup, CategoryHeaderMasked> CurrentRoleHeaders = [];
     internal static RoleBehaviour? CurrentRole;
     internal static (AbstractOptionGroup Group, IModdedOption[] Options)[]? CurrentRoleGroups;
-    internal static readonly Dictionary<AbstractOptionGroup, CategoryHeaderMasked> CurrentRoleHeaders = [];
     internal static Vector2? VanillaOptionsEnd;
-    private static readonly Dictionary<IModdedOption, (OptionBehaviour Role, OptionBehaviour? Original)> BorrowedOptions = [];
 
-    private const string RoleGroupHeaderName = "RoleGroupHeader";
+    private static readonly Dictionary<RoleOptionsGroup, bool> RoleGroupHidden = [];
+
+    private static readonly Dictionary<IModdedOption, (OptionBehaviour Role, OptionBehaviour? Original)> BorrowedOptions = [];
 
     private static float scrollerNum = 0.522f;
 

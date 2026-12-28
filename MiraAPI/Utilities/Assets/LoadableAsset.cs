@@ -28,10 +28,10 @@ public abstract class LoadableAsset<T>
 
         LoadedAsset = LoadAssetInternal();
 
-        if (LoadedAsset == null)
-            throw new InvalidOperationException($"Failed to load asset of type {typeof(T).Name}.");
+        if (LoadedAsset)
+            return LoadedAsset!;
 
-        return LoadedAsset;
+        throw new InvalidOperationException($"Failed to load asset of type {typeof(T).Name}.");
     }
 
     /// <summary>

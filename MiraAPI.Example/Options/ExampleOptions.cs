@@ -1,5 +1,4 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
 using MiraAPI.Utilities;
@@ -8,7 +7,6 @@ using UnityEngine;
 namespace MiraAPI.Example.Options;
 
 [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Demo.")]
-[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Read above.")]
 [SuppressMessage("Minor Code Smell", "S3400:Methods should not return constants", Justification = "Read above.")]
 public class ExampleOptions : AbstractOptionGroup
 {

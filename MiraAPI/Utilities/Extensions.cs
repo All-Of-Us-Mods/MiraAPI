@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -489,9 +490,55 @@ public static class Extensions
     /// <param name="type">The type to get the constructor from.</param>
     /// <param name="args">The arguments to pass into the constructor.</param>
     /// <returns>The best constructor.</returns>
-    public static ConstructorInfo? GetBestConstructor(this Type type, params object[] args)
+    public static ConstructorInfo? GetBestConstructor(this Type type, params object?[] args)
     {
-        return type.GetValidConstructors(args).OrderBy(ctor => ctor.GetParameters().Select((p, i) => GetInheritanceDistance(args[i].GetType(), p.ParameterType)).Sum()).FirstOrDefault();
+        ArgumentNullException.ThrowIfNull(type);
+        args ??= [];
+
+        ConstructorInfo? bestCtor = null;
+
+        var bestScore = long.MaxValue;
+
+        foreach (var ctor in type.GetConstructors())
+        {
+            var parameters = ctor.GetParameters();
+
+            if (parameters.Length != args.Length)
+                continue;
+
+            var score = 0L;
+            var isValid = true;
+
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                var arg = args[i];
+                var paramType = parameters[i].ParameterType;
+
+                if (!IsParameterCompatible(paramType, arg))
+                {
+                    isValid = false;
+                    break;
+                }
+
+                score += arg == null
+                    ? (paramType == typeof(object) ? 1 : 0)
+                    : GetInheritanceDistance(arg.GetType(), paramType);
+            }
+
+            if (!isValid)
+                continue;
+
+            if (score == 0)
+                return ctor;
+
+            if (score >= bestScore)
+                continue;
+
+            bestScore = score;
+            bestCtor = ctor;
+        }
+
+        return bestCtor;
     }
 
     /// <summary>
@@ -522,14 +569,39 @@ public static class Extensions
     /// <param name="type">The type to get constructors from.</param>
     /// <param name="args">The arguments to pass into the constructor.</param>
     /// <returns>A collection of valid constructors.</returns>
-    public static IEnumerable<ConstructorInfo> GetValidConstructors(this Type type, params object[] args)
+    public static IEnumerable<ConstructorInfo> GetValidConstructors(this Type type, params object?[] args)
     {
-        return type.GetConstructors().Where(x =>
-        {
-            var parameters = x.GetParameters();
-            return parameters.Length == args.Length && Array.TrueForAll(parameters, t => t.ParameterType.IsInstanceOfType(args[t.Position]));
-        });
+        ArgumentNullException.ThrowIfNull(type);
+        args ??= [];
+        return GetValidConstructorsInternal(type, args);
     }
+
+    private static IEnumerable<ConstructorInfo> GetValidConstructorsInternal(Type type, object?[] args)
+    {
+        foreach (var ctor in type.GetConstructors())
+        {
+            var parameters = ctor.GetParameters();
+
+            if (parameters.Length != args.Length)
+                continue;
+
+            var isValid = true;
+
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (IsParameterCompatible(parameters[i].ParameterType, args[i]))
+                    continue;
+
+                isValid = false;
+                break;
+            }
+
+            if (isValid)
+                yield return ctor;
+        }
+    }
+
+    private static readonly Dictionary<(Type, Type), int> CachedDistances = [];
 
     /// <summary>
     /// Calculates the inheritance distance from the given type to its target base type.
@@ -540,14 +612,40 @@ public static class Extensions
     /// <returns>The distance between the types.</returns>
     public static int GetInheritanceDistance(Type from, Type to)
     {
-        if (from == null || to == null)
-            throw new ArgumentNullException(from == null ? nameof(from) : nameof(to));
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
 
         if (from == to)
             return 0;
 
+        if (CachedDistances.TryGetValue((from, to), out var distance))
+            return distance;
+
+        distance = GetInheritanceDistanceInternal(from, to);
+        CachedDistances[(from, to)] = distance;
+        return distance;
+    }
+
+    private static int GetInheritanceDistanceInternal(Type from, Type to)
+    {
+        if (Nullable.GetUnderlyingType(to) == from)
+            return 1;
+
         if (!to.IsGenericTypeDefinition && !to.IsAssignableFrom(from))
             return int.MaxValue;
+
+        if (!to.IsInterface)
+        {
+            var dist = 0;
+
+            for (var current = from; current != null; current = current.BaseType, dist++)
+            {
+                if (current == to || (to.IsGenericTypeDefinition && current.IsGenericType && current.GetGenericTypeDefinition() == to))
+                    return dist;
+            }
+
+            return to.IsAssignableFrom(from) ? int.MaxValue - 1 : int.MaxValue;
+        }
 
         var queue = new Queue<(Type Type, int Distance)>();
         var visited = new HashSet<Type>();
@@ -559,27 +657,41 @@ public static class Extensions
         {
             var (current, dist) = queue.Dequeue();
 
-            if (current == to || (current.IsGenericType && current.GetGenericTypeDefinition() == to))
+            if (current == to || (to.IsGenericTypeDefinition && current.IsGenericType && current.GetGenericTypeDefinition() == to))
                 return dist;
 
             if (current.BaseType != null && visited.Add(current.BaseType))
                 queue.Enqueue((current.BaseType, dist + 1));
 
             var allInterfaces = current.GetInterfaces();
-            var baseInterfaces = current.BaseType?.GetInterfaces() ?? Type.EmptyTypes;
 
-            var directInterfaces = allInterfaces.Except(baseInterfaces).ToList();
-            var inheritedInterfaces = directInterfaces.SelectMany(i => i.GetInterfaces());
-            var immediateInterfaces = directInterfaces.Except(inheritedInterfaces);
+            if (allInterfaces.Length == 0)
+                continue;
 
-            foreach (var iFace in immediateInterfaces)
+            var excluded = new HashSet<Type>(current.BaseType?.GetInterfaces() ?? Type.EmptyTypes);
+
+            foreach (var iFace in allInterfaces)
             {
-                if (visited.Add(iFace))
+                if (!excluded.Contains(iFace))
+                    excluded.UnionWith(iFace.GetInterfaces());
+            }
+
+            foreach (var iFace in allInterfaces)
+            {
+                if (!excluded.Contains(iFace) && visited.Add(iFace))
                     queue.Enqueue((iFace, dist + 1));
             }
         }
 
         return to.IsAssignableFrom(from) ? int.MaxValue - 1 : int.MaxValue;
+    }
+
+    private static bool IsParameterCompatible(Type parameterType, object? arg)
+    {
+        if (arg != null)
+            return parameterType.IsInstanceOfType(arg);
+
+        return !parameterType.IsValueType || Nullable.GetUnderlyingType(parameterType) != null;
     }
 
     /// <summary>
@@ -608,7 +720,7 @@ public static class Extensions
     /// </summary>
     /// <param name="type">The type to check.</param>
     /// <param name="super">The type to compare against.</param>
-    /// <returns><see langword="true"/> if <paramref name="type"/> is a sublass of <paramref name="type"/>, <see langword="false"/> otherwise.</returns>
+    /// <returns><see langword="true"/> if <paramref name="type"/> is a subclass of <paramref name="type"/>, <see langword="false"/> otherwise.</returns>
     public static bool IsSubclassOfWithGeneric(this Type? type, Type super)
     {
         if (type == null || type == typeof(object))
@@ -947,5 +1059,22 @@ public static class Extensions
     {
         return field.IsDefined<CompilerGeneratedAttribute>(false) &&
                field.Name.Contains(">k__BackingField", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Adds a key/value pair to the <see cref="Dictionary{TKey, TValue}"/> by using the specified function if the key does not already exist.
+    /// Returns the new value, or the existing value if the key exists.
+    /// </summary>
+    /// <param name="dict">The dictionary to check and modify.</param>
+    /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd(TKey, Func{TKey, TValue})"/>
+    public static TValue GetOrAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, Func<TKey, TValue> valueFactory)
+        where TKey : notnull
+    {
+        if (dict.TryGetValue(key, out var value))
+            return value;
+
+        var newValue = valueFactory(key);
+        dict[key] = newValue;
+        return newValue;
     }
 }

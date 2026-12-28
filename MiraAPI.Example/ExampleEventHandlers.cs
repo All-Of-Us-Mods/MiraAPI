@@ -1,7 +1,6 @@
 ﻿using System.Globalization;
 using System.Linq;
 using AmongUs.GameOptions;
-using MiraAPI.GameOptions;
 using MiraAPI.Events;
 using MiraAPI.Events.Mira;
 using MiraAPI.Events.Vanilla.Gameplay;
@@ -13,8 +12,10 @@ using MiraAPI.Events.Vanilla.Usables;
 using MiraAPI.Example.Buttons.Freezer;
 using MiraAPI.Example.Options.Roles;
 using MiraAPI.Example.Roles;
+using MiraAPI.GameOptions;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
+
 namespace MiraAPI.Example;
 
 [RegisterEventContainer]

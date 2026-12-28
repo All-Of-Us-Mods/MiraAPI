@@ -116,7 +116,7 @@ public static class Helpers
             allHiddenKeys.UnionWith(summaryGroups.Keys);
 
             var isExtraGroup = groupHeaderNeeded;
-            var column = isExtraGroup ? new List<string>() : left;
+            var column = isExtraGroup ? [] : left;
 
             void EnsureHeader()
             {
@@ -184,8 +184,8 @@ public static class Helpers
 
         if (right.Count > 0)
         {
-            left = left.SelectMany(WrapColumnLine).Select(ShrinkColumnLine).ToList();
-            right = right.SelectMany(WrapColumnLine).Select(ShrinkColumnLine).ToList();
+            left = [.. left.SelectMany(WrapColumnLine).Select(ShrinkColumnLine)];
+            right = [.. right.SelectMany(WrapColumnLine).Select(ShrinkColumnLine)];
         }
 
         for (var i = 0; i < Math.Max(left.Count, right.Count); i++)
@@ -233,7 +233,7 @@ public static class Helpers
 
     private static string ShrinkColumnLine(string line)
     {
-        var length = Regex.Replace(line, "<.*?>", string.Empty).Length;
+        var length = Regex.Replace(line, "<.*?>", string.Empty, default, Regex.InfiniteMatchTimeout).Length;
 
         return length > WikiColumnLength
             ? $"<size={Math.Max(WikiColumnLength * 100 / length, WikiMinLineSize)}%>{line}</size>"
@@ -536,20 +536,25 @@ public static class Helpers
     {
         var newList = GetNearestObjectsOfType<PlayerControl>(source, radius, CreateFilter(Constants.NotShipMask));
 
-        return !ignoreColliders
-            ? newList
-            :
-            [
-                .. from player in newList
-                let vector = player.GetTruePosition() - source
-                let magnitude = vector.magnitude
-                where !PhysicsHelpers.AnyNonTriggersBetween(
-                    source,
-                    vector.normalized,
-                    magnitude,
-                    Constants.ShipAndObjectsMask)
-                select player,
-            ];
+        if (ignoreColliders)
+            return newList;
+
+        for (var i = newList.Count - 1; i >= 0; i--)
+        {
+            var vector = newList[i].GetTruePosition() - source;
+            var magnitude = vector.magnitude;
+
+            if (magnitude > 0f && PhysicsHelpers.AnyNonTriggersBetween(
+                source,
+                vector / magnitude,
+                magnitude,
+                Constants.ShipAndObjectsMask))
+            {
+                newList.RemoveAt(i);
+            }
+        }
+
+        return newList;
     }
 
     private static readonly Comparer<PlayerControl, Vector2> PlayerPosComparer = Comparer<PlayerControl, Vector2>.Create((a, b, source) =>
@@ -600,26 +605,42 @@ public static class Helpers
         float distance = 2f,
         bool ignoreColliders = true)
     {
-        if (!ShipStatus.Instance)
-        {
+        if (!ShipStatus.Instance || !GameData.Instance || distance < 0f)
             return [];
+
+        var allPlayers = GameData.Instance.AllPlayers;
+        var outputList = new List<PlayerControl>(allPlayers.Count);
+        var sqrDistance = distance * distance;
+
+        for (var i = 0; i < allPlayers.Count; i++)
+        {
+            var playerControl = allPlayers[i]?.Object;
+
+            if (!playerControl || !playerControl!.Collider.enabled)
+                continue;
+
+            var vector = playerControl.GetTruePosition() - source;
+            var sqrMagnitude = vector.sqrMagnitude;
+
+            if (sqrMagnitude > sqrDistance)
+                continue;
+
+            if (!ignoreColliders && sqrMagnitude > 0f)
+            {
+                var magnitude = MathF.Sqrt(sqrMagnitude);
+
+                if (PhysicsHelpers.AnyNonTriggersBetween(
+                    source,
+                    vector / magnitude,
+                    magnitude,
+                    Constants.ShipAndObjectsMask))
+                {
+                    continue;
+                }
+            }
+
+            outputList.Add(playerControl);
         }
-
-        List<PlayerControl> outputList = [];
-        outputList.Clear();
-        var allPlayers = GameData.Instance.AllPlayers.ToArray().Select(x => x.Object);
-
-        outputList.AddRange(
-            from playerControl in allPlayers
-            where playerControl && playerControl.Collider.enabled
-            let vector = playerControl.GetTruePosition() - source
-            let magnitude = vector.magnitude
-            where magnitude <= distance && (ignoreColliders || !PhysicsHelpers.AnyNonTriggersBetween(
-                source,
-                vector.normalized,
-                magnitude,
-                Constants.ShipAndObjectsMask))
-            select playerControl);
 
         outputList.Sort(PlayerPosComparer, source);
         return outputList;
