@@ -1,4 +1,5 @@
-﻿using Reactor.Utilities.Extensions;
+﻿using System;
+using Reactor.Utilities.Extensions;
 
 namespace MiraAPI.Utilities.Assets;
 
@@ -20,7 +21,25 @@ public abstract class LoadableAsset<T>
     /// Loads the asset from the source.
     /// </summary>
     /// <returns>The loaded asset.</returns>
-    public abstract T LoadAsset();
+    public virtual T LoadAsset()
+    {
+        if (LoadedAsset != null)
+            return LoadedAsset;
+
+        LoadedAsset = LoadAssetInternal();
+
+        if (LoadedAsset == null)
+            throw new InvalidOperationException($"Failed to load asset of type {typeof(T).Name}.");
+
+        return LoadedAsset;
+    }
+
+    /// <summary>
+    /// The internal loading method for the loadable asset.
+    /// </summary>
+    /// <returns>The loaded asset.</returns>
+    /// <exception cref="NotImplementedException">Thrown because the method wasn't overridden.</exception>
+    protected virtual T? LoadAssetInternal() => throw new NotImplementedException();
 
     /// <summary>
     /// Converts the <see cref="LoadableAsset{T}"/> into its <typeparamref name="T"/> by loading the asset.
@@ -42,8 +61,16 @@ public abstract class LoadableAsset<T>
             return false;
         }
 
-        LoadedAsset.DestroyImmediate();
+        ReleaseAsset();
         LoadedAsset = null;
         return true;
+    }
+
+    /// <summary>
+    /// Releases information about the loaded asset upon unload.
+    /// </summary>
+    protected virtual void ReleaseAsset()
+    {
+        LoadedAsset!.DestroyImmediate();
     }
 }

@@ -488,8 +488,7 @@ public static class LobbyViewPanePatches
                 viewSettingsInfoPanelRoleVariant.transform.localScale = Vector3.one;
                 viewSettingsInfoPanelRoleVariant.transform.localPosition = new Vector3(num2, num, -2f);
 
-                var advancedRoleOptions = SelectedMod.InternalOptionGroups
-                    .Where(x => x.OptionableType == customRole.GetType())
+                var advancedRoleOptions = RoleSettingMenuPatches.GetRoleGroups(customRole.GetType())
                     .SelectMany(x => x.Options)
                     .ToList();
 
@@ -593,6 +592,72 @@ public static class LobbyViewPanePatches
         }
     }
 
+    [HarmonyPostfix]
+    [HarmonyPatch(nameof(LobbyViewSettingsPane.DrawRolesTab))]
+    public static void DrawVanillaRoleOptionsPatch(LobbyViewSettingsPane __instance)
+    {
+        if (SelectedMod != null)
+        {
+            return;
+        }
+
+        var roles = CustomRoleManager.AllRoles
+            .Where(x => !x.IsCustomRole() &&
+                        GameOptionsManager.Instance.CurrentGameOptions.RoleOptions.GetNumPerGame(x.Role) > 0)
+            .Select(x => (Role: x, Options: RoleSettingMenuPatches.GetRoleGroups(x)
+                .Where(y => y.Group.GroupVisible())
+                .OrderBy(y => y.Group.GroupPriority)
+                .SelectMany(y => y.Options)
+                .Where(y => y.Visible())
+                .ToList()))
+            .Where(x => x.Options.Count > 0)
+            .ToList();
+
+        if (roles.Count == 0)
+        {
+            return;
+        }
+
+        var num = 0f;
+        foreach (var obj in __instance.settingsInfo)
+        {
+            foreach (var child in obj.GetComponentsInChildren<Transform>())
+            {
+                num = Math.Min(num, __instance.settingsContainer.InverseTransformPoint(child.position).y);
+            }
+        }
+
+        num -= 1f;
+        var height = 0f;
+
+        for (var i = 0; i < roles.Count; i++)
+        {
+            var (role, options) = roles[i];
+
+            if (i > 0 && i % 2 == 0)
+            {
+                num -= height + 0.59f;
+                height = 0f;
+            }
+
+            var viewPanel = UObject.Instantiate(__instance.advancedRolePanelOrigin, __instance.settingsContainer, true);
+            viewPanel.transform.localScale = Vector3.one;
+            viewPanel.transform.localPosition = new Vector3(i % 2 == 0 ? -5.8f : 0.14999962f, num, -2f);
+
+            viewPanel.header.SetModdedHeader(
+                role.StringName,
+                61,
+                role.TeamType == RoleTeamTypes.Impostor ? ModdedRoleTeams.Impostor : ModdedRoleTeams.Crewmate,
+                MiraAssets.Empty.LoadAsset());
+            viewPanel.divider.material.SetInt(PlayerMaterial.MaskLayer, 61);
+
+            height = Math.Max(height, DrawRoleViewOptions(viewPanel, options, 0.59f, 61));
+            __instance.settingsInfo.Add(viewPanel.gameObject);
+        }
+
+        __instance.scrollBar.SetYBoundsMax(-(num - height));
+    }
+
     private static float SetUpAdvancedRoleViewPanel(
         AdvancedRoleViewPanel viewPanel,
         Type roleType,
@@ -624,13 +689,21 @@ public static class LobbyViewPanePatches
         viewPanel.header.icon.transform.localScale = new Vector3(0.465f, 0.465f, 1f);
         viewPanel.divider.material.SetInt(PlayerMaterial.MaskLayer, maskLayer);
 
-        var num = viewPanel.yPosStart;
-        var num2 = 1.08f;
-
-        var filteredOptions = SelectedMod.InternalOptionGroups
-            .Where(x => x.OptionableType == roleType)
+        var filteredOptions = RoleSettingMenuPatches.GetRoleGroups(roleType)
             .SelectMany(x => x.Options)
             .ToList();
+
+        return DrawRoleViewOptions(viewPanel, filteredOptions, spacingY, maskLayer);
+    }
+
+    private static float DrawRoleViewOptions(
+        AdvancedRoleViewPanel viewPanel,
+        List<IModdedOption> filteredOptions,
+        float spacingY,
+        int maskLayer)
+    {
+        var num = viewPanel.yPosStart;
+        var num2 = 1.08f;
 
         for (var i = 0; i < filteredOptions.Count; i++)
         {

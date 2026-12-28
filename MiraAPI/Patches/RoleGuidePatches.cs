@@ -796,7 +796,9 @@ public static class RoleGuidePatches
         foreach (var roleBehaviour in CustomRoleManager.AllStoredRoleBehaviours.Where(x =>
                      x.Role is not RoleTypes.Crewmate and not RoleTypes.Impostor and
                      not RoleTypes.CrewmateGhost and not RoleTypes.ImpostorGhost &&
-                     CustomRoleUtils.CanSpawnOnCurrentMode(x))
+                     (x is ICustomRole role
+                         ? role.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode)
+                         : CustomRoleUtils.CanSpawnOnCurrentMode(x)))
                      .GroupBy(x => x.Role)
                      .Select(group => group.First()))
         {
@@ -1122,6 +1124,8 @@ public static class RoleGuidePatches
         SetupPanelButton(panel, () => OpenAdvancedWiki(entry));
         panel.gameObject.SetActive(false);
         entry.Panel = panel;
+        entry.Panel.roleCount.alpha = entry.Panel.roleDescription.alpha = entry.Panel.roleName.alpha =
+            entry.CanShow ? 1f : 0.5f;
     }
 
     private static void OpenAdvancedWiki(DetailedPanel entry)
@@ -1191,7 +1195,7 @@ public static class RoleGuidePatches
         foreach (var entry in entries)
         {
             ComputeCounts(entry);
-            entry.Visible = entry.CanShow && MatchesSearch(entry, searchText);
+            entry.Visible = MatchesSearch(entry, searchText);
             if (!entry.Panel)
             {
                 continue;
@@ -1200,9 +1204,14 @@ public static class RoleGuidePatches
             dynamic entryType = entry.Modifier != null ? entry.Modifier : entry.Role!;
             var text = GetPanelCountText(entryType, entry.Amount, entry.Chance, entry.ModId);
             SetPanelCount(entry.Panel!, text);
-            if (!entry.Visible && entry.Panel!.gameObject.activeSelf)
+            if (entry.Panel!.gameObject.activeSelf != entry.Visible)
             {
-                entry.Panel.gameObject.SetActive(false);
+                entry.Panel.gameObject.SetActive(entry.Visible);
+            }
+            else
+            {
+                entry.Panel.roleCount.alpha = entry.Panel.roleDescription.alpha = entry.Panel.roleName.alpha =
+                    entry.CanShow ? 1f : 0.5f;
             }
         }
 
@@ -1355,10 +1364,15 @@ public static class RoleGuidePatches
 
         foreach (var entry in entries)
         {
-            entry.Visible = entry.CanShow && MatchesSearch(entry, searchText);
+            entry.Visible = MatchesSearch(entry, searchText);
             if (entry.Panel!.gameObject.activeSelf != entry.Visible)
             {
                 entry.Panel.gameObject.SetActive(entry.Visible);
+            }
+            else
+            {
+                entry.Panel.roleCount.alpha = entry.Panel.roleDescription.alpha = entry.Panel.roleName.alpha =
+                    entry.CanShow ? 1f : 0.5f;
             }
         }
 
@@ -1837,9 +1851,30 @@ public static class RoleGuidePatches
                 role.Role.ToString(),
                 titleTxt,
                 role.RoleIconColor,
-                description,
+                description + Helpers.GetOptionsText(role, GetVanillaRoleOptionLines(role, instance.GetBoolString)),
                 []);
         }
+    }
+
+    private static List<string> GetVanillaRoleOptionLines(RoleBehaviour role, Func<bool, string> formatBool)
+    {
+        if (role.AllGameSettings == null)
+        {
+            return [];
+        }
+
+        var options = GameOptionsManager.Instance.CurrentGameOptions;
+        var lines = new List<string>();
+        foreach (var setting in role.AllGameSettings)
+        {
+            var value = options.GetValue(setting);
+            var display = setting.Type == OptionTypes.Checkbox
+                ? formatBool(value > 0f)
+                : setting.GetValueString(value);
+            lines.Add($"{TranslationController.Instance.GetString(setting.Title)}: {display}");
+        }
+
+        return lines;
     }
 
     [HarmonyPrefix]

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="MiraApi.TopRightButtonScaleFactor">Fator do Tamanho do Botão</string>
-  <string name="MiraApi.WikiOnBottomRow">Botão Debaixo do Interface Principal</string>
+  <string name="MiraApi.WikiOnBottomRow">Mostrar Botão Debaixo do Interface Principal</string>
   <string name="Roles">Funções</string>
   <string name="Modifier">Modificador</string>
   <string name="Modifiers">Modificadores</string>
@@ -10,7 +10,7 @@
   <string name="MiraApi.RoleTeam.Impostor">Impostor</string>
   <string name="MiraApi.RoleTeam.Impostor.Short">Impostor</string>
   <string name="MiraApi.RoleTeam.Neutral">Neutro</string>
-  <string name="MiraApi.RoleTeam.Neutral.Short">Neutro</string>
+  <string name="MiraApi.RoleTeam.Neutral.Short">Neut</string>
   <string name="MiraApi">Mira API</string>
   <string name="MiraApi.VisualsUi">Visuais/UI</string>
   <string name="MiraApi.Accessibility">Acessibilidade</string>
@@ -40,4 +40,42 @@ Vive até o tempo acabar ou elimina a tripulação.</string>
   <string name="MiraApi.RoleTeam.Impostor.Group">Funções Dos Impostores</string>
   <string name="MiraApi.RoleTeam.Neutral.Group">Funções Dos Neutros</string>
   <string name="MiraApi.RoleTeam.Other">Outro</string>
+  <string name="MiraApi.MatchInfoGuide">Guia de Informação Da Partida</string>
+  <string name="MiraApi.MatchInfoGuideScaleFactor">Fator Do Tamanho Do Guia De Informação Da Partida</string>
+  <string name="MiraApi.WikiTabPosition">Lugar Dos Botões De Separador Da Grelha</string>
+  <string name="MiraApi.WikiTabPosition.LeftSide">Esquerda</string>
+  <string name="MiraApi.WikiTabPosition.RightSide">Direita</string>
+  <string name="MiraApi.WikiTabPosition.Below">Debaixo do UI</string>
+  <string name="MiraApi.EnableVariableColors">Ligar Mudanças De Cor Variáveis</string>
+  <string name="MiraApi.Gamemode">Modo de Jogo</string>
+  <string name="MiraApi.ModifierDisplay.Page">Página</string>
+  <string name="MiraApi.Page">Página</string>
+  <string name="MiraApi.Main">Principal</string>
+  <string name="MiraApi.AbilityType.Basic">Habilidade</string>
+  <string name="MiraApi.AbilityType.Indirect">Habilidade Indireta</string>
+  <string name="MiraApi.AbilityType.Interaction">Habilidade De Interação</string>
+  <string name="MiraApi.AbilityType.Radius">Habilidade Com Alcance</string>
+  <string name="MiraApi.AbilityType.Menu">Menu De Habilidade</string>
+  <string name="MiraApi.AbilityType.Meeting">Habilidade De Reunião</string>
+  <string name="MiraApi.AbilityType.SelectiveMeeting">Habilidade De Reunião Seletiva</string>
+  <string name="MiraApi.AbilityType.MeetingMenu">Menu de Habilidade de Reunião</string>
+  <string name="Options">Opções</string>
+  <string name="MiraApi.Wiki.PlayersTab">Lista de Jogadores</string>
+  <string name="MiraApi.Wiki.SettingsTab">Definições de Jogo</string>
+  <string name="MiraApi.Wiki.SearchPlaceholder">Procurar...</string>
+  <string name="MiraApi.Wiki.FilterLabel">Filtro</string>
+  <string name="MiraApi.Wiki.GroupingLabel">Agrupando</string>
+  <string name="MiraApi.Wiki.OrderLabel">Ordem</string>
+  <string name="MiraApi.Wiki.VanillaSettings">Baunilha</string>
+  <string name="MiraApi.Wiki.SearchResults">Resultados da Pesquisa</string>
+  <string name="MiraApi.Wiki.PreviousPage">Anterior</string>
+  <string name="MiraApi.Wiki.NextPage">Próximo</string>
+  <string name="MiraApi.Wiki.NoResultsFound">Nenhum Resultado Encontrado</string>
+  <string name="Enabled">Ligado</string>
+  <string name="Disabled">Desligado</string>
+  <string name="Active">Ativo</string>
+  <string name="Inactive">Inativo</string>
+  <string name="Activated">Ativado</string>
+  <string name="Deactivated">Desativado</string>
+  <string name="MiraApi.AbbreviatedDistance">unidade(s)</string>
 </resources>

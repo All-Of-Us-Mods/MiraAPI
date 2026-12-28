@@ -193,6 +193,11 @@ public static class ModdedOptionsManager
             return;
         }
 
+        if (property.GetCustomAttribute<ModdedOptionSharedWithAttribute>() is { } sharedAttr)
+        {
+            option.SharedWith = sharedAttr.RoleTypes;
+        }
+
         RegisterOption(type, option, group, property.Name, pluginInfo);
     }
 
@@ -240,6 +245,9 @@ public static class ModdedOptionsManager
                 case ModdedOptionChangedAttribute changedAttr:
                     option.ChangedEvent = changedAttr.GetChanged(group, property, option);
                     break;
+                case ModdedOptionSharedWithAttribute sharedAttr:
+                    option.SharedWith = sharedAttr.RoleTypes;
+                    break;
             }
         }
 
@@ -255,9 +263,15 @@ public static class ModdedOptionsManager
         }
 
         var configName = optionList.ConfigName ?? (i => property.Name + (i + 1));
+        var sharedAttr = property.GetCustomAttribute<ModdedOptionSharedWithAttribute>();
 
         for (var i = 0; i < optionList.Count; i++)
         {
+            if (sharedAttr != null)
+            {
+                optionList.ElementAt(i).SharedWith = sharedAttr.RoleTypes;
+            }
+
             RegisterOption(type, optionList.ElementAt(i), group, configName(i), pluginInfo);
         }
 
@@ -314,6 +328,8 @@ public static class ModdedOptionsManager
         attribute.ValueType = valueType;
         attribute.HolderOptionList = optionList;
 
+        var sharedWith = attributes.OfType<ModdedOptionSharedWithAttribute>().FirstOrDefault()?.RoleTypes;
+
         Func<int, Delegate?>? visibilityFactory = null, getterFactory = null, setterFactory = null, changedFactory = null;
 
         foreach (var attr in attributes)
@@ -350,6 +366,9 @@ public static class ModdedOptionsManager
 
             if (changedFactory != null)
                 option.ChangedEvent = changedFactory(i);
+
+            if (sharedWith != null)
+                option.SharedWith = sharedWith;
 
             RegisterOption(type, option, group, property.Name + (i + 1), pluginInfo);
         }

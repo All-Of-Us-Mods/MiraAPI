@@ -59,6 +59,9 @@ public abstract class ModdedOption<T> : IModdedOption
     public Func<bool> Visible { get; set; } = DelegateUtilities.AlwaysTrue;
 
     /// <inheritdoc/>
+    public IReadOnlyList<Type> SharedWith { get; set; } = [];
+
+    /// <inheritdoc/>
     public bool IncludeInPreset { get; set; }
 
     /// <inheritdoc/>
@@ -77,7 +80,7 @@ public abstract class ModdedOption<T> : IModdedOption
     public Action<T>? ChangedEvent { get; set; }
 
     /// <inheritdoc/>
-    public OptionBehaviour? OptionBehaviour { get; protected set; }
+    public OptionBehaviour? OptionBehaviour { get; set; }
 
     /// <inheritdoc/>
     public ConfigDefinition? ConfigDefinition { get; set; }

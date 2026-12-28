@@ -72,6 +72,8 @@
     <string name="ApiExample.Role.Teleporter.Settings.TeleportCooldown">Teleport Cooldown</string>
     <string name="ApiExample.Role.Teleporter.Settings.TeleportDuration">Teleport Duration</string>
     <string name="ApiExample.Role.Teleporter.Settings.ZoomDistance">Zoom Distance</string>
+    <string name="ApiExample.Role.Engineer.Settings">API Example</string>
+    <string name="ApiExample.Role.Engineer.Settings.CanVent">Can Use Vents</string>
     <string name="settings.miraExample">Mira Example</string>
     <string name="settings.miraExample.exampleBool">Example Bool</string>
     <string name="settings.miraExample.exampleBool2">Example Bool 2</string>
