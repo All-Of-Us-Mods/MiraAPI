@@ -438,7 +438,7 @@ public static class LobbyViewPanePatches
 
         foreach (var grouping in sortedRoleGroups)
         {
-            if (!grouping.Any() || grouping.All(x => x.Configuration.HideSettings || !x.VisibleInSettings() || !x.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode)))
+            if (!grouping.Any() || grouping.All(x => x.Configuration.HideSettings || !x.VisibleInSettings() || !CustomRoleUtils.IsRoleAllowedInCurrentMode(x, CustomGameModeManager.ActiveMode)))
             {
                 continue;
             }
@@ -464,7 +464,7 @@ public static class LobbyViewPanePatches
 
             foreach (var customRole in grouping)
             {
-                if (customRole.Configuration.HideSettings || !customRole.VisibleInSettings() || !customRole.Configuration.AssociatedGameMode.IsInstanceOfType(CustomGameModeManager.ActiveMode))
+                if (customRole.Configuration.HideSettings || !customRole.VisibleInSettings() || !CustomRoleUtils.IsRoleAllowedInCurrentMode(customRole, CustomGameModeManager.ActiveMode))
                 {
                     continue;
                 }
