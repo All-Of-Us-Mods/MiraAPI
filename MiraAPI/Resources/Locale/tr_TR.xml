@@ -18,11 +18,9 @@
   <string name="MiraApi.ModifierMenuDescription">Değiştiricileri ve ayarlarını buradan yapılandırın!</string>
   <string name="MiraApi.CustomOptionMenuDescription">Bu mod için oyun ayarlarını uygulayın!</string>
   <string name="MiraApi.Gamemode.Classic">Klasik</string>
-  <string name="MiraApi.Gamemode.Classic.Description">Klasik Among Us deneyimi!
-Katilleri bulun veya Mürettebatı kandırın.</string>
+  <string name="MiraApi.Gamemode.Classic.Description">Klasik Among Us deneyimi![nl]Katilleri bulun veya Mürettebatı kandırın.</string>
   <string name="MiraApi.Gamemode.HideAndSeek">Saklambaç</string>
-  <string name="MiraApi.Gamemode.HideAndSeek.Description">Kaçabilirsin ama saklanamazsın!
-Süre dolana kadar hayatta kal veya Mürettebatı ortadan kaldır.</string>
+  <string name="MiraApi.Gamemode.HideAndSeek.Description">Kaçabilirsin ama saklanamazsın![nl]Süre dolana kadar hayatta kal veya Mürettebatı ortadan kaldır.</string>
   <string name="MiraApi.GameSetting.Global.ClickToClose">Kapatmak için tıklayın</string>
   <string name="MiraApi.GameSetting.Global.ClickToOpen">Açmak için tıklayın</string>
   <string name="MiraApi.GameSetting.Preset.Hint">Bu oyun için bir seçenek profili seçin veya oluşturun</string>
@@ -77,5 +75,31 @@ Süre dolana kadar hayatta kal veya Mürettebatı ortadan kaldır.</string>
   <string name="Inactive">Pasif</string>
   <string name="Activated">Etkinleştirildi</string>
   <string name="Deactivated">Devre Dışı Bırakıldı</string>
-  <string name="MiraApi.AbbreviatedDistance">birim</string>
+  <string name="MiraApi.AbbreviatedDistance">{0} birim</string>
+  <string name="All">Tümü</string>
+  <string name="None">Yok</string>
+  <string name="MiraApi.Compound">{0} + {1}</string>
+  <string name="MiraApi.Option.Group.HnsCrewmate">Mürettebat</string>
+  <string name="MiraApi.HnsCrewmate.Option.PlayerSpeed">Oyuncu Hızı</string>
+  <string name="MiraApi.HnsCrewmate.Option.HidingTime">Saklanma Süresi</string>
+  <string name="MiraApi.HnsCrewmate.Option.CrewmateVision">Mürettebat Görüşü</string>
+  <string name="MiraApi.HnsCrewmate.Option.FlashlightMode">El Feneri Modu</string>
+  <string name="MiraApi.HnsCrewmate.Option.CrewmateFlashlightSize">Mürettebat El Feneri Boyutu</string>
+  <string name="MiraApi.HnsCrewmate.Option.MaxVentUses">Maks. Havalandırma Kullanımı</string>
+  <string name="MiraApi.HnsCrewmate.Option.MaxTimeInVent">Havalandırmada Maks. Süre</string>
+  <string name="MiraApi.HnsCrewmate.Option.ShowNames">İsimleri Göster</string>
+  <string name="MiraApi.Option.Group.HnsFinalHide">Son Saklanma</string>
+  <string name="MiraApi.HnsFinalHide.Option.FinalHideTime">Saklanma Süresi</string>
+  <string name="MiraApi.HnsFinalHide.Option.FinalHideImpostorSpeed">Son Saklanmada Katil Hızı</string>
+  <string name="MiraApi.HnsFinalHide.Option.FinalHidePings">Son Saklanma Pingleri</string>
+  <string name="MiraApi.HnsFinalHide.Option.PingInterval">Ping Aralığı</string>
+  <string name="MiraApi.HnsFinalHide.Option.FinalHideSeekMap">Son Saklanma Arayıcı Haritası</string>
+  <string name="MiraApi.Option.Group.HnsImpostor">Katiller</string>
+  <string name="MiraApi.HnsImpostor.Option.SelectedSeeker">Belirlenen Katil</string>
+  <string name="MiraApi.HnsImpostor.Option.ImpostorVision">Katil Görüşü</string>
+  <string name="MiraApi.HnsImpostor.Option.ImpostorFlashlightSize">Katil El Feneri Boyutu</string>
+  <string name="MiraApi.Option.Group.HnsTask">Görevler</string>
+  <string name="MiraApi.HnsTask.Option.CommonTasks">Ortak Görev Sayısı</string>
+  <string name="MiraApi.HnsTask.Option.LongTasks">Uzun Görev Sayısı</string>
+  <string name="MiraApi.HnsTask.Option.ShortTasks">Kısa Görev Sayısı</string>
 </resources>
