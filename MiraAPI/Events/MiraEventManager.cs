@@ -340,11 +340,9 @@ public static class MiraEventManager
         EventHandlersToLoad.Clear();
     }
 
-    internal static bool RegisterEvents(Type type, in MiraPluginManager.RegistrationContext context)
+    internal static bool RegisterEvents(Type type, in MiraPluginManager.RegistrationContext _)
     {
-        var hasContainerAttribute = type.IsDefined<RegisterEventContainerAttribute>();
-
-        if (!context.MiraPlugin.ForceRegisterEvents && !hasContainerAttribute)
+        if (!type.IsDefined<RegisterEventContainerAttribute>())
         {
             return false;
         }
@@ -365,6 +363,6 @@ public static class MiraEventManager
             RegisterEventHandler(parameters[0].ParameterType, method, eventAttribute.Priority, eventAttribute.InvokeOnSubtype);
         }
 
-        return hasContainerAttribute;
+        return true;
     }
 }

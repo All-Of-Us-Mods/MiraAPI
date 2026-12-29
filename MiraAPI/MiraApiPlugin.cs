@@ -41,9 +41,6 @@ public partial class MiraApiPlugin : BasePlugin, IMiraPlugin
     /// <inheritdoc/>
     public bool DebugMode => IsDevBuild;
 
-    /// <inheritdoc/>
-    public bool ForceRegisterEvents => false;
-
     /// <summary>
     /// Gets a value indicating whether the current device is running Starlight (on mobile).
     /// </summary>

@@ -90,54 +90,6 @@ public sealed class VariableColor(
     {
     }
 
-    /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
-    public VariableColor(
-        StringNames nameId,
-        Func<float, Color> mainEvaluator,
-        Func<float, Color>? shadowEvaluator,
-        Color32? mainColor = null,
-        Color32? shadowColor = null,
-        float defaultTime = 0f)
-        : this(nameId, null, mainEvaluator, shadowEvaluator, mainColor, shadowColor, defaultTime, CustomColorBrightness.Darker)
-    {
-    }
-
-    /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
-    public VariableColor(
-        StringNames nameId,
-        Func<float, Color> mainEvaluator,
-        Color32? mainColor = null,
-        float defaultTime = 0f)
-        : this(nameId, null, mainEvaluator, null, mainColor, null, defaultTime, CustomColorBrightness.Darker)
-    {
-    }
-
-    /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
-    public VariableColor(
-        string rawId,
-        Func<float, Color> mainEvaluator,
-        Func<float, Color>? shadowEvaluator,
-        Color32? mainColor = null,
-        Color32? shadowColor = null,
-        float defaultTime = 0f)
-        : this(null, rawId, mainEvaluator, shadowEvaluator, mainColor, shadowColor, defaultTime, CustomColorBrightness.Darker)
-    {
-    }
-
-    /// <inheritdoc cref="VariableColor(StringNames?, string?, Func{float, Color}, Func{float, Color}?, Color32?, Color32?, float, CustomColorBrightness)"/>
-    [Obsolete("Use the constructor that takes in a CustomColorBrightness parameter. This will be removed in a future version.", true)]
-    public VariableColor(
-        string rawId,
-        Func<float, Color> mainEvaluator,
-        Color32? mainColor = null,
-        float defaultTime = 0f)
-        : this(null, rawId, mainEvaluator, null, mainColor, null, defaultTime, CustomColorBrightness.Darker)
-    {
-    }
-
     /// <summary>
     /// Evaluates the dynamic main color based on the provided time value.
     /// </summary>

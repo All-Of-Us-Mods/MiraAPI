@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Linq;
 using BepInEx.Configuration;
 using MiraAPI.Networking;
-using MiraAPI.Translation;
 
 namespace MiraAPI.GameOptions.OptionTypes;
 
@@ -35,56 +33,6 @@ public class ModdedStringOption : ModdedBaseStringOption<string>
     public ModdedStringOption(string title, string defaultValue, string[] values, bool includeInPreset = true)
         : this(string.Empty, title, defaultValue, values, includeInPreset)
     {
-    }
-
-    /// <summary>
-    /// Adds a value to the option dynamically.
-    /// </summary>
-    /// <param name="value">The option's string value.</param>
-    /// <param name="index">The additional value's index on the list.</param>
-    [Obsolete("Use the Setter feature of modded options to simulate conditional values. This wil be removed in a future version.", true)]
-    public void RegisterExtraValue(string value, int index = -1)
-    {
-        Warning("Use the Setter feature of modded options to simulate conditional values.");
-
-        if (!Values.Contains(value))
-        {
-            if (index <= -1)
-                index = Values.Length;
-
-            var newVals = Values.ToList();
-            newVals.Insert(index, value);
-            Values = [.. newVals];
-            UnderlyingValues = Values;
-
-            var newStrVals = StringNameValues.ToList();
-            newStrVals.Insert(index, MiraLocaleManager.GetOrCreateLocaleString(value));
-            StringNameValues = [.. newStrVals];
-        }
-
-        if (Data == null)
-        {
-            return;
-        }
-
-        var data = (StringGameSetting)Data;
-        data.Values = StringNameValues;
-        data.Index = GetIndex(Value);
-
-        if (OptionBehaviour == null)
-        {
-            return;
-        }
-
-        var strOpt = OptionBehaviour.TryCast<StringOption>();
-
-        if (strOpt == null)
-        {
-            return;
-        }
-
-        strOpt.Values = StringNameValues;
-        strOpt.Value = GetIndex(Value);
     }
 
     /// <inheritdoc/>

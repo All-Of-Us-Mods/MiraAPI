@@ -96,20 +96,12 @@ public static class Helpers
             var allHiddenKeys = new HashSet<StringNames>();
             var summaryGroups = new Dictionary<StringNames, WikiSummaryGroup>();
 
-            if (options.Length == group.Options.Count)
+            if (options.Length == group.Options.Count && group is IWikiSummaryProvider { SummaryGroups: not null } provider)
             {
-                if (group is IWikiSummaryProvider provider && provider.SummaryGroups != null)
+                foreach (var (header, summaryGroup) in provider.SummaryGroups)
                 {
-                    foreach (var (header, summaryGroup) in provider.SummaryGroups)
-                    {
-                        summaryGroups[header] = summaryGroup;
-                        allHiddenKeys.UnionWith(summaryGroup.HiddenKeys);
-                    }
-                }
-                else if (group is ISummarizedOptions summariser && summariser.WikiHiddenOptionKeys?.Count is > 0)
-                {
-                    summaryGroups[summariser.WikiHiddenOptionKeys.First()] = new(summariser.WikiHiddenOptionKeys, summariser.GetWikiOptionSummaryLines);
-                    allHiddenKeys.UnionWith(summariser.WikiHiddenOptionKeys);
+                    summaryGroups[header] = summaryGroup;
+                    allHiddenKeys.UnionWith(summaryGroup.HiddenKeys);
                 }
             }
 
@@ -137,24 +129,24 @@ public static class Helpers
 
                 var key = option.StringName;
 
-                if (summaryGroups.TryGetValue(key, out var summaryGroup))
+                if (!summaryGroups.TryGetValue(key, out var summaryGroup))
                 {
-                    foreach (var line in summaryGroup.SummaryLines())
-                    {
-                        if (string.IsNullOrWhiteSpace(line))
-                            continue;
+                    if (allHiddenKeys.Contains(key))
+                        continue;
 
-                        EnsureHeader();
-                        column.AddRange(line.TrimEnd().Split('\n'));
-                    }
+                    EnsureHeader();
+                    column.Add($"{TranslationController.Instance.GetString(key)}: {option.GetDisplayValue()}");
+                    continue;
                 }
 
-                if (allHiddenKeys.Contains(key))
-                    continue;
+                foreach (var line in summaryGroup.SummaryLines())
+                {
+                    if (string.IsNullOrWhiteSpace(line))
+                        continue;
 
-                EnsureHeader();
-
-                column.Add($"{TranslationController.Instance.GetString(key)}: {option.GetDisplayValue()}");
+                    EnsureHeader();
+                    column.AddRange(line.TrimEnd().Split('\n'));
+                }
             }
 
             if (!isExtraGroup || column.Count == 0)
@@ -217,7 +209,7 @@ public static class Helpers
         {
             var next = current.Length == 0 ? word : $"{current} {word}";
 
-            if (current.Trim().Length > 0 && Regex.Replace(next, "<.*?>", string.Empty).Length > WikiColumnLength * 100 / WikiMinLineSize)
+            if (current.Trim().Length > 0 && Regex.Replace(next, "<.*?>", string.Empty, default, Regex.InfiniteMatchTimeout).Length > WikiColumnLength * 100 / WikiMinLineSize)
             {
                 yield return current;
                 current = word;

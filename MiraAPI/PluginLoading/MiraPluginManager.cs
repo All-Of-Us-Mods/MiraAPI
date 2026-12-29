@@ -159,11 +159,6 @@ public sealed class MiraPluginManager
 
     private static void ProcessAssemblyTypes(Assembly assembly, MiraPluginInfo info, BasePlugin basePlugin, IMiraPlugin plugin, List<Type> roles)
     {
-        if (plugin.ForceRegisterEvents)
-        {
-            Warning("For optimisation reasons, MiraAPI no longer automatically searches every type for events. Please use RegisterEventContainerAttribute moving forward.");
-        }
-
         var context = new RegistrationContext(info, plugin, basePlugin, roles);
 
         foreach (var type in AccessTools.GetTypesFromAssembly(assembly))

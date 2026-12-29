@@ -507,25 +507,6 @@ public static class ModdedOptionsManager
     /// <summary>
     /// Patches the setter of a property to update the value of the option.
     /// </summary>
-    /// <param name="__originalMethod">The original setter method.</param>
-    /// <param name="value">The new object value.</param>
-    [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention.")]
-    [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Read above.")]
-    [Obsolete("Use PropertySetterPatch<T> instead. This will be removed in a future version.", true)]
-    public static void PropertySetterPatch(MethodBase __originalMethod, object value)
-    {
-        if (!SetterLookup.TryGetValue(__originalMethod.MethodHandle, out var attribute))
-            return;
-
-        attribute.SetValue(value);
-
-        if (attribute is ModdedOptionListAttribute listAttribute && value is IModdedArrayBinding binding)
-            binding.Bind(listAttribute);
-    }
-
-    /// <summary>
-    /// Patches the setter of a property to update the value of the option.
-    /// </summary>
     /// <typeparam name="T">The type of the option value.</typeparam>
     /// <param name="__originalMethod">The original setter method.</param>
     /// <param name="value">The new object value.</param>
@@ -543,24 +524,6 @@ public static class ModdedOptionsManager
 
         if (attribute is ModdedOptionListAttribute listAttribute && value is IModdedArrayBinding binding)
             binding.Bind(listAttribute);
-    }
-
-    /// <summary>
-    /// Patches the getter of a property to return the value of the option.
-    /// </summary>
-    /// <param name="__originalMethod">The original getter method.</param>
-    /// <param name="__result">The result of the property getter.</param>
-    /// <returns><see langword="false"/> so the original getter gets skipped.</returns>
-    [SuppressMessage("ReSharper", "InconsistentNaming", Justification = "Harmony naming convention.")]
-    [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Read above.")]
-    [Obsolete("Use PropertyGetterPatch<T> instead. This will be removed in a future version.", true)]
-    public static bool PropertyGetterPatch(MethodBase __originalMethod, ref object __result)
-    {
-        if (!GetterLookup.TryGetValue(__originalMethod.MethodHandle, out var attribute))
-            return true;
-
-        __result = attribute.GetValue();
-        return false;
     }
 
     /// <summary>

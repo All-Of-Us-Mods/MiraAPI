@@ -744,30 +744,6 @@ public static class Extensions
     }
 
     /// <summary>
-    /// Gets a darkened version of a <see cref="Color32"/>.
-    /// </summary>
-    /// <param name="color">The original <see cref="Color32"/>.</param>
-    /// <param name="darknessAmount">A darkness amount between 0 and 255.</param>
-    /// <returns>The darkened <see cref="Color32"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
-    public static Color32 GetShadowColor(this Color32 color, byte darknessAmount)
-    {
-        return color.DarkenAbsolute(darknessAmount);
-    }
-
-    /// <summary>
-    /// Gets a darkened version of a <see cref="Color"/>.
-    /// </summary>
-    /// <param name="color">The original <see cref="Color"/>.</param>
-    /// <param name="darknessAmount">A darkness amount between 0 and 1.</param>
-    /// <returns>The darkened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
-    public static Color GetShadowColor(this Color color, float darknessAmount)
-    {
-        return color.DarkenAbsolute(darknessAmount);
-    }
-
-    /// <summary>
     /// Truncates a string to a specified length.
     /// </summary>
     /// <param name="value">The original string.</param>
@@ -845,30 +821,6 @@ public static class Extensions
         }
 
         return randomizedList;
-    }
-
-    /// <summary>
-    /// Darkens a <see cref="Color"/> by a specified amount.
-    /// </summary>
-    /// <param name="color">The original <see cref="Color"/>.</param>
-    /// <param name="amount">A <see langword="float"/> amount between 0 and 1.</param>
-    /// <returns>The darkened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.DarkenAbsolute instead. This will be removed in a future version.", true)]
-    public static Color DarkenColor(this Color color, float amount = 0.45f)
-    {
-        return color.DarkenAbsolute(amount);
-    }
-
-    /// <summary>
-    /// Lightens a <see cref="Color"/> by a specified amount.
-    /// </summary>
-    /// <param name="color">The original <see cref="Color"/>.</param>
-    /// <param name="amount">A <see langword="float"/> amount between 0.0 and 1.0.</param>
-    /// <returns>The lightened <see cref="Color"/>.</returns>
-    [Obsolete("Use ColorExtensions.LightenAbsolute instead. This will be removed in a future version.", true)]
-    public static Color LightenColor(this Color color, float amount = 0.45f)
-    {
-        return color.LightenAbsolute(amount);
     }
 
     /// <summary>
