@@ -62,6 +62,11 @@ public class ModdedNumberOption : ModdedOption<float>
     /// </summary>
     public bool ZeroInfinity => ZeroWordValue == "∞";
 
+    /// <summary>
+    /// Gets the value of this option as an int.
+    /// </summary>
+    public int IntValue => MathUtilities.RoundToInt(Value);
+
     private static readonly Regex TrailingZeroRegex = new(@"\.0+(?!\d)", RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
     /// <summary>
@@ -103,12 +108,12 @@ public class ModdedNumberOption : ModdedOption<float>
         ZeroWordValue = zeroBehavior;
         ShiftIncrement = halfIncrements;
         NegativeWordValue = negativeBehavior;
-        IsInt = valueType == typeof(int) &&
-                DefaultValue.IsInteger() &&
-                Increment.IsInteger() &&
-                Min.IsInteger() &&
-                Max.IsInteger();
-        FormatString = formatString ?? (IsInt ? "0" : "0.0");
+        var isDisplayInt = DefaultValue.IsInteger() &&
+                           Increment.IsInteger() &&
+                           Min.IsInteger() &&
+                           Max.IsInteger();
+        IsInt = valueType == typeof(int) && isDisplayInt;
+        FormatString = formatString ?? (isDisplayInt ? "0" : "0.0");
 
         if (IsInt)
         {
@@ -310,6 +315,6 @@ public class ModdedNumberOption : ModdedOption<float>
     /// <returns>Integer value.</returns>
     public static implicit operator int(ModdedNumberOption option)
     {
-        return MathUtilities.RoundToInt(option.Value);
+        return option.IntValue;
     }
 }

@@ -298,7 +298,7 @@ internal static class GuideOptionPages
     {
         try
         {
-            var title = TranslationController.Instance.GetString(option.StringName);
+            var title = option.Title.Translate();
             var value = option.GetDisplayValue();
             return new GuideOptionEntry(title, value, group, groupName, modAbbreviation, modSearchTerms);
         }

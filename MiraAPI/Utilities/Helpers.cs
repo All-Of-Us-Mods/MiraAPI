@@ -135,7 +135,7 @@ public static class Helpers
                         continue;
 
                     EnsureHeader();
-                    column.Add($"{TranslationController.Instance.GetString(key)}: {option.GetDisplayValue()}");
+                    column.Add($"{option.Title.Translate()}: {option.GetDisplayValue()}");
                     continue;
                 }
 

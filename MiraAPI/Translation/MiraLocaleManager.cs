@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Xml;
 using AmongUs.Data;
 using BepInEx;
@@ -34,7 +36,7 @@ public static class MiraLocaleManager
     /// <summary>
     /// Gets the list of mod GUIDs that have been registered with the localization manager.
     /// </summary>
-    public static readonly List<string> RegisteredModIds = [];
+    public static readonly HashSet<string> RegisteredModIds = [];
 
     /// <summary>
     /// Gets a dictionary mapping registered string keys to their corresponding <see cref="StringNames"/> enum values.
@@ -47,7 +49,7 @@ public static class MiraLocaleManager
     /// <summary>
     /// Gets a dictionary mapping <see cref="MiraLanguage"/> values to their standard language codes.
     /// </summary>
-    public static Dictionary<MiraLanguage, string> LangList { get; } = new()
+    public static IReadOnlyDictionary<MiraLanguage, string> LangList { get; } = new ReadOnlyDictionary<MiraLanguage, string>(new Dictionary<MiraLanguage, string>()
     {
         // Vanilla
         { MiraLanguage.English, "en_US" },
@@ -77,15 +79,15 @@ public static class MiraLocaleManager
         { MiraLanguage.Greek, "el_GR" },
         { MiraLanguage.Arabic, "arb" },
         { MiraLanguage.Hebrew, "heb" },
-    };
+    });
     private static readonly Dictionary<string, MiraLanguage> ReverseLangLookup =
         LangList.ToDictionary(x => x.Value, x => x.Key, StringComparer.Ordinal);
 
     /// <summary>
     /// Gets a dictionary mapping <see cref="MiraLanguage"/> values to their standard language codes.
     /// </summary>
-    public static Dictionary<MiraLanguage, string> LangCultureList { get; } =
-        LangList.ToDictionary(x => x.Key, x => x.Value.Replace('_', '-'));
+    public static IReadOnlyDictionary<MiraLanguage, string> LangCultureList { get; } =
+        new ReadOnlyDictionary<MiraLanguage, string>(LangList.ToDictionary(x => x.Key, x => x.Value.Replace('_', '-')));
 
     /// <summary>
     /// Gets the current language from Among Us settings.
@@ -124,14 +126,17 @@ public static class MiraLocaleManager
         LoadInternalStrings(assembly, internalName, modGuid);
     }
 
+    /// <summary>
+    /// Translates a key into the current language.
+    /// </summary>
     /// <inheritdoc cref="Get(MiraLanguage, string, string)"/>
     public static string Get(string key, string fallback = "")
     {
-        return Get(CurrentLanguage, key, string.IsNullOrEmpty(fallback) ? key : fallback);
+        return Get(CurrentLanguage, key, fallback);
     }
 
     /// <summary>
-    /// Translates a key into the current language.
+    /// Translates a key into the specified language.
     /// </summary>
     /// <param name="language">The specific language to prioritize.</param>
     /// <param name="key">The string id to find.</param>
@@ -147,28 +152,29 @@ public static class MiraLocaleManager
         if (language != MiraLanguage.English)
             text ??= Locale.GetValueOrDefault(MiraLanguage.English)?.GetValueOrDefault(key);
 
-        return text ?? fallback;
+        return text ?? (string.IsNullOrEmpty(fallback) ? key : fallback);
     }
 
+    /// <summary>
+    /// Translates a key into the current language and replaces tokens using a dictionary of replacements.
+    /// </summary>
     /// <inheritdoc cref="GetParsed(MiraLanguage, string, Dictionary{string, string}, string)"/>
     public static string GetParsed(
         string key,
         Dictionary<string, string> parseList,
         string fallback = "")
     {
-        return GetParsed(CurrentLanguage, key, parseList, string.IsNullOrEmpty(fallback) ? key : fallback);
+        return GetParsed(CurrentLanguage, key, parseList, fallback);
     }
 
-    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
-    public static string GetParsed(
-        string key,
-        (string, string)[] parseList,
-        string fallback = "")
-    {
-        return GetParsed(CurrentLanguage, key, parseList, string.IsNullOrEmpty(fallback) ? key : fallback);
-    }
-
-    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    /// <summary>
+    /// Translates a key into the specified language and replaces tokens using a dictionary of replacements.
+    /// </summary>
+    /// <param name="language">The specific language to prioritize.</param>
+    /// <param name="key">The string id to find.</param>
+    /// <param name="parseList">Dictionary of tokens and their replacement text.</param>
+    /// <param name="fallback">Fallback string to use if no translation is found.</param>
+    /// <returns>A formatted <see cref="string"/> based on the key provided.</returns>
     public static string GetParsed(
         MiraLanguage language,
         string key,
@@ -186,13 +192,25 @@ public static class MiraLocaleManager
     }
 
     /// <summary>
-    /// Translates a key into the current language.
+    /// Translates a key into the current language and replaces tokens using a list of key-value pairs.
+    /// </summary>
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    public static string GetParsed(
+        string key,
+        (string, string)[] parseList,
+        string fallback = "")
+    {
+        return GetParsed(CurrentLanguage, key, parseList, fallback);
+    }
+
+    /// <summary>
+    /// Translates a key into the specified language and replaces tokens using a list of key-value pairs.
     /// </summary>
     /// <param name="language">The specific language to prioritize.</param>
     /// <param name="key">The string id to find.</param>
-    /// <param name="parseList">List of keys to change into other text.</param>
+    /// <param name="parseList">List of tokens to replace with other text.</param>
     /// <param name="fallback">Fallback string to use if no translation is found.</param>
-    /// <returns>A <see cref="string"/> based on the key provided.</returns>
+    /// <returns>A formatted <see cref="string"/> based on the key provided.</returns>
     public static string GetParsed(
         MiraLanguage language,
         string key,
@@ -209,8 +227,53 @@ public static class MiraLocaleManager
         return text;
     }
 
-    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
+    /// <summary>
+    /// Translates a key into the current language and formats it with the provided arguments.
+    /// </summary>
+    /// <inheritdoc cref="GetParsed(MiraLanguage, string, object[])"/>
     public static string GetParsed(
+        string key,
+        params object[] parseList)
+    {
+        return GetParsedWithFallback(CurrentLanguage, key, string.Empty, parseList);
+    }
+
+    /// <summary>
+    /// Translates a key into the specified language and formats it with the provided arguments.
+    /// </summary>
+    /// <param name="language">The specific language to prioritize.</param>
+    /// <param name="key">The string id to find.</param>
+    /// <param name="parseList">The arguments to format the translated string with.</param>
+    /// <returns>A formatted <see cref="string"/> based on the key provided.</returns>
+    public static string GetParsed(
+        MiraLanguage language,
+        string key,
+        params object[] parseList)
+    {
+        return GetParsedWithFallback(language, key, string.Empty, parseList);
+    }
+
+    /// <summary>
+    /// Translates a key into the current language and formats it with the provided arguments, using a fallback string if no translation is found.
+    /// </summary>
+    /// <inheritdoc cref="GetParsedWithFallback(MiraLanguage, string, string, object[])"/>
+    public static string GetParsedWithFallback(
+        string key,
+        string fallback,
+        params object[] parseList)
+    {
+        return GetParsedWithFallback(CurrentLanguage, key, fallback, parseList);
+    }
+
+    /// <summary>
+    /// Translates a key into the specified language and formats it with the provided arguments, using a fallback string if no translation is found.
+    /// </summary>
+    /// <param name="language">The specific language to prioritize.</param>
+    /// <param name="key">The string id to find.</param>
+    /// <param name="fallback">Fallback string to use if no translation is found.</param>
+    /// <param name="parseList">The arguments to format the translated string with.</param>
+    /// <returns>A formatted <see cref="string"/> based on the key provided.</returns>
+    public static string GetParsedWithFallback(
         MiraLanguage language,
         string key,
         string fallback,
@@ -223,33 +286,15 @@ public static class MiraLocaleManager
             return text;
         }
 
-        return string.Format(CultureInfo.InvariantCulture, text, parseList);
-    }
-
-    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
-    public static string GetParsed(
-        MiraLanguage language,
-        string key,
-        params object[] parseList)
-    {
-        return GetParsed(language, key, string.Empty, parseList);
-    }
-
-    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
-    public static string GetParsed(
-        string key,
-        string fallback,
-        params object[] parseList)
-    {
-        return GetParsed(CurrentLanguage, key, fallback, parseList);
-    }
-
-    /// <inheritdoc cref="GetParsed(MiraLanguage, string, ValueTuple{string, string}[], string)"/>
-    public static string GetParsed(
-        string key,
-        params object[] parseList)
-    {
-        return GetParsed(CurrentLanguage, key, string.Empty, parseList);
+        try
+        {
+            return string.Format(MiraApiPlugin.Culture ?? CultureInfo.InvariantCulture, text, parseList);
+        }
+        catch (FormatException e)
+        {
+            Error($"Failed to format translation '{key}' for {language}: {e.Message}");
+            return text;
+        }
     }
 
     /// <summary>
@@ -341,7 +386,6 @@ public static class MiraLocaleManager
 
             try
             {
-                Locale.TryAdd(lang, new(StringComparer.Ordinal));
                 using var fileStream = File.OpenRead(filePath);
                 ParseXmlFile(fileStream, lang, false);
             }
@@ -377,7 +421,6 @@ public static class MiraLocaleManager
 
             try
             {
-                Locale.TryAdd(lang, new(StringComparer.Ordinal));
                 ParseXmlFile(resourceStream, lang, true);
                 atLeastOneLoaded = true;
             }
@@ -420,7 +463,7 @@ public static class MiraLocaleManager
 
     private static void ParseXml(XmlReader reader, MiraLanguage language, bool loadingInternal)
     {
-        var dict = Locale[language];
+        var dict = Locale.GetOrAdd(language, () => new Dictionary<string, string>(StringComparer.Ordinal));
         var total = 0;
 
         var pendingRefs = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -447,7 +490,7 @@ public static class MiraLocaleManager
                 }
                 else if (value.StartsWith(VanillaPrefix, StringComparison.Ordinal))
                 {
-                    var enumString = value[VanillaPrefix.Length..];
+                    var enumString = value[VanillaPrefix.Length..].TrimStart('.');
 
                     if (enumString.StartsWith(StringNamesPrefix, StringComparison.Ordinal))
                         enumString = enumString[StringNamesPrefix.Length..];
@@ -464,12 +507,7 @@ public static class MiraLocaleManager
                 }
                 else
                 {
-                    value = value.Replace('[', '<')
-                        .Replace(']', '>')
-                        .Replace("<nl>", "\n")
-                        .Replace("<and>", "&");
-
-                    dict[name] = value;
+                    dict[name] = FormatTranslationValue(value);
                     total++;
                 }
             }
@@ -515,5 +553,35 @@ public static class MiraLocaleManager
         {
             Error($"XML parsing error: {ex.Message}");
         }
+    }
+
+    private static string FormatTranslationValue(string value)
+    {
+        var sb = new StringBuilder(value.Length);
+        var i = 0;
+
+        while (i < value.Length)
+        {
+            var c = value[i];
+
+            if (c == '\\' && i + 1 < value.Length && value[i + 1] is '[' or ']')
+            {
+                sb.Append(value[i + 1]);
+                i += 2;
+                continue;
+            }
+
+            sb.Append(c switch
+            {
+                '[' => '<',
+                ']' => '>',
+                _ => c,
+            });
+            i++;
+        }
+
+        return sb.Replace("<nl>", "\n")
+                 .Replace("<and>", "&")
+                 .ToString();
     }
 }

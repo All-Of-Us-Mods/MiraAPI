@@ -1029,4 +1029,32 @@ public static class Extensions
         dict[key] = newValue;
         return newValue;
     }
+
+    /// <inheritdoc cref="GetOrAdd{TKey, TValue}(Dictionary{TKey, TValue}, TKey, Func{TKey, TValue})"/>
+    public static TValue GetOrAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, Func<TValue> valueFactory)
+        where TKey : notnull
+    {
+        if (dict.TryGetValue(key, out var value))
+            return value;
+
+        var newValue = valueFactory();
+        dict[key] = newValue;
+        return newValue;
+    }
+
+    /// <summary>
+    /// Adds a key/value pair to the <see cref="Dictionary{TKey, TValue}"/> if the key does not already exist. Returns the new value, or the
+    /// existing value if the key exists.
+    /// </summary>
+    /// <param name="dict">The dictionary to check and modify.</param>
+    /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd(TKey, TValue)"/>
+    public static TValue GetOrAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
+        where TKey : notnull
+    {
+        if (dict.TryGetValue(key, out var val))
+            return val;
+
+        dict[key] = value;
+        return value;
+    }
 }

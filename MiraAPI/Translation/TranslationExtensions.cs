@@ -23,6 +23,6 @@ public static class TranslationExtensions
     /// <returns>The corresponding translation.</returns>
     public static string Translate(this string key, params object[] args)
     {
-        return MiraLocaleManager.GetParsed(key, string.Empty, args);
+        return MiraLocaleManager.GetParsed(key, args);
     }
 }

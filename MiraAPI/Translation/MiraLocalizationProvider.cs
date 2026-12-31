@@ -1,5 +1,6 @@
 // using System.Linq;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using MiraAPI.LocalSettings;
 using Reactor.Localization;
 // using Reactor.Localization.Providers;
@@ -34,7 +35,14 @@ public class MiraLocalizationProvider : LocalizationProvider
 
         if (MiraLocaleManager.LangCultureList.TryGetValue((MiraLanguage)newLanguage, out var culture))
         {
-            MiraApiPlugin.Culture = new(culture);
+            try
+            {
+                MiraApiPlugin.Culture = new(culture);
+            }
+            catch (CultureNotFoundException)
+            {
+                MiraApiPlugin.Culture = CultureInfo.InvariantCulture;
+            }
         }
 
         if (!_loadedStrings)
@@ -45,23 +53,26 @@ public class MiraLocalizationProvider : LocalizationProvider
 
         foreach (var tab in LocalSettingsTab.TabGroups)
         {
-            if (tab.Key == null)
-            {
-                break;
-            }
-
-            tab.Key.text = $"<b>{LocalSettingsTab.GetShortName(tab.Value.Translate())}</b>";
+            if (tab.Key)
+                tab.Key.text = $"<b>{LocalSettingsTab.GetShortName(tab.Value.Translate())}</b>";
         }
 
-        /*Warning($"<?xml version='1.0' encoding='UTF-8'?>");
+        /*
+        Warning($"<?xml version='1.0' encoding='UTF-8'?>");
         Warning($"<resources>");
+
         foreach (var stringName in TranslationController.Instance.currentLanguage.AllStrings)
         {
-            var value = stringName.Value.Replace("\n", "[nl]");
-            value = value.Replace("<", "[");
-            value = value.Replace(">", "]");
+            var value = stringName.Value.Replace("[", "\\[")
+                                        .Replace("]", "\\]")
+                                        .Replace('<', '[')
+                                        .Replace('>', ']')
+                                        .Replace("\n", "[nl]")
+                                        .Replace("&", "[and]");
             Warning($"<string name=\"{stringName.Key}\">{value}</string>");
         }
-        Warning($"</resources>");*/
+
+        Warning($"</resources>");
+        */
     }
 }
